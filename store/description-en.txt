@@ -1,0 +1,40 @@
+🆕 NEW IN 1.3
+• Hand-drawn lotus pond wallpapers (Sen sớm, Sen chiều, Sen ngọc); text adjusts its contrast to the image
+• A row of shortcuts under your daily intention
+• Stone balancing and a full-screen mode in the relaxing corner
+• ZenTab background music, a daily check-in, quotes that follow the time of day
+• Choose your focus session length; undo when you delete something by mistake
+
+ZenTab turns every new tab into a quiet place to focus on what matters most today.
+
+Note: the interface is in Vietnamese for now. An English interface is planned.
+
+☀ ONE INTENTION A DAY
+Each new tab asks one question: "What matters most today?" Write a single line (suggestions included), then start a focus session. A small row of shortcuts sits underneath.
+
+⏱ FOCUS (POMODORO)
+Choose your session length, short and long breaks, full screen, keyboard shortcuts, and a 7-day chart of focused minutes.
+
+📓 JOURNAL
+A notebook with real page turning, two paper styles, mood dots, an evening question, search, #tags, Markdown export, monthly printing and backup.
+
+✅ TASKS, NOTES, HABITS, MIND MAP
+Deleted something by mistake? Undo it.
+
+💬 DAILY WORDS
+A quote that follows the time of day: keep the ones you love, hide the rest, add your own. Once a day, a gentle check-in asks how you are.
+
+🌿 A CORNER TO BREATHE
+Guided breathing, a squishy stress ball, a zen sand garden, floating lanterns and stone balancing, each able to fill the screen. Rain, waves and forest wind generated in the browser, plus an optional ZenTab music track.
+
+🪷 WALLPAPERS
+Hand-drawn scenes (moon, mist, three lotus ponds) or your own photo. Text adjusts its contrast to the image.
+
+☯ VIETNAMESE ASTROLOGY & LUNAR CALENDAR
+Tử Vi chart, Bát Tự, lucky hours and the lunar date, calculated on your device.
+
+✨ AI MENTOR (OPTIONAL)
+Bring your own Gemini API key for daily advice based on your tasks and chart.
+
+🔒 PRIVATE
+No servers, no account, no ads, no tracking. One permission: storage.

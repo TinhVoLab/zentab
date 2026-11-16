@@ -1,0 +1,38 @@
+🆕 MỚI TRONG 1.3
+• Ảnh nền hồ sen vẽ tay (Sen sớm, Sen chiều, Sen ngọc), chữ tự đổi độ tương phản theo ảnh
+• Hàng lối tắt dưới ý định trong ngày
+• Xếp đá cân bằng và chế độ phóng to trong Góc thư giãn
+• Nhạc nền ZenTab, lời hỏi thăm mỗi ngày, câu nói theo thời điểm
+• Tự chọn độ dài phiên tập trung, nút hoàn tác khi xoá nhầm
+
+ZenTab biến tab mới thành một góc tĩnh lặng giúp bạn tập trung vào điều quan trọng nhất trong ngày.
+
+☀ Ý ĐỊNH MỖI SÁNG
+Mỗi tab mới hỏi bạn một câu: "Điều gì quan trọng nhất hôm nay?" — viết một dòng (có gợi ý sẵn), rồi bắt đầu phiên tập trung. Bên dưới là một hàng lối tắt gọn gàng tới các trang bạn hay mở.
+
+⏱ TẬP TRUNG (POMODORO)
+Chọn độ dài phiên, nghỉ ngắn, nghỉ dài, toàn màn hình, phím tắt, thống kê phút tập trung 7 ngày.
+
+📓 NHẬT KÝ
+Cuốn sổ lật trang thật, hai kiểu giấy, chấm tâm trạng, câu hỏi cuối ngày, tìm kiếm, #thẻ, xuất Markdown, in theo tháng và sao lưu. Câu nói của ngày hiện ngay trong sổ.
+
+✅ NHIỆM VỤ, GHI CHÚ, THÓI QUEN, SƠ ĐỒ Ý TƯỞNG
+Xoá nhầm? Bấm hoàn tác.
+
+💬 LỜI NHẮN & LỜI HỎI THĂM
+Câu nói đổi theo thời điểm trong ngày; giữ câu bạn thích, ẩn câu không hợp, tự thêm câu của riêng mình. Mỗi ngày một lời hỏi thăm nhẹ nhàng.
+
+🌿 GÓC THƯ GIÃN
+Hít thở, bóp bóng xốp, vườn cát thiền, thả đèn hoa đăng, xếp đá cân bằng — mở rộng toàn khung khi cần. Âm thanh nền mưa, sóng, gió rừng tạo ngay trong trình duyệt, cùng một bản nhạc nền ZenTab bật trong Cài đặt.
+
+🪷 ẢNH NỀN
+Ảnh nền vẽ tay: trăng, sương, ba cảnh hồ sen (Sen sớm, Sen chiều, Sen ngọc), hoặc ảnh của riêng bạn. Chữ tự đổi độ tương phản theo ảnh.
+
+☯ LÁ SỐ TỬ VI & GIỜ HOÀNG ĐẠO
+Bát Tự, lá số Tử Vi, đại hạn, giờ hoàng đạo, âm lịch. Tính ngay trên máy.
+
+✨ AI MENTOR (TUỲ CHỌN)
+Dùng khoá Gemini API của riêng bạn để nhận lời khuyên mỗi ngày dựa trên nhiệm vụ và lá số.
+
+🔒 RIÊNG TƯ
+Không máy chủ, không tài khoản, không quảng cáo, không theo dõi. Chỉ xin một quyền: storage.

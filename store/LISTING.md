@@ -13,7 +13,7 @@ Biến tab mới thành góc tĩnh lặng: ý định mỗi ngày, Pomodoro, nh�
 
 **Danh mục:** Productivity (Năng suất) · **Ngôn ngữ giao diện:** Tiếng Việt
 
-**Mô tả chi tiết (vi):**
+**Mô tả chi tiết (vi):** — bản chữ thường để copy: `store/description-vi.txt`
 
 ```
 🆕 MỚI TRONG 1.3
@@ -95,7 +95,7 @@ Tính năng AI là tuỳ chọn và dùng khoá Gemini API của chính người
 **Short description:**
 A calm new tab for deep focus: daily intention, Pomodoro timer, journal, tasks and a quiet corner to breathe. Vietnamese UI.
 
-**Detailed description:**
+**Detailed description:** — plain text to copy: `store/description-en.txt`
 
 ```
 🆕 NEW IN 1.3
