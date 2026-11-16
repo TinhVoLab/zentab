@@ -56,7 +56,11 @@ Dùng khoá Gemini API của riêng bạn để nhận lời khuyên mỗi ngày
 Không máy chủ, không tài khoản, không quảng cáo, không theo dõi. Chỉ xin một quyền: storage.
 ```
 
-**Ảnh chụp màn hình** (1280×800, thư mục `store/screenshots/`): trang chủ, bảng điều khiển, tập trung, nhật ký, Tử Vi. *Chụp từ 1.2.0 — nên chụp lại trang chủ (dock nổi, ảnh nền sen, hàng lối tắt) và thêm một ảnh Góc thư giãn.*
+**Ảnh chụp màn hình đã bản địa hoá** (1280×800, mỗi ngôn ngữ 5 ảnh, có chú thích):
+- Tiếng Việt: `store/screenshots/vi/` — trang chủ, tập trung, nhật ký, góc thư giãn, Tử Vi
+- English: `store/screenshots/en/` — home, focus, journal, relax, stone balancing
+
+Cách chụp lại: `store/screenshots/src/README.md`.
 
 **Ảnh quảng cáo:** `store/promo-tile-440x280.png` (nhỏ, bắt buộc) và `store/promo-marquee-1400x560.png` (marquee, tuỳ chọn). Nguồn: `store/promo/promo.html`, xuất lại bằng `store/promo/render.js`.
 
