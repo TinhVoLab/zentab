@@ -16,6 +16,13 @@ Biến tab mới thành góc tĩnh lặng: ý định mỗi ngày, Pomodoro, nh�
 **Mô tả chi tiết (vi):**
 
 ```
+🆕 MỚI TRONG 1.3
+• Ảnh nền hồ sen vẽ tay (Sen sớm, Sen chiều, Sen ngọc), chữ tự đổi độ tương phản theo ảnh
+• Hàng lối tắt dưới ý định trong ngày
+• Xếp đá cân bằng và chế độ phóng to trong Góc thư giãn
+• Nhạc nền ZenTab, lời hỏi thăm mỗi ngày, câu nói theo thời điểm
+• Tự chọn độ dài phiên tập trung, nút hoàn tác khi xoá nhầm
+
 ZenTab biến tab mới thành một góc tĩnh lặng giúp bạn tập trung vào điều quan trọng nhất trong ngày.
 
 ☀ Ý ĐỊNH MỖI SÁNG
@@ -91,6 +98,13 @@ A calm new tab for deep focus: daily intention, Pomodoro timer, journal, tasks a
 **Detailed description:**
 
 ```
+🆕 NEW IN 1.3
+• Hand-drawn lotus pond wallpapers (Sen sớm, Sen chiều, Sen ngọc); text adjusts its contrast to the image
+• A row of shortcuts under your daily intention
+• Stone balancing and a full-screen mode in the relaxing corner
+• ZenTab background music, a daily check-in, quotes that follow the time of day
+• Choose your focus session length; undo when you delete something by mistake
+
 ZenTab turns every new tab into a quiet place to focus on what matters most today.
 
 Note: the interface is in Vietnamese for now. An English interface is planned.
