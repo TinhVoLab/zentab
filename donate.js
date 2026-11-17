@@ -11,10 +11,10 @@
     note: 'Ung ho ZenTab',
   };
   const AMOUNTS = [
-    { value: 20000, label: 'Ly cà phê' },
-    { value: 50000, label: 'Bữa sáng' },
-    { value: 100000, label: 'Bữa trưa' },
-    { value: 0, label: 'Tuỳ tâm' },
+    { value: 20000, label: t('Ly cà phê') },
+    { value: 50000, label: t('Bữa sáng') },
+    { value: 100000, label: t('Bữa trưa') },
+    { value: 0, label: t('Tuỳ tâm') },
   ];
 
   const section = document.getElementById('donateSection');
@@ -22,6 +22,7 @@
   section.hidden = false;
 
   const $ = id => document.getElementById(id);
+  // VND keeps Vietnamese formatting in both languages: it is a Vietnamese bank QR
   const vnd = n => n.toLocaleString('vi-VN') + ' ₫';
 
   // ---- VietQR payload: EMVCo TLV fields + CRC-16/CCITT-FALSE ----
@@ -76,8 +77,8 @@
         if (qr.isDark(r, c)) ctx.fillRect(Math.floor((c + quiet) * cell), Math.floor((r + quiet) * cell), Math.ceil(cell), Math.ceil(cell));
       }
     }
-    canvas.setAttribute('aria-label', `Mã VietQR chuyển khoản ${amount ? vnd(amount) : 'số tiền tuỳ tâm'} tới ${DONATE.holder}, ${DONATE.bankName}`);
-    $('donateAmountLine').textContent = amount ? vnd(amount) : 'Số tiền tuỳ tâm';
+    canvas.setAttribute('aria-label', t('Mã VietQR chuyển khoản {amount} tới {holder}, {bank}', { amount: amount ? vnd(amount) : t('số tiền tuỳ tâm'), holder: DONATE.holder, bank: DONATE.bankName }));
+    $('donateAmountLine').textContent = amount ? vnd(amount) : t('Số tiền tuỳ tâm');
   }
 
   // ---- Amount picker ----
@@ -118,8 +119,8 @@
   section.querySelectorAll('[data-copy]').forEach(btn => btn.addEventListener('click', () => {
     const text = $(btn.dataset.copy).textContent;
     navigator.clipboard.writeText(text).then(() => {
-      btn.textContent = 'Đã chép';
-      setTimeout(() => { btn.textContent = 'Chép'; }, 1400);
+      btn.textContent = t('Đã chép');
+      setTimeout(() => { btn.textContent = t('Chép'); }, 1400);
     }).catch(() => {});
   }));
 
