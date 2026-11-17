@@ -11,11 +11,15 @@
   // Sounds are a nicety: never let audio problems interrupt writing
   const sound = (name, ...args) => { try { window.ZenAmbient?.[name]?.(...args); } catch (e) {} };
   const fields = [...book.querySelectorAll('textarea[data-field]')];
-  const WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
-  const MOODS = { 1: 'rất tệ', 2: 'không ổn', 3: 'bình thường', 4: 'tốt', 5: 'rất tốt' };
+  const WEEKDAYS = [t('Chủ Nhật'), t('Thứ Hai'), t('Thứ Ba'), t('Thứ Tư'), t('Thứ Năm'), t('Thứ Sáu'), t('Thứ Bảy')];
+  // English needs month names where Vietnamese says "tháng 3"
+  const monthName = m => new Date(2000, m - 1, 1).toLocaleDateString(ZenI18n.locale, { month: 'long' });
+  // "Thứ Hai, 5 tháng 3, 2026" / "Monday, March 5, 2026"
+  const solarDate = (date, wd) => t('{wd}, {d} tháng {m}, {y}', { wd, d: date.getDate(), m: date.getMonth() + 1, month: monthName(date.getMonth() + 1), y: date.getFullYear() });
+  const MOODS = { 1: t('rất tệ'), 2: t('không ổn'), 3: t('bình thường'), 4: t('tốt'), 5: t('rất tốt') };
   const MOOD_EMOJI = { 1: '😞', 2: '😕', 3: '😐', 4: '🙂', 5: '😄' };
   const TEXT_FIELDS = ['notes', 'did', 'grateful', 'tomorrow'];
-  const QUESTIONS = { did: 'Hôm nay mình làm được gì?', grateful: 'Mình biết ơn điều gì?', tomorrow: 'Ngày mai ưu tiên gì?' };
+  const QUESTIONS = { did: t('Hôm nay mình làm được gì?'), grateful: t('Mình biết ơn điều gì?'), tomorrow: t('Ngày mai ưu tiên gì?') };
 
   let pages = {};          // { 'YYYY-MM-DD': { notes, did, grateful, tomorrow, mood, updatedAt } }
   let intentions = {};     // { 'YYYY-MM-DD': { entry, honored } } from the sync journal
@@ -77,12 +81,12 @@
   }
 
   function renderCalendar() {
-    $('jbMonthTitle').textContent = `Tháng ${viewMonth.getMonth() + 1} · ${viewMonth.getFullYear()}`;
+    $('jbMonthTitle').textContent = t('Tháng {m} · {y}', { m: viewMonth.getMonth() + 1, month: monthName(viewMonth.getMonth() + 1), y: viewMonth.getFullYear() });
     const first = new Date(viewMonth);
     const offset = (first.getDay() + 6) % 7; // Monday-first
     const days = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 0).getDate();
     const todayKey = key(new Date());
-    let html = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(d => `<span class="jb-wd" role="columnheader">${d}</span>`).join('');
+    let html = [t('T2'), t('T3'), t('T4'), t('T5'), t('T6'), t('T7'), t('CN')].map(d => `<span class="jb-wd" role="columnheader">${d}</span>`).join('');
     html += '<span class="jb-blank"></span>'.repeat(offset);
     for (let d = 1; d <= days; d++) {
       const date = new Date(viewMonth.getFullYear(), viewMonth.getMonth(), d);
@@ -94,7 +98,11 @@
       if (k === todayKey) classes.push('is-today');
       if (k === key(selected)) classes.push('is-selected');
       const future = date > startOfDay(new Date());
-      const label = `${d} tháng ${viewMonth.getMonth() + 1}${pageHasContent(k) ? ', đã viết' : ''}${mood ? ', tâm trạng ' + MOODS[mood] : ''}`;
+      const label = [
+        t('{d} tháng {m}', { d, m: viewMonth.getMonth() + 1, month: monthName(viewMonth.getMonth() + 1) }),
+        pageHasContent(k) && t('đã viết'),
+        mood && t('tâm trạng {mood}', { mood: MOODS[mood] })
+      ].filter(Boolean).join(', ');
       html += `<button type="button" class="${classes.join(' ')}" data-date="${k}" ${future ? 'disabled' : ''} aria-label="${label}" aria-current="${k === key(selected) ? 'date' : 'false'}">${d}<i class="jb-dot"></i></button>`;
     }
     $('jbCalendar').innerHTML = html;
@@ -114,14 +122,15 @@
   function lunarLabel(d) {
     const l = solarToLunar(d.getFullYear(), d.getMonth() + 1, d.getDate());
     if (!l.year) return '';
-    const day = l.day <= 10 ? `Mùng ${l.day}` : `Ngày ${l.day}`;
-    return `${day} tháng ${l.month}${l.isLeap ? ' nhuận' : ''} năm ${thienCan[canOfYear(l.year)]} ${diaChi[chiOfYear(l.year)]}`;
+    const day = l.day <= 10 ? t('Mùng {n}', { n: l.day }) : t('Ngày {n}', { n: l.day });
+    const vars = { day, m: l.month, can: thienCan[canOfYear(l.year)], chi: diaChi[chiOfYear(l.year)] };
+    return l.isLeap ? t('{day} tháng {m} nhuận năm {can} {chi}', vars) : t('{day} tháng {m} năm {can} {chi}', vars);
   }
 
   function renderDay() {
     const k = key(selected);
     const page = pages[k] || {};
-    $('jbDateSolar').textContent = `${WEEKDAYS[selected.getDay()]}, ${selected.getDate()} tháng ${selected.getMonth() + 1}, ${selected.getFullYear()}`;
+    $('jbDateSolar').textContent = solarDate(selected, WEEKDAYS[selected.getDay()]);
     $('jbDateLunar').textContent = lunarLabel(selected);
     $('jbNextDay').disabled = isToday(selected);
     $('jbCornerNext').hidden = isToday(selected);
@@ -138,11 +147,11 @@
     const it = intentionOf(k);
     const box = $('jbIntention');
     if (it && it.entry) {
-      const kept = it.honored === true ? ' <span class="jb-kept">✓ đã làm được</span>' : it.honored === false ? ' <span class="jb-missed">chưa làm được</span>' : '';
+      const kept = it.honored === true ? ` <span class="jb-kept">${t('✓ đã làm được')}</span>` : it.honored === false ? ` <span class="jb-missed">${t('chưa làm được')}</span>` : '';
       box.innerHTML = `<span class="jb-intention-text"></span>${kept}`;
       box.querySelector('.jb-intention-text').textContent = it.entry;
     } else if (isToday(selected)) {
-      box.innerHTML = '<input type="text" class="jb-intention-input" placeholder="Điều gì quan trọng nhất hôm nay?" aria-label="Ý định hôm nay">';
+      box.innerHTML = `<input type="text" class="jb-intention-input" placeholder="${t('Điều gì quan trọng nhất hôm nay?')}" aria-label="${t('Ý định hôm nay')}">`;
       box.querySelector('input').addEventListener('keydown', e => {
         if (e.key !== 'Enter' || !e.target.value.trim()) return;
         const text = e.target.value.trim();
@@ -152,16 +161,19 @@
         renderCalendar();
       });
     } else {
-      box.innerHTML = '<span class="jb-muted">Không đặt ý định</span>';
+      box.innerHTML = `<span class="jb-muted">${t('Không đặt ý định')}</span>`;
     }
 
     renderDayQuote(k);
     renderFacts(k);
-    $('jbSaved').textContent = page.updatedAt ? `Sửa lần cuối ${new Date(page.updatedAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}` : '';
+    $('jbSaved').textContent = page.updatedAt ? t('Sửa lần cuối {time}', { time: new Date(page.updatedAt).toLocaleTimeString(ZenI18n.locale, { hour: '2-digit', minute: '2-digit' }) }) : '';
   }
 
+  // The day's quote was logged in the language of that day; a built-in one shows in the current language
+  const quoteOf = k => dayQuotes[k] && { text: t(dayQuotes[k].text), author: t(dayQuotes[k].author || '') };
+
   function renderDayQuote(k) {
-    const q = dayQuotes[k];
+    const q = quoteOf(k);
     const el = $('jbQuote');
     el.hidden = !q;
     if (!q) return;
@@ -180,13 +192,13 @@
   function renderFacts(k) {
     const parts = [];
     const f = focusByDay[k];
-    if (f && f.minutes) parts.push(`${f.minutes} phút tập trung`);
+    if (f && f.minutes) parts.push(t('{n} phút tập trung', { n: f.minutes }));
     if (k === key(new Date()) && typeof tasks !== 'undefined') {
       const done = tasks.filter(t => t.done).length;
-      if (done) parts.push(`${done} việc đã xong`);
+      if (done) parts.push(done === 1 ? t('1 việc đã xong') : t('{n} việc đã xong', { n: done }));
     }
     const it = intentionOf(k);
-    if (it && it.honored === true) parts.push('✓ giữ được ý định');
+    if (it && it.honored === true) parts.push(t('✓ giữ được ý định'));
     $('jbFacts').textContent = parts.join(' · ');
   }
 
@@ -379,7 +391,7 @@
     const empty = !page.mood && !page.intention && TEXT_FIELDS.every(f => !(page[f] || '').trim());
     if (empty) delete pages[k]; else pages[k] = page;
     chrome.storage.local.set({ journalPages: pages }, () => {
-      $('jbSaved').textContent = 'Đã lưu ✓';
+      $('jbSaved').textContent = t('Đã lưu ✓');
       renderCalendar();
       renderTags();
     });
@@ -400,7 +412,7 @@
 
   fields.forEach(f => f.addEventListener('input', () => {
     autosize(f);
-    $('jbSaved').textContent = 'Đang lưu…';
+    $('jbSaved').textContent = t('Đang lưu…');
     clearTimeout(saveTimer);
     const k = key(selected);
     saveTimer = setTimeout(() => { saveTimer = null; writePage(k, collect()); }, 600);
@@ -448,12 +460,12 @@
     if (!q) return;
     const hits = allKeys().filter(k => fold(pageText(k)).includes(q)).slice(0, 50);
     $('jbResults').innerHTML = hits.length
-      ? `<p class="jb-results-count">${hits.length} trang có “${escapeText(raw)}”</p>` + hits.map(k => {
+      ? `<p class="jb-results-count">${hits.length === 1 ? t('1 trang có “{q}”', { q: escapeText(raw) }) : t('{n} trang có “{q}”', { n: hits.length, q: escapeText(raw) })}</p>` + hits.map(k => {
           const [y, m, d] = k.split('-').map(Number);
           const date = new Date(y, m - 1, d);
-          return `<button type="button" class="jb-hit" data-date="${k}"><span class="jb-hit-date">${WEEKDAYS[date.getDay()]}, ${d}/${m}/${y}</span><span class="jb-hit-text">${snippet(pageText(k).replace(/\n/g, ' · '), q)}</span></button>`;
+          return `<button type="button" class="jb-hit" data-date="${k}"><span class="jb-hit-date">${t('{wd}, {d}/{m}/{y}', { wd: WEEKDAYS[date.getDay()], d, m, y })}</span><span class="jb-hit-text">${snippet(pageText(k).replace(/\n/g, ' · '), q)}</span></button>`;
         }).join('')
-      : `<p class="jb-results-count">Không tìm thấy “${escapeText(raw)}”.</p>`;
+      : `<p class="jb-results-count">${t('Không tìm thấy “{q}”.', { q: escapeText(raw) })}</p>`;
   }
   $('jbSearch').addEventListener('input', runSearch);
   $('jbSearch').addEventListener('keydown', e => { if (e.key === 'Escape') { e.target.value = ''; runSearch(); } });
@@ -472,7 +484,7 @@
     const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 10);
     $('jbTags').innerHTML = top.length
       ? top.map(([t, n]) => `<button type="button" class="jb-tag" data-tag="${escapeText(t)}">${escapeText(t)} <small>${n}</small></button>`).join('')
-      : '<span class="jb-hint">Gõ #tên-thẻ khi viết để gom các trang theo chủ đề.</span>';
+      : `<span class="jb-hint">${t('Gõ #tên-thẻ khi viết để gom các trang theo chủ đề.')}</span>`;
   }
   $('jbTags').addEventListener('click', e => {
     const tag = e.target.closest('.jb-tag');
@@ -485,21 +497,21 @@
   function dayHeading(k) {
     const [y, m, d] = k.split('-').map(Number);
     const date = new Date(y, m - 1, d);
-    return { solar: `${WEEKDAYS[date.getDay()]}, ${d} tháng ${m}, ${y}`, lunar: lunarLabel(date) };
+    return { solar: solarDate(date, WEEKDAYS[date.getDay()]), lunar: lunarLabel(date) };
   }
 
   function pageMarkdown(k) {
     const p = pages[k] || {};
     const it = intentionOf(k);
     const { solar, lunar } = dayHeading(k);
-    const out = [`## ${solar}`, `*${lunar}*${p.mood ? ` · Tâm trạng: ${MOOD_EMOJI[p.mood]} ${MOODS[p.mood]}` : ''}`, ''];
-    const q = dayQuotes[k];
+    const out = [`## ${solar}`, `*${lunar}*${p.mood ? ' · ' + t('Tâm trạng: {mood}', { mood: `${MOOD_EMOJI[p.mood]} ${MOODS[p.mood]}` }) : ''}`, ''];
+    const q = quoteOf(k);
     if (q) out.push(`> “${q.text}”${q.author ? ` — ${q.author}` : ''}`, '');
-    if (it && it.entry) out.push(`**Ý định:** ${it.entry}${it.honored === true ? ' ✓' : ''}`, '');
+    if (it && it.entry) out.push(`**${t('Ý định:')}** ${it.entry}${it.honored === true ? ' ✓' : ''}`, '');
     if ((p.notes || '').trim()) out.push(p.notes.trim(), '');
     Object.entries(QUESTIONS).forEach(([f, q]) => { if ((p[f] || '').trim()) out.push(`**${q}** ${p[f].trim()}`, ''); });
     const f = focusByDay[k];
-    if (f && f.minutes) out.push(`_${f.minutes} phút tập trung_`, '');
+    if (f && f.minutes) out.push(`_${t('{n} phút tập trung', { n: f.minutes })}_`, '');
     return out.join('\n');
   }
 
@@ -522,15 +534,15 @@
   function exportMarkdown(scope) {
     const y = viewMonth.getFullYear(), m = viewMonth.getMonth() + 1;
     const keys = scope === 'month' ? monthKeys(y, m) : allKeys().reverse();
-    if (!keys.length) { $('jbSaved').textContent = 'Chưa có trang nào để xuất'; return; }
-    const title = scope === 'month' ? `# Nhật ký ZenTab · Tháng ${m}/${y}` : '# Nhật ký ZenTab';
+    if (!keys.length) { $('jbSaved').textContent = t('Chưa có trang nào để xuất'); return; }
+    const title = scope === 'month' ? t('# Nhật ký ZenTab · Tháng {m}/{y}', { m, y, month: monthName(m) }) : t('# Nhật ký ZenTab');
     const body = [title, '', ...keys.map(k => pageMarkdown(k) + '\n---\n')].join('\n');
-    download(scope === 'month' ? `nhat-ky-${y}-${String(m).padStart(2, '0')}.md` : `nhat-ky-zentab.md`, body, 'text/markdown;charset=utf-8');
+    download(scope === 'month' ? t('nhat-ky-{y}-{m}.md', { y, m: String(m).padStart(2, '0') }) : t('nhat-ky-zentab.md'), body, 'text/markdown;charset=utf-8');
   }
 
   function backup() {
     const data = { app: 'ZenTab', type: 'journal-backup', version: 1, exportedAt: new Date().toISOString(), pages, paper: book.dataset.paper };
-    download(`zentab-nhat-ky-${getDateStr(new Date())}.json`, JSON.stringify(data, null, 2), 'application/json');
+    download(t('zentab-nhat-ky-{date}.json', { date: getDateStr(new Date()) }), JSON.stringify(data, null, 2), 'application/json');
   }
 
   // Restore merges: for each day the more recently edited version wins
@@ -540,7 +552,7 @@
       let data;
       try { data = JSON.parse(reader.result); } catch (e) { data = null; }
       if (!data || data.type !== 'journal-backup' || typeof data.pages !== 'object') {
-        $('jbSaved').textContent = 'File không phải bản sao lưu nhật ký ZenTab';
+        $('jbSaved').textContent = t('File không phải bản sao lưu nhật ký ZenTab');
         return;
       }
       let added = 0;
@@ -556,7 +568,7 @@
       });
       chrome.storage.local.set({ journalPages: pages }, () => {
         renderCalendar(); renderTags(); renderDay();
-        $('jbSaved').textContent = added ? `Đã khôi phục ${added} trang` : 'Không có trang nào mới hơn bản trên máy';
+        $('jbSaved').textContent = added ? (added === 1 ? t('Đã khôi phục 1 trang') : t('Đã khôi phục {n} trang', { n: added })) : t('Không có trang nào mới hơn bản trên máy');
       });
     };
     reader.readAsText(file);
@@ -568,7 +580,7 @@
     const keys = monthKeys(y, m);
     const box = $('journalPrint');
     box.dataset.paper = book.dataset.paper;
-    box.innerHTML = `<h1 class="jp-title">Nhật ký · Tháng ${m}/${y}</h1>` + (keys.length ? keys.map(k => {
+    box.innerHTML = `<h1 class="jp-title">${t('Nhật ký · Tháng {m}/{y}', { m, y, month: monthName(m) })}</h1>` + (keys.length ? keys.map(k => {
       const p = pages[k] || {};
       const it = intentionOf(k);
       const { solar, lunar } = dayHeading(k);
@@ -576,12 +588,12 @@
         .map(([f, q]) => `<p class="jp-q">${q}</p><p class="jp-a">${escapeText(p[f].trim())}</p>`).join('');
       return `<section class="jp-page">
         <h2>${solar}</h2><p class="jp-lunar">${lunar}${p.mood ? ` · ${MOOD_EMOJI[p.mood]} ${MOODS[p.mood]}` : ''}</p>
-        ${dayQuotes[k] ? `<p class="jp-quote">“${escapeText(dayQuotes[k].text)}”${dayQuotes[k].author ? ` — ${escapeText(dayQuotes[k].author)}` : ''}</p>` : ''}
+        ${quoteOf(k) ? `<p class="jp-quote">“${escapeText(quoteOf(k).text)}”${quoteOf(k).author ? ` — ${escapeText(quoteOf(k).author)}` : ''}</p>` : ''}
         ${it && it.entry ? `<p class="jp-intention">☀ ${escapeText(it.entry)}${it.honored === true ? ' ✓' : ''}</p>` : ''}
         ${(p.notes || '').trim() ? `<p class="jp-notes">${escapeText(p.notes.trim())}</p>` : ''}
         ${qa}
       </section>`;
-    }).join('') : '<p>Chưa có trang nào trong tháng này.</p>');
+    }).join('') : `<p>${t('Chưa có trang nào trong tháng này.')}</p>`);
     document.body.classList.add('printing-journal');
     window.print();
     document.body.classList.remove('printing-journal');

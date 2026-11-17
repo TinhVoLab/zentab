@@ -88,7 +88,7 @@
   function setLarge(on) {
     card.classList.toggle('is-large', on);
     sizeBtn.setAttribute('aria-pressed', on);
-    sizeBtn.title = sizeBtn.ariaLabel = on ? 'Thu nhỏ (F)' : 'Phóng to (F)';
+    sizeBtn.title = sizeBtn.ariaLabel = on ? t('Thu nhỏ (F)') : t('Phóng to (F)');
     try { localStorage.setItem('zt-relax-large', on ? '1' : ''); } catch (e) {}
     // canvases follow the new size once the card has settled
     setTimeout(() => { if (currentTab === 'garden') garden.init(); }, 480);
@@ -118,7 +118,7 @@
   function updateBreakLeft() {
     if (!isBreak() || typeof timeLeft === 'undefined') { breakLeft.textContent = ''; return; }
     const s = Math.max(0, Math.round(timeLeft));
-    breakLeft.textContent = `Còn ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} giờ nghỉ`;
+    breakLeft.textContent = t('Còn {time} giờ nghỉ', { time: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` });
   }
 
   function recordRelax() {
@@ -134,9 +134,9 @@
 
   // ---- Breathing ----
   const PATTERNS = {
-    box: [['Hít vào', 4, 'in'], ['Giữ hơi', 4, 'hold'], ['Thở ra', 4, 'out'], ['Nghỉ', 4, 'hold']],
-    '478': [['Hít vào', 4, 'in'], ['Giữ hơi', 7, 'hold'], ['Thở ra', 8, 'out']],
-    calm: [['Hít vào', 4, 'in'], ['Thở ra', 6, 'out']]
+    box: [[t('Hít vào'), 4, 'in'], [t('Giữ hơi'), 4, 'hold'], [t('Thở ra'), 4, 'out'], [t('Nghỉ'), 4, 'hold']],
+    '478': [[t('Hít vào'), 4, 'in'], [t('Giữ hơi'), 7, 'hold'], [t('Thở ra'), 8, 'out']],
+    calm: [[t('Hít vào'), 4, 'in'], [t('Thở ra'), 6, 'out']]
   };
   let pattern = 'box';
   let breathTimer = null;
@@ -175,7 +175,7 @@
     rounds = 0;
     roundsEl.textContent = '';
     hintEl.hidden = true;
-    toggleBtn.textContent = 'Dừng';
+    toggleBtn.textContent = t('Dừng');
     const enter = () => {
       const [label, secs, kind] = steps[step];
       left = secs;
@@ -195,7 +195,7 @@
       step = (step + 1) % steps.length;
       if (step === 0) {
         rounds += 1;
-        roundsEl.textContent = `${rounds} nhịp thở`;
+        roundsEl.textContent = rounds === 1 ? t('1 nhịp thở') : t('{n} nhịp thở', { n: rounds });
       }
       enter();
     }, 1000);
@@ -204,8 +204,8 @@
   function stopBreath() {
     clearInterval(breathTimer);
     breathTimer = null;
-    toggleBtn.textContent = 'Bắt đầu';
-    phaseEl.textContent = rounds ? 'Tốt lắm' : 'Sẵn sàng';
+    toggleBtn.textContent = t('Bắt đầu');
+    phaseEl.textContent = rounds ? t('Tốt lắm') : t('Sẵn sàng');
     countEl.textContent = '';
     circle.style.transitionDuration = '1.2s';
     circle.classList.remove('expanded');
@@ -226,7 +226,7 @@
   function newSheet() {
     bubbleSheet.classList.remove('sheet-out', 'sheet-in');
     bubbleSheet.innerHTML = Array.from({ length: COLS * ROWS }, (_, i) =>
-      `<button type="button" class="bubble" aria-label="Bong bóng ${i + 1}"></button>`).join('');
+      `<button type="button" class="bubble" aria-label="${t('Bong bóng {n}', { n: i + 1 })}"></button>`).join('');
     void bubbleSheet.offsetWidth;
     bubbleSheet.classList.add('sheet-in');
   }
@@ -239,14 +239,15 @@
   function popBubble(b) {
     if (!b || !b.classList.contains('bubble') || b.classList.contains('popped')) return;
     b.classList.add('popped');
-    b.setAttribute('aria-label', 'Đã bóp');
+    b.setAttribute('aria-label', t('Đã bóp'));
     sound('pop');
     popped += 1;
     if (!bubbleSheet.querySelector('.bubble:not(.popped)')) {
       sheets += 1;
       setTimeout(swapSheet, 250);
     }
-    bubbleMeta.textContent = `Đã bóp ${popped} bong bóng${sheets ? ` · ${sheets} tấm` : ''}`;
+    bubbleMeta.textContent = (popped === 1 ? t('Đã bóp 1 bong bóng') : t('Đã bóp {n} bong bóng', { n: popped })) +
+      (sheets ? ' · ' + (sheets === 1 ? t('1 tấm') : t('{n} tấm', { n: sheets })) : '');
   }
   // Click/keyboard pops one; holding the pointer down and sweeping pops a row
   bubbleSheet.addEventListener('click', e => popBubble(e.target.closest('.bubble')));
@@ -536,7 +537,7 @@
     function updateMeta(msg) {
       const n = stack.length - 1;
       best = Math.max(best, n);
-      meta.textContent = msg || `Chồng đá: ${n} viên${best > n ? ` · cao nhất ${best}` : ''}`;
+      meta.textContent = msg || t('Chồng đá: {n} viên', { n }) + (best > n ? ' · ' + t('cao nhất {n}', { n: best }) : '');
     }
 
     // ---- world ↔ screen: the view zooms out as the stack grows, anchored at the rock ----
@@ -564,7 +565,7 @@
         // missed the stone below: it glances off and drops into the lake
         toppling.push({ ...st, vx: Math.sign(st.x - top.x) * 140, vy: 40, vr: Math.sign(st.x - top.x) * 3, free: true });
         sound('stoneClack', 0.2);
-        updateMeta('Trượt mất rồi · nhắm vào giữa viên dưới nhé');
+        updateMeta(t('Trượt mất rồi · nhắm vào giữa viên dưới nhé'));
         nextStone(700);
         return;
       }
@@ -593,7 +594,7 @@
           const pivot = { x: stack[k].x + dir * half, y: topOf(stack[k]) };
           stack = stack.slice(0, k + 1);
           toppling.push({ group: above, pivot, dir, angle: 0, omega: 0 });
-          updateMeta(above.length > 1 ? `Đổ mất ${above.length} viên · không sao, xếp lại nhé` : 'Một viên rơi xuống hồ · thử lại nhé');
+          updateMeta(above.length > 1 ? t('Đổ mất {n} viên · không sao, xếp lại nhé', { n: above.length }) : t('Một viên rơi xuống hồ · thử lại nhé'));
           return;
         }
       }
@@ -957,7 +958,7 @@
       setTimeout(() => { waiting = newWaiting(performance.now()); }, NEXT_MS);
       input.value = '';
       released += 1;
-      countEl.textContent = `Đã thả ${released} đèn · `;
+      countEl.textContent = (released === 1 ? t('Đã thả 1 đèn') : t('Đã thả {n} đèn', { n: released })) + ' · ';
       sound('lanternRelease');
     });
 
@@ -975,11 +976,11 @@
     if (modal.style.display === 'none') return;
     stopBreath();
     clearInterval(tickTimer);
-    breakLeft.textContent = 'Giờ nghỉ đã hết';
+    breakLeft.textContent = t('Giờ nghỉ đã hết');
     const label = document.getElementById('focusIntentionDisplay');
     const task = label && !label.hidden && label.textContent.trim();
     document.getElementById('relaxEndSub').innerHTML = task
-      ? `Quay lại với <b></b>?` : 'Sẵn sàng cho phiên tiếp theo?';
+      ? t('Quay lại với <b></b>?') : t('Sẵn sàng cho phiên tiếp theo?');
     if (task) document.querySelector('#relaxEndSub b').textContent = task;
     Object.values(panes).forEach(el => { el.hidden = true; });
     document.getElementById('relaxTabs').style.visibility = 'hidden'; // keeps its room, so the card doesn't shrink
