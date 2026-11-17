@@ -2,7 +2,7 @@
 // mindmap.js, relax.js, journal.js, quotes.js (ambient.js shows no text)
 ZenI18n.add({
   // ---- Mind map (mindmap.js) ----
-  'Khả thi': 'Viable',
+  'Khả thi': 'Feasible',
   'Cần kiểm chứng': 'Needs checking',
   'Loại bỏ': 'Drop',
   'Vấn đề': 'Problem',
@@ -12,7 +12,7 @@ ZenI18n.add({
   'Góc nhìn': 'Insight',
   'Thêm nhánh con': 'Add child branch',
   'Mở rộng SCAMPER': 'Expand with SCAMPER',
-  'Đánh giá 6 mũ': 'Assess with 6 hats',
+  'Đánh giá 6 mũ': 'Six Hats review',
   'Thu gọn/mở rộng': 'Collapse/expand',
   'Xóa nhánh': 'Delete branch',
   'Ý tưởng con': 'New idea',
@@ -30,7 +30,7 @@ ZenI18n.add({
 
   // ---- Relax (relax.js) ----
   'Thu nhỏ (F)': 'Smaller (F)',
-  'Phóng to (F)': 'Larger (F)',
+  'Phóng to (F)': 'Enlarge (F)',
   'Còn {time} giờ nghỉ': '{time} of break left',
   'Hít vào': 'Breathe in',
   'Giữ hơi': 'Hold',

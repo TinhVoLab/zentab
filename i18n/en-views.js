@@ -5,7 +5,7 @@ ZenI18n.add({
   'Tập trung': 'Focus',
   'Nghỉ ngơi': 'Break',
   'Mở màn Tập trung': 'Open Focus',
-  '▶ Bắt đầu phiên': '▶ Start a session',
+  '▶ Bắt đầu phiên': '▶ Start session',
   'Tạm dừng': 'Pause',
   'Bắt đầu': 'Start',
 

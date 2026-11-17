@@ -33,7 +33,7 @@ ZenI18n.add({
   'Lối tắt': 'Shortcuts',
   '"Cách để bắt đầu là ngừng nói và bắt tay vào làm."': '"The way to get started is to quit talking and begin doing."',
   'Xem đầy đủ lời khuyên': 'Read the full advice',
-  'Xem đầy đủ': 'Read more',
+  'Xem đầy đủ': 'Show more',
   'Câu trước': 'Previous quote',
   'Câu tiếp theo': 'Next quote',
   'Giữ lại câu này': 'Keep this quote',
@@ -155,7 +155,7 @@ ZenI18n.add({
   'Vui lòng thiết lập ngày sinh trong Cài đặt để AI Mentor nạp dữ liệu chiêm tinh học của bạn.': 'Add your birth date in Settings so AI Mentor can load your astrology data.',
   'Chưa kết nối': 'Not connected',
   'Xin chào! Tôi là AI Mentor của bạn. Tôi đã đọc qua lá số Tử Vi, Bát Tự cũng như danh sách nhiệm vụ của bạn hôm nay. Hãy hỏi tôi bất cứ điều gì bạn cần tư vấn để làm việc hiệu quả và cân bằng cuộc sống nhé!': 'Hello, I’m your AI Mentor. I’ve read your Zi Wei chart, your Four Pillars (BaZi) and today’s tasks. Ask me anything about working well and keeping your life in balance.',
-  'Hỏi AI Mentor về công việc hôm nay...': 'Ask AI Mentor about today’s work...',
+  'Hỏi AI Mentor về công việc hôm nay...': 'Ask AI Mentor about today’s work…',
 
   // ---- Stats ----
   'Thống kê năng suất': 'Stats',
@@ -165,7 +165,7 @@ ZenI18n.add({
   'Chưa có phiên nào': 'No sessions yet',
   'Chuỗi ngày tập trung': 'Focus streak',
   'ngày': 'days',
-  'Hoàn thành 1 phiên để bắt đầu chuỗi': 'Finish one session to start a streak',
+  'Hoàn thành 1 phiên để bắt đầu chuỗi': 'Finish a session to start a streak',
   'Việc đã xong': 'Tasks done',
   'Chưa có nhiệm vụ': 'No tasks yet',
   'Phút tập trung · 7 ngày qua': 'Focus minutes · last 7 days',
@@ -183,7 +183,7 @@ ZenI18n.add({
   'Mỗi chủ đề có phần': 'Each topic has a',
   'Dữ kiện': 'Facts',
   'lấy thẳng từ lá số. Phần luận giải do AI viết chỉ dựa trên các dữ kiện đó và ghi rõ căn cứ cho từng ý. Chỉ tên sao và cung được gửi cho AI, không gửi ngày giờ sinh.': 'section taken straight from the chart. The AI reading is based only on those facts and cites its source for each point. Only star and palace names are sent to the AI, never your birth date or time.',
-  'Tạo luận giải': 'Write a reading',
+  'Tạo luận giải': 'Generate reading',
   'An sao theo thư viện iztro (cách an phổ thông của Tử Vi Trung Hoa); một số phụ tinh có thể khác cách an của Tử Vi Việt Nam. Nội dung mang tính tham khảo.': 'Stars are placed with the iztro library (the common Chinese method); some minor stars may sit differently than in Vietnamese Zi Wei. For reference only.',
 
   // ---- Relax ----
@@ -299,7 +299,7 @@ ZenI18n.add({
   'Thử nghiệm': 'Labs',
   'Sơ đồ ý tưởng': 'Mind map',
   'Mở mỗi ý tưởng thành sơ đồ tư duy, mở rộng bằng SCAMPER và 6 mũ tư duy (cần API key).': 'Open each idea as a mind map and expand it with SCAMPER and the Six Thinking Hats (needs an API key).',
-  'Ủng hộ': 'Support ZenTab',
+  'Ủng hộ': 'Support',
   'Ủng hộ ZenTab 💜': 'Support ZenTab 💜',
   'ZenTab miễn phí, không quảng cáo và không thu thập dữ liệu. Nếu nó giúp bạn tập trung hơn, bạn có thể mời tác giả một ly cà phê — hoàn toàn tuỳ tâm.': 'ZenTab is free, with no ads and no data collection. If it helps you focus, you can buy the author a coffee — entirely up to you.',
   'Số tiền ủng hộ': 'Amount',

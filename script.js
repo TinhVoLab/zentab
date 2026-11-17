@@ -2439,7 +2439,7 @@ function renderFocusHoangDao() {
     el.hidden = !birth;
     if (!birth) return;
     const { now, next, hours } = hoangDaoNow(new Date());
-    el.title = t('Giờ hoàng đạo hôm nay: {list}', { list: hours.map(h => `${h.name} ${h.range}`).join(', ') });
+    el.title = t('Giờ hoàng đạo hôm nay: {list}', { list: hours.map(h => `${t(h.name)} ${h.range}`).join(', ') });
     el.innerHTML = now
       ? '<span class="hd-dot" aria-hidden="true"></span>' + t('Giờ hoàng đạo <b>{name}</b> · đến {end}', { name: now.name, end: now.range.split('–')[1] })
       : t('Hoàng đạo tiếp theo: <b>{name}</b> {range}', { name: next.name, range: next.range });
