@@ -1,13 +1,9 @@
-🆕 NEW IN 1.3
-• Hand-drawn lotus pond wallpapers (Sen sớm, Sen chiều, Sen ngọc); text adjusts its contrast to the image
-• A row of shortcuts under your daily intention
-• Stone balancing and a full-screen mode in the relaxing corner
-• ZenTab background music, a daily check-in, quotes that follow the time of day
-• Choose your focus session length; undo when you delete something by mistake
+🆕 NEW IN 1.4
+• English interface: switch any time in Settings → General → Language (Vietnamese stays available)
+• Lite mode turns off the frosted-glass effects so older computers stay smooth and save battery; it switches on by itself on low-end machines
+• Faster new tabs: the mind map loads only when you open it, and the clock rests while the tab is hidden
 
 ZenTab turns every new tab into a quiet place to focus on what matters most today.
-
-Note: the interface is in Vietnamese for now. An English interface is planned.
 
 ☀ ONE INTENTION A DAY
 Each new tab asks one question: "What matters most today?" Write a single line (suggestions included), then start a focus session. A small row of shortcuts sits underneath.
@@ -30,8 +26,8 @@ Guided breathing, a squishy stress ball, a zen sand garden, floating lanterns an
 🪷 WALLPAPERS
 Hand-drawn scenes (moon, mist, three lotus ponds) or your own photo. Text adjusts its contrast to the image.
 
-☯ VIETNAMESE ASTROLOGY & LUNAR CALENDAR
-Tử Vi chart, Bát Tự, lucky hours and the lunar date, calculated on your device.
+☯ ZI WEI ASTROLOGY & LUNAR CALENDAR
+Zi Wei (Tử Vi) chart, Four Pillars (BaZi), auspicious hours and the lunar date, calculated on your device.
 
 ✨ AI MENTOR (OPTIONAL)
 Bring your own Gemini API key for daily advice based on your tasks and chart.

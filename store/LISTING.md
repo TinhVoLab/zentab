@@ -1,6 +1,6 @@
-# Chrome Web Store — hồ sơ đăng ZenTab 1.3.0
+# Chrome Web Store — hồ sơ đăng ZenTab 1.4.0
 
-Gói tải lên: chạy `./scripts/package.sh` → `dist/zentab-1.3.0.zip`.
+Gói tải lên: chạy `./scripts/package.sh` → `dist/zentab-1.4.0.zip`.
 
 ## Thông tin cửa hàng (Store listing)
 
@@ -11,17 +11,15 @@ Tên và mô tả ngắn lấy từ `_locales/<lang>/messages.json` (tối đa 1
 **Mô tả ngắn (vi):**
 Biến tab mới thành góc tĩnh lặng: ý định mỗi ngày, Pomodoro, nhật ký, nhiệm vụ, góc thư giãn và lá số Tử Vi.
 
-**Danh mục:** Productivity (Năng suất) · **Ngôn ngữ giao diện:** Tiếng Việt
+**Danh mục:** Productivity (Năng suất) · **Ngôn ngữ giao diện:** Tiếng Việt, English
 
 **Mô tả chi tiết (vi):** — bản chữ thường để copy: `store/description-vi.txt`
 
 ```
-🆕 MỚI TRONG 1.3
-• Ảnh nền hồ sen vẽ tay (Sen sớm, Sen chiều, Sen ngọc), chữ tự đổi độ tương phản theo ảnh
-• Hàng lối tắt dưới ý định trong ngày
-• Xếp đá cân bằng và chế độ phóng to trong Góc thư giãn
-• Nhạc nền ZenTab, lời hỏi thăm mỗi ngày, câu nói theo thời điểm
-• Tự chọn độ dài phiên tập trung, nút hoàn tác khi xoá nhầm
+🆕 MỚI TRONG 1.4
+• Giao diện tiếng Anh, đổi trong Cài đặt → Chung → Ngôn ngữ
+• Chế độ nhẹ: tắt hiệu ứng kính mờ để máy cũ chạy mượt và đỡ tốn pin, tự bật trên máy cấu hình thấp
+• Tab mới mở nhanh hơn: sơ đồ ý tưởng chỉ tải khi dùng, đồng hồ nghỉ khi tab bị ẩn
 
 ZenTab biến tab mới thành một góc tĩnh lặng giúp bạn tập trung vào điều quan trọng nhất trong ngày.
 
@@ -58,7 +56,7 @@ Không máy chủ, không tài khoản, không quảng cáo, không theo dõi. C
 
 **Ảnh chụp màn hình đã bản địa hoá** (1280×800, mỗi ngôn ngữ 5 ảnh, có chú thích):
 - Tiếng Việt: `store/screenshots/vi/` — trang chủ, tập trung, nhật ký, góc thư giãn, Tử Vi
-- English: `store/screenshots/en/` — home, focus, journal, relax, stone balancing
+- English: `store/screenshots/en/` — home, focus, journal, relax, Zi Wei chart (giao diện tiếng Anh)
 
 Cách chụp lại: `store/screenshots/src/README.md`.
 
@@ -97,21 +95,17 @@ Tính năng AI là tuỳ chọn và dùng khoá Gemini API của chính người
 **Name:** ZenTab: Minimalist Focus
 
 **Short description:**
-A calm new tab for deep focus: daily intention, Pomodoro timer, journal, tasks and a quiet corner to breathe. Vietnamese UI.
+A calm new tab for deep focus: daily intention, Pomodoro timer, journal, tasks and a quiet corner to breathe.
 
 **Detailed description:** — plain text to copy: `store/description-en.txt`
 
 ```
-🆕 NEW IN 1.3
-• Hand-drawn lotus pond wallpapers (Sen sớm, Sen chiều, Sen ngọc); text adjusts its contrast to the image
-• A row of shortcuts under your daily intention
-• Stone balancing and a full-screen mode in the relaxing corner
-• ZenTab background music, a daily check-in, quotes that follow the time of day
-• Choose your focus session length; undo when you delete something by mistake
+🆕 NEW IN 1.4
+• English interface: switch any time in Settings → General → Language (Vietnamese stays available)
+• Lite mode turns off the frosted-glass effects so older computers stay smooth and save battery; it switches on by itself on low-end machines
+• Faster new tabs: the mind map loads only when you open it, and the clock rests while the tab is hidden
 
 ZenTab turns every new tab into a quiet place to focus on what matters most today.
-
-Note: the interface is in Vietnamese for now. An English interface is planned.
 
 ☀ ONE INTENTION A DAY
 Each new tab asks one question: "What matters most today?" Write a single line (suggestions included), then start a focus session. A small row of shortcuts sits underneath.
@@ -134,8 +128,8 @@ Guided breathing, a squishy stress ball, a zen sand garden, floating lanterns an
 🪷 WALLPAPERS
 Hand-drawn scenes (moon, mist, three lotus ponds) or your own photo. Text adjusts its contrast to the image.
 
-☯ VIETNAMESE ASTROLOGY & LUNAR CALENDAR
-Tử Vi chart, Bát Tự, lucky hours and the lunar date, calculated on your device.
+☯ ZI WEI ASTROLOGY & LUNAR CALENDAR
+Zi Wei (Tử Vi) chart, Four Pillars (BaZi), auspicious hours and the lunar date, calculated on your device.
 
 ✨ AI MENTOR (OPTIONAL)
 Bring your own Gemini API key for daily advice based on your tasks and chart.
@@ -147,6 +141,6 @@ No servers, no account, no ads, no tracking. One permission: storage.
 **Reviewer notes (English):**
 
 ```
-No account needed. Open a new tab to see ZenTab. The interface is in Vietnamese.
+No account needed. Open a new tab to see ZenTab. The interface follows the browser language (English or Vietnamese) and can be switched in Settings → General.
 AI features are optional and use the user's own Gemini API key (Settings → AI Mentor); everything else works without a key.
 ```

@@ -10,7 +10,7 @@ const sets = {
       ['2-focus','focus','Focus in calm Pomodoro sessions','Pick one task, press start, watch your focused minutes add up.'],
       ['3-journal','journal','A journal with real page turns','Mood, gratitude, tomorrow’s plan, #tags and search.'],
       ['4-relax','relax-lantern-big','A corner to breathe on your breaks','Float lanterns, rake a sand garden, breathe slowly.'],
-      ['5-stones','relax-stones','Balance stones, one at a time <span class="tag">New in 1.3</span>','A small, quiet game for a five-minute break.']],
+      ['5-tuvi','tuvi','Zi Wei astrology, now in English <span class="tag">New in 1.4</span>','Your chart and auspicious hours, calculated on your device.']],
 };
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium-1223/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing', args: ['--allow-file-access-from-files'] });
@@ -18,7 +18,7 @@ const sets = {
   for (const [lang, list] of Object.entries(sets)) {
     fs.mkdirSync(`${R}/${lang}`, { recursive: true });
     for (const [file, src, t, s] of list) {
-      await p.goto(`file://${S}/frame.html?` + new URLSearchParams({ t, s, img: `file://${S}/out/${src}.png` }));
+      await p.goto(`file://${S}/frame.html?` + new URLSearchParams({ t, s, img: `file://${S}/out/${lang}/${src}.png` }));
       await p.waitForTimeout(400);
       await p.screenshot({ path: `${R}/${lang}/${file}.png` }); console.log(lang, file);
     }
