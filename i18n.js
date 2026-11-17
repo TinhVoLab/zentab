@@ -40,7 +40,9 @@
 
   // ---- Translating the page (English only) ----
   const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
+  // Text inside these is the person's own (or code); a textarea's placeholder still translates
   const SKIP = 'script, style, textarea, [contenteditable], [contenteditable] *, [data-no-i18n], [data-no-i18n] *';
+  const SKIP_ATTRS = '[contenteditable] *, [data-no-i18n], [data-no-i18n] *';
   function lookup(text) {
     const key = text.trim();
     if (!key || !Object.prototype.hasOwnProperty.call(dict, key)) return null;
@@ -53,7 +55,7 @@
     if (out !== null && out !== node.data) node.data = out;
   }
   function translateAttrs(el) {
-    if (el.closest(SKIP)) return;
+    if (el.closest(SKIP_ATTRS)) return;
     for (const a of ATTRS) {
       const v = el.getAttribute(a);
       if (v) { const out = lookup(v); if (out !== null && out !== v) el.setAttribute(a, out); }
