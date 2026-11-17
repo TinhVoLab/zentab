@@ -95,7 +95,13 @@
     }
   }
 
+  // Lite mode: no live blur. 'auto' turns it on for low-end machines (≤4 cores or ≤4 GB RAM)
+  const LOW_END = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+  function liteOn(pref) { return pref === 'on' || (pref === 'auto' && LOW_END); }
+  function applyLite(pref) { root.toggleAttribute('data-lite', liteOn(pref)); }
+
   applyTheme(read('zt-theme', 'auto'));
+  applyLite(read('zt-lite', 'auto'));
   applyWallpaper(read('zt-wallpaper', DEFAULT_WALLPAPER));
   // An uploaded photo is applied later by script.js; use its last known reading meanwhile
   // so a bright photo doesn't flash white text first
@@ -107,6 +113,8 @@
     getWallpaper: () => read('zt-wallpaper', DEFAULT_WALLPAPER),
     setTheme(theme) { write('zt-theme', theme); applyTheme(theme); },
     setWallpaper(id) { write('zt-wallpaper', id); applyWallpaper(id); },
+    isLite: () => liteOn(read('zt-lite', 'auto')),
+    setLite(on) { const pref = on ? 'on' : 'off'; write('zt-lite', pref); applyLite(pref); },
     // An uploaded photo: its own reading decides the text tone and shade strength
     setCustomActive(active, src) {
       root.toggleAttribute('data-custom-bg', !!active);

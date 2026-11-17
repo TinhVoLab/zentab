@@ -3356,3 +3356,30 @@ html[data-wallpaper="senngoc"] body { background: var(--wp-senngoc); }
 .wp-sensom { background: var(--wp-sensom); }
 .wp-senchieu { background: var(--wp-senchieu); }
 .wp-senngoc { background: var(--wp-senngoc); }
+
+/* =====================================================================
+   Lite mode (html[data-lite], set by theme.js): no live blur anywhere.
+   Backdrop blur re-samples the wallpaper on every repaint and is the main
+   GPU cost on older machines; surfaces turn near-opaque instead.
+   ===================================================================== */
+:root[data-lite] {
+  --sheet-1: color-mix(in srgb, var(--menu-bg) 86%, transparent);
+  --sheet-2: color-mix(in srgb, var(--menu-bg) 90%, transparent);
+  --sheet-3: color-mix(in srgb, var(--menu-bg) 94%, transparent);
+  --sheet-card: color-mix(in srgb, var(--menu-bg) 90%, transparent);
+  --sheet-card-hover: color-mix(in srgb, var(--menu-bg) 94%, transparent);
+  --lg-fill: color-mix(in srgb, var(--menu-bg) 55%, transparent);
+}
+:root[data-lite] *, :root[data-lite] *::before, :root[data-lite] *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+/* Dialogs sit over the big clock: even 4% see-through lets its digits ghost through */
+:root[data-lite] .modal-card, :root[data-lite] .quick-link-editor, :root[data-lite] .focus-popover {
+  background: var(--menu-bg) !important;
+}
+/* Looping glows: keep them still */
+:root[data-lite] .large-timer.timer-running::before { animation: none; opacity: 0.8; }
+:root[data-lite] .timer-running .timer-progress { animation: none; }
+/* The wallpaper blur slider does nothing without backdrop blur */
+:root[data-lite] .wallpaper-blur { display: none; }
