@@ -1,5 +1,7 @@
 🆕 NEW IN 1.4
 • English interface: switch any time in Settings → General → Language (Vietnamese stays available)
+• On this day: the journal brings back a line you wrote a year ago, one tap opens that page
+• A "By time of day" wallpaper: the lotus pond moves from morning light to afternoon to night
 • Lite mode turns off the frosted-glass effects so older computers stay smooth and save battery; it switches on by itself on low-end machines
 • Faster new tabs: the mind map loads only when you open it, and the clock rests while the tab is hidden
 

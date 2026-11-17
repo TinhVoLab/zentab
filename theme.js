@@ -19,6 +19,7 @@
     senchieu: { name: 'Sen chiều',  tone: 'dark' },
     senngoc:  { name: 'Sen ngọc',   tone: 'dark' }
   };
+  // 'bytime' is also a valid choice: it resolves to sensom / senchieu / senngoc (see applyWallpaper)
 
   // What a new tab shows until the user picks a wallpaper
   const DEFAULT_WALLPAPER = 'senngoc';
@@ -80,7 +81,25 @@
     root.dataset.wpTone = result.tone;
   }
 
+  // "Theo giờ": the three lotus scenes follow the day (early morning, afternoon, night)
+  const BY_TIME = 'bytime';
+  const sceneForHour = h => (h >= 5 && h < 12 ? 'sensom' : h >= 12 && h < 18 ? 'senchieu' : 'senngoc');
+  let byTimeTimer = null;
+  function scheduleNextScene() {
+    clearTimeout(byTimeTimer);
+    const now = new Date(), next = new Date(now);
+    const h = now.getHours();
+    next.setHours(h < 5 ? 5 : h < 12 ? 12 : h < 18 ? 18 : 29, 0, 5, 0); // 29h = 5:00 tomorrow
+    byTimeTimer = setTimeout(() => { if (read('zt-wallpaper', DEFAULT_WALLPAPER) === BY_TIME) applyWallpaper(BY_TIME); }, next - now);
+  }
+  // A tab left open overnight, or a laptop waking up, catches up when it's looked at again
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && read('zt-wallpaper', DEFAULT_WALLPAPER) === BY_TIME && !root.hasAttribute('data-custom-bg')) applyWallpaper(BY_TIME);
+  });
+
   function applyWallpaper(id) {
+    if (id === BY_TIME) { id = sceneForHour(new Date().getHours()); scheduleNextScene(); }
+    else clearTimeout(byTimeTimer);
     if (!WALLPAPERS[id]) id = DEFAULT_WALLPAPER;
     const wp = WALLPAPERS[id];
     root.dataset.wallpaper = id;

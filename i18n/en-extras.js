@@ -206,4 +206,14 @@ ZenI18n.add({
   'Đã thử. Đã thất bại. Không sao. Thử lại. Thất bại lại. Thất bại khá hơn.': 'Ever tried. Ever failed. No matter. Try again. Fail again. Fail better.',
   'Mọi thứ đều có một vết nứt, đó là nơi ánh sáng lọt vào.': 'There is a crack in everything, that’s how the light gets in.',
   'Hầu như mọi thứ sẽ chạy lại nếu bạn rút điện vài phút, kể cả chính bạn.': 'Almost everything will work again if you unplug it for a few minutes, including you.',
+  // Ngày này năm trước
+  'Bạn biết ơn': 'You were grateful for',
+  'Bạn đã làm được': 'You got done',
+  'Bạn viết': 'You wrote',
+  'Ý định của bạn là': 'Your intention was',
+  'Một năm trước': 'One year ago',
+  '{n} năm trước': '{n} years ago',
+  'Tháng trước': 'A month ago',
+  'Bạn thấy {mood}.': 'You felt {mood}.',
+  'Mở trang {date}': 'Open {date}'
 });

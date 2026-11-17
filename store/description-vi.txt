@@ -1,5 +1,7 @@
 🆕 MỚI TRONG 1.4
 • Giao diện tiếng Anh, đổi trong Cài đặt → Chung → Ngôn ngữ
+• Nhật ký nhắc lại ngày này năm trước: một dòng bạn từng viết, bấm để lật về trang cũ
+• Hình nền "Theo giờ": Sen sớm buổi sáng, Sen chiều buổi chiều, Sen ngọc khi đêm xuống
 • Chế độ nhẹ: tắt hiệu ứng kính mờ để máy cũ chạy mượt và đỡ tốn pin, tự bật trên máy cấu hình thấp
 • Tab mới mở nhanh hơn: sơ đồ ý tưởng chỉ tải khi dùng, đồng hồ nghỉ khi tab bị ẩn
 

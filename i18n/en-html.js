@@ -416,5 +416,7 @@ ZenI18n.add({
   'Mã VietQR chuyển khoản {amount} tới {holder}, {bank}': 'VietQR code to transfer {amount} to {holder}, {bank}',
   'số tiền tuỳ tâm': 'any amount',
   'Số tiền tuỳ tâm': 'Any amount',
-  'Đã chép': 'Copied'
+  'Đã chép': 'Copied',
+  'Theo giờ': 'By time of day',
+  'Sáng Sen sớm, chiều Sen chiều, tối Sen ngọc': 'Morning Lotus until noon, Evening Lotus in the afternoon, Jade Lotus at night'
 });

@@ -18,6 +18,8 @@ Biến tab mới thành góc tĩnh lặng: ý định mỗi ngày, Pomodoro, nh�
 ```
 🆕 MỚI TRONG 1.4
 • Giao diện tiếng Anh, đổi trong Cài đặt → Chung → Ngôn ngữ
+• Nhật ký nhắc lại ngày này năm trước: một dòng bạn từng viết, bấm để lật về trang cũ
+• Hình nền "Theo giờ": Sen sớm buổi sáng, Sen chiều buổi chiều, Sen ngọc khi đêm xuống
 • Chế độ nhẹ: tắt hiệu ứng kính mờ để máy cũ chạy mượt và đỡ tốn pin, tự bật trên máy cấu hình thấp
 • Tab mới mở nhanh hơn: sơ đồ ý tưởng chỉ tải khi dùng, đồng hồ nghỉ khi tab bị ẩn
 
@@ -102,6 +104,8 @@ A calm new tab for deep focus: daily intention, Pomodoro timer, journal, tasks a
 ```
 🆕 NEW IN 1.4
 • English interface: switch any time in Settings → General → Language (Vietnamese stays available)
+• On this day: the journal brings back a line you wrote a year ago, one tap opens that page
+• A "By time of day" wallpaper: the lotus pond moves from morning light to afternoon to night
 • Lite mode turns off the frosted-glass effects so older computers stay smooth and save battery; it switches on by itself on low-end machines
 • Faster new tabs: the mind map loads only when you open it, and the clock rests while the tab is hidden
 

@@ -165,6 +165,7 @@
     }
 
     renderDayQuote(k);
+    renderEcho(k);
     renderFacts(k);
     $('jbSaved').textContent = page.updatedAt ? t('Sửa lần cuối {time}', { time: new Date(page.updatedAt).toLocaleTimeString(ZenI18n.locale, { hour: '2-digit', minute: '2-digit' }) }) : '';
   }
@@ -187,6 +188,50 @@
     dayQuotes = changes.quoteLog.newValue || {};
     if (loaded) renderDayQuote(key(selected));
   });
+
+  // ---- "Ngày này năm trước": a line from the same day a year (or more) ago, else a month ago ----
+  const ECHO_LEADS = { grateful: t('Bạn biết ơn'), did: t('Bạn đã làm được'), notes: t('Bạn viết'), intention: t('Ý định của bạn là') };
+  function echoSource(k) {
+    const [y, m, d] = k.split('-').map(Number);
+    const tries = [];
+    for (let n = 1; n <= 5; n++) tries.push({ date: new Date(y - n, m - 1, d), when: n === 1 ? t('Một năm trước') : t('{n} năm trước', { n }) });
+    tries.push({ date: new Date(y, m - 2, d), when: t('Tháng trước') });
+    for (const { date, when } of tries) {
+      if (date.getDate() !== d) continue; // 29/2, 31st: that day didn't exist
+      const pk = key(date);
+      const p = pages[pk] || {};
+      for (const f of ['grateful', 'did', 'notes']) {
+        const line = (p[f] || '').split('\n').map(s => s.trim()).find(Boolean);
+        if (line) return { date, when, lead: ECHO_LEADS[f], text: line };
+      }
+      const it = intentionOf(pk);
+      if (it && it.entry) return { date, when, lead: ECHO_LEADS.intention, text: it.entry };
+      if (p.mood) return { date, when, mood: MOODS[p.mood] };
+    }
+    return null;
+  }
+  function renderEcho(k) {
+    const el = $('jbEcho');
+    const e = echoSource(k);
+    el.hidden = !e;
+    if (!e) return;
+    el._date = e.date;
+    const when = document.createElement('span');
+    when.className = 'jb-echo-when';
+    when.textContent = e.when;
+    const body = document.createElement('span');
+    body.className = 'jb-echo-text';
+    if (e.mood) body.textContent = t('Bạn thấy {mood}.', { mood: e.mood });
+    else {
+      const words = document.createElement('span');
+      words.dataset.noI18n = ''; // the person's own words
+      words.textContent = e.text.length > 120 ? e.text.slice(0, 118).trimEnd() + '…' : e.text;
+      body.append(e.lead + ' “', words, '”');
+    }
+    el.replaceChildren(when, body);
+    el.title = t('Mở trang {date}', { date: solarDate(e.date, WEEKDAYS[e.date.getDay()]) });
+  }
+  $('jbEcho').addEventListener('click', e => { const d = e.currentTarget._date; if (d) go(d, -1); });
 
   // The day's footprint, from data ZenTab already has
   function renderFacts(k) {
