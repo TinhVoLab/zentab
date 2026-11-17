@@ -12,29 +12,29 @@
   const SHOW_DELAY = 1200;   // let the page settle first
   const HIDE_AFTER = 10000;  // paused while hovered
   const MOODS = [
-    { v: 1, e: '😞', label: 'Rất tệ', reply: 'Cảm ơn bạn đã chia sẻ. Hôm nay cứ chậm lại, nhẹ nhàng với mình nhé.' },
-    { v: 2, e: '😕', label: 'Không ổn', reply: 'Không sao đâu. Một việc nhỏ thôi cũng đủ cho hôm nay.' },
-    { v: 3, e: '😐', label: 'Bình thường', reply: 'Một ngày bình thường cũng là một ngày tốt để bắt đầu.' },
-    { v: 4, e: '🙂', label: 'Tốt', reply: 'Thật vui! Chúc bạn một ngày trôi chảy.' },
-    { v: 5, e: '😄', label: 'Rất tốt', reply: 'Tuyệt quá! Giữ năng lượng này cho điều quan trọng nhất nhé.' },
+    { v: 1, e: '😞', label: t('Rất tệ'), reply: t('Cảm ơn bạn đã chia sẻ. Hôm nay cứ chậm lại, nhẹ nhàng với mình nhé.') },
+    { v: 2, e: '😕', label: t('Không ổn'), reply: t('Không sao đâu. Một việc nhỏ thôi cũng đủ cho hôm nay.') },
+    { v: 3, e: '😐', label: t('Bình thường'), reply: t('Một ngày bình thường cũng là một ngày tốt để bắt đầu.') },
+    { v: 4, e: '🙂', label: t('Tốt'), reply: t('Thật vui! Chúc bạn một ngày trôi chảy.') },
+    { v: 5, e: '😄', label: t('Rất tốt'), reply: t('Tuyệt quá! Giữ năng lượng này cho điều quan trọng nhất nhé.') },
   ];
   const WISHES = {
-    birthday: ['Chúc mừng sinh nhật! Mong tuổi mới của bạn bình an, khoẻ mạnh và có thật nhiều ngày đáng nhớ.',
-      'Sinh nhật vui vẻ! Cảm ơn bạn đã chăm chút cho từng ngày của mình. Tuổi mới thật rực rỡ nhé.'],
-    tet: ['Chúc mừng năm mới! An khang, thịnh vượng, vạn sự như ý.',
-      'Năm mới an lành. Mong mỗi ngày trong năm đều có một điều nhỏ khiến bạn mỉm cười.'],
-    ramGieng: ['Rằm tháng Giêng an lành. Chúc bạn một năm tâm sáng như trăng rằm.'],
-    trungThu: ['Trung thu vui vẻ! Chúc bạn một mùa trăng đoàn viên, ấm áp bên người thương.'],
-    streak7: ['Bảy ngày liên tiếp tập trung! Bạn đang xây một thói quen thật đẹp.'],
-    streak30: ['Ba mươi ngày tập trung không ngắt quãng. Thật đáng nể, hãy tự thưởng cho mình nhé.'],
-    monday: ['Tuần mới, trang mới. Chỉ cần làm tốt một việc quan trọng nhất hôm nay là đủ.',
-      'Chào tuần mới! Bắt đầu nhẹ nhàng thôi, nhịp độ sẽ tự đến.'],
-    friday: ['Bạn đã làm việc chăm chỉ cả tuần rồi. Chúc bạn một cuối tuần thật thảnh thơi.',
-      'Cuối tuần đến rồi. Cảm ơn bạn của tuần này, giờ là lúc nghỉ ngơi.'],
+    birthday: [t('Chúc mừng sinh nhật! Mong tuổi mới của bạn bình an, khoẻ mạnh và có thật nhiều ngày đáng nhớ.'),
+      t('Sinh nhật vui vẻ! Cảm ơn bạn đã chăm chút cho từng ngày của mình. Tuổi mới thật rực rỡ nhé.')],
+    tet: [t('Chúc mừng năm mới! An khang, thịnh vượng, vạn sự như ý.'),
+      t('Năm mới an lành. Mong mỗi ngày trong năm đều có một điều nhỏ khiến bạn mỉm cười.')],
+    ramGieng: [t('Rằm tháng Giêng an lành. Chúc bạn một năm tâm sáng như trăng rằm.')],
+    trungThu: [t('Trung thu vui vẻ! Chúc bạn một mùa trăng đoàn viên, ấm áp bên người thương.')],
+    streak7: [t('Bảy ngày liên tiếp tập trung! Bạn đang xây một thói quen thật đẹp.')],
+    streak30: [t('Ba mươi ngày tập trung không ngắt quãng. Thật đáng nể, hãy tự thưởng cho mình nhé.')],
+    monday: [t('Tuần mới, trang mới. Chỉ cần làm tốt một việc quan trọng nhất hôm nay là đủ.'),
+      t('Chào tuần mới! Bắt đầu nhẹ nhàng thôi, nhịp độ sẽ tự đến.')],
+    friday: [t('Bạn đã làm việc chăm chỉ cả tuần rồi. Chúc bạn một cuối tuần thật thảnh thơi.'),
+      t('Cuối tuần đến rồi. Cảm ơn bạn của tuần này, giờ là lúc nghỉ ngơi.')],
   };
   const OCCASION = {
-    birthday: 'Sinh nhật', tet: 'Năm mới', ramGieng: 'Rằm tháng Giêng', trungThu: 'Trung thu',
-    streak7: '7 ngày tập trung', streak30: '30 ngày tập trung', monday: 'Đầu tuần', friday: 'Cuối tuần',
+    birthday: t('Sinh nhật'), tet: t('Năm mới'), ramGieng: t('Rằm tháng Giêng'), trungThu: t('Trung thu'),
+    streak7: t('7 ngày tập trung'), streak30: t('30 ngày tập trung'), monday: t('Đầu tuần'), friday: t('Cuối tuần'),
   };
 
   const get = (area, keys) => new Promise(r => chrome.storage[area].get(keys, r));
@@ -91,7 +91,7 @@
   function closeBtn() {
     const b = el('button', 'greet-close', '✕');
     b.type = 'button';
-    b.title = b.ariaLabel = 'Đóng';
+    b.title = b.ariaLabel = t('Đóng');
     b.addEventListener('click', hide);
     return b;
   }
@@ -102,10 +102,10 @@
 
   function renderCheckIn(name, today) {
     const part = new Date().getHours();
-    const hello = part < 11 ? 'Chào buổi sáng' : part < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
+    const hello = part < 11 ? t('Chào buổi sáng') : part < 18 ? t('Chào buổi chiều') : t('Chào buổi tối');
     const moods = el('div', 'greet-moods');
     moods.setAttribute('role', 'group');
-    moods.ariaLabel = 'Tâm trạng hôm nay';
+    moods.ariaLabel = t('Tâm trạng hôm nay');
     MOODS.forEach(m => {
       const b = el('button', null, m.e);
       b.type = 'button';
@@ -116,11 +116,11 @@
       });
       moods.append(b);
     });
-    toast.replaceChildren(el('p', 'greet-text', `${hello}${name ? `, ${name}` : ''}. Hôm nay bạn thế nào?`), moods, closeBtn());
+    toast.replaceChildren(el('p', 'greet-text', name ? t('{hello}, {name}. Hôm nay bạn thế nào?', { hello, name }) : t('{hello}. Hôm nay bạn thế nào?', { hello })), moods, closeBtn());
   }
 
   function renderWish(kind, today) {
-    const open = el('button', 'greet-open', 'Mở');
+    const open = el('button', 'greet-open', t('Mở'));
     open.type = 'button';
     open.addEventListener('click', () => {
       const card = el('div', 'greet-wish');
@@ -129,7 +129,7 @@
       toast.classList.add('opened');
       armHide(12000);
     });
-    toast.replaceChildren(el('span', 'greet-envelope', '✉'), el('p', 'greet-text', 'Có một lời chúc cho bạn'), open, closeBtn());
+    toast.replaceChildren(el('span', 'greet-envelope', '✉'), el('p', 'greet-text', t('Có một lời chúc cho bạn')), open, closeBtn());
   }
 
   async function run() {
