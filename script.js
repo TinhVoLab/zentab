@@ -166,18 +166,26 @@ function updateGreeting() {
   if (greetingEl.dataset.rendered === key && document.getElementById('userName')) return;
   greetingEl.dataset.rendered = key;
 
-  const nameEl = document.createElement('span');
-  nameEl.id = 'userName';
-  nameEl.className = 'name-editable';
-  nameEl.textContent = currentUserName;
-  greetingEl.replaceChildren(`${g}, `, nameEl);
+  greetingEl.replaceChildren(`${t(g)}, `, userNameSpan(currentUserName));
   attachNameEdit();
+}
+
+// The name as shown: the default ("bạn") in the interface language, a real name exactly as typed
+// (data-no-i18n keeps the page-wide translation away from it)
+const displayUserName = name => (name === DEFAULT_USER_NAME ? t(DEFAULT_USER_NAME) : name);
+function userNameSpan(name) {
+  const span = document.createElement('span');
+  span.id = 'userName';
+  span.className = 'name-editable';
+  span.setAttribute('data-no-i18n', '');
+  span.textContent = displayUserName(name);
+  return span;
 }
 
 function updateTime() {
   const now = new Date();
   const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  const dateStr = now.toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const dateStr = now.toLocaleDateString(ZenI18n.locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   
   const c1 = document.getElementById('clock');
   const c2 = document.getElementById('focusClock');
@@ -213,7 +221,7 @@ function attachNameEdit() {
   const el = document.getElementById('userName');
   if (!el) return;
   el.onclick = () => {
-    const current = el.textContent;
+    const current = displayUserName(currentUserName);
     const input = document.createElement('input');
     input.type = 'text';
     input.value = current;
@@ -224,15 +232,13 @@ function attachNameEdit() {
     input.select();
 
     const save = () => {
-      const name = input.value.trim() || DEFAULT_USER_NAME;
+      const typed = input.value.trim();
+      // Leaving the shown default (e.g. "friend") as is keeps the default, not a stored name
+      const name = !typed || typed === t(DEFAULT_USER_NAME) ? DEFAULT_USER_NAME : typed;
       currentUserName = name;
       if (name === DEFAULT_USER_NAME) chrome.storage.sync.remove('userName');
       else chrome.storage.sync.set({ userName: name });
-      const span = document.createElement('span');
-      span.id = 'userName';
-      span.className = 'name-editable';
-      span.textContent = name;
-      input.replaceWith(span);
+      input.replaceWith(userNameSpan(name));
       attachNameEdit();
     };
 
@@ -288,14 +294,14 @@ function loadJournal() {
         journalTodayEntry.style.display = '';
         journalTodayEntry.textContent = `\u201C${todayEntry.entry}\u201D`;
       }
-      if (intentionLabel) intentionLabel.textContent = 'Ý định hôm nay:';
+      if (intentionLabel) intentionLabel.textContent = t('Ý định hôm nay:');
       if (journalIntention) journalIntention.classList.remove('is-asking');
       if (startFocusFromIntention) startFocusFromIntention.hidden = false;
     } else {
       if (jInputRow) jInputRow.style.display = '';
       if (journalTodayEntry) journalTodayEntry.style.display = 'none';
       if (startFocusFromIntention) startFocusFromIntention.hidden = true;
-      if (intentionLabel) intentionLabel.textContent = 'Điều gì quan trọng nhất hôm nay?';
+      if (intentionLabel) intentionLabel.textContent = t('Điều gì quan trọng nhất hôm nay?');
       if (journalIntention) journalIntention.classList.add('is-asking');
       if ((!yesterdayEntry || yesterdayEntry.honored !== null) && journalInput) journalInput.focus();
     }
@@ -326,7 +332,7 @@ function saveJournalEntry(text) {
         journalTodayEntry.style.display = '';
         journalTodayEntry.textContent = `\u201C${text.trim()}\u201D`;
       }
-      if (intentionLabel) intentionLabel.textContent = 'Ý định hôm nay:';
+      if (intentionLabel) intentionLabel.textContent = t('Ý định hôm nay:');
       if (journalIntention) journalIntention.classList.remove('is-asking');
       if (startFocusFromIntention) {
         startFocusFromIntention.hidden = false;
@@ -388,7 +394,7 @@ function renderSparkline(entries) {
     dot.className = 'week-dot' + (e ? (e.honored === true ? ' kept' : ' set') : '') + (d === today ? ' today' : '');
     return dot;
   }));
-  const label = `Ý định 7 ngày qua: đặt ${set}, giữ được ${kept}`;
+  const label = t('Ý định 7 ngày qua: đặt {set}, giữ được {kept}', { set, kept });
   container.title = label;
   container.setAttribute('aria-label', label);
 }
@@ -505,6 +511,7 @@ function napAmOfLunarYear(lunarYear) {
 }
 
 // Canh giờ for iztro: 0 Tý sớm (00–01h), 1 Sửu … 11 Hợi, 12 Tý muộn (23–24h)
+const PILLAR_LABELS = ['Năm', 'Tháng', 'Ngày', 'Giờ'];
 const CANH_GIO = ['Tý sớm', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi', 'Tý muộn'];
 function hourToTimeIndex(hour) {
   return hour === 23 ? 12 : Math.floor((hour + 1) / 2);
@@ -723,8 +730,8 @@ function populateSelect(el, start, end, selected, opts) {
 // Birth hour is picked as a canh giờ (2-hour block); that's all the chart needs
 function populateCanhGio(el, storedHour) {
   const selectedIdx = storedHour != null ? hourToTimeIndex(storedHour) : null;
-  el.innerHTML = '<option value="">Không rõ</option>' + CANH_GIO.map((name, idx) =>
-    `<option value="${timeIndexToHour(idx)}"${idx === selectedIdx ? ' selected' : ''}>${name} (${canhGioRange(idx)})</option>`
+  el.innerHTML = `<option value="">${t('Không rõ')}</option>` + CANH_GIO.map((name, idx) =>
+    `<option value="${timeIndexToHour(idx)}"${idx === selectedIdx ? ' selected' : ''}>${t(name)} (${canhGioRange(idx)})</option>`
   ).join('');
 }
 
@@ -857,7 +864,7 @@ function buildSettingsNav() {
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.pane = g.dataset.nav;
-    b.textContent = g.dataset.nav;
+    b.textContent = t(g.dataset.nav); // data-nav itself stays the Vietnamese id
     b.addEventListener('click', () => showSettingsPane(g));
     return b;
   }));
@@ -938,7 +945,7 @@ let settingsSavedTimer;
 function flashSettingsSaved() {
   const el = document.getElementById('settingsSaved');
   if (!el) return;
-  el.textContent = 'Đã lưu ✓';
+  el.textContent = `${t('Đã lưu')} ✓`;
   el.classList.add('visible');
   clearTimeout(settingsSavedTimer);
   settingsSavedTimer = setTimeout(() => el.classList.remove('visible'), 1600);
@@ -1020,7 +1027,7 @@ function populateDurationSelects() {
     if (!el) return;
     const current = timerDurations[mode];
     const list = options.includes(current) ? options : [...options, current].sort((a, b) => a - b);
-    el.replaceChildren(...list.map(m => new Option(`${m} phút`, m, false, m === current)));
+    el.replaceChildren(...list.map(m => new Option(t('{n} phút', { n: m }), m, false, m === current)));
   });
 }
 
@@ -1113,15 +1120,15 @@ if (testApiKeyBtn && apiKeyTestStatus) {
 
     if (!apiKey) {
       apiKeyTestStatus.style.color = '#ef4444';
-      apiKeyTestStatus.textContent = '✗ Vui lòng nhập API Key trước khi kiểm tra.';
+      apiKeyTestStatus.textContent = `✗ ${t('Vui lòng nhập API Key trước khi kiểm tra.')}`;
       return;
     }
 
     testApiKeyBtn.disabled = true;
     const oldText = testApiKeyBtn.textContent;
-    testApiKeyBtn.textContent = 'Đang thử...';
+    testApiKeyBtn.textContent = t('Đang thử...');
     apiKeyTestStatus.style.color = 'var(--text-muted)';
-    apiKeyTestStatus.textContent = 'Đang gửi yêu cầu kiểm tra...';
+    apiKeyTestStatus.textContent = t('Đang gửi yêu cầu kiểm tra...');
 
     try {
       forgetGeminiModels();
@@ -1141,15 +1148,15 @@ if (testApiKeyBtn && apiKeyTestStatus) {
 
       if (okModel) {
         apiKeyTestStatus.style.color = '#10b981';
-        apiKeyTestStatus.textContent = `✓ Kết nối thành công · đang dùng ${okModel}`;
+        apiKeyTestStatus.textContent = `✓ ${t('Kết nối thành công · đang dùng {model}', { model: okModel })}`;
       } else {
         apiKeyTestStatus.style.color = '#ef4444';
-        apiKeyTestStatus.textContent = `✗ Thất bại: ${errMessage}`;
+        apiKeyTestStatus.textContent = `✗ ${t('Thất bại: {error}', { error: errMessage })}`;
       }
     } catch (err) {
       console.error('API Key test error:', err);
       apiKeyTestStatus.style.color = '#ef4444';
-      apiKeyTestStatus.textContent = '✗ Thất bại: Lỗi kết nối mạng hoặc CORS.';
+      apiKeyTestStatus.textContent = `✗ ${t('Thất bại: {error}', { error: t('Lỗi kết nối mạng hoặc CORS.') })}`;
     } finally {
       testApiKeyBtn.disabled = false;
       testApiKeyBtn.textContent = oldText;
@@ -1179,22 +1186,30 @@ function renderZodiac(birth) {
   const viet = vietnameseZodiac[info.zodiacIdx];
   const nh = info.napAm.element;
 
-  let html = `<div class="row">${viet.emoji} Tuổi <span class="accent">${info.yearCanChi}</span> · ${western.symbol} ${western.nameVi}</div>`;
-  html += `<div class="row">Mệnh <span class="nh-pill nh-${nh}">${nguHanhEmoji[nh]} ${info.napAm.name}</span></div>`;
+  // {animal} is only used by the English text
+  let html = `<div class="row">${t('{emoji} Tuổi {canchi} · {symbol} {sign}', {
+    emoji: viet.emoji, canchi: `<span class="accent">${info.yearCanChi}</span>`, animal: t(viet.animal),
+    symbol: western.symbol, sign: t(western.nameVi)
+  })}</div>`;
+  html += `<div class="row">${t('Mệnh {element}', { element: `<span class="nh-pill nh-${nh}">${nguHanhEmoji[nh]} ${t(info.napAm.name)}</span>` })}</div>`;
 
-  const pillarLabels = ['Năm', 'Tháng', 'Ngày', 'Giờ'];
-  html += `<div class="label">BÁT TỰ</div>`;
-  html += `<div class="row">${info.pillars.map((p, i) => `${pillarLabels[i]}: <span class="hl">${p}</span>`).join(' <span class="row-sep">│</span> ')}</div>`;
+  html += `<div class="label">${t('BÁT TỰ')}</div>`;
+  html += `<div class="row">${info.pillars.map((p, i) => `${t(PILLAR_LABELS[i])}: <span class="hl">${p}</span>`).join(' <span class="row-sep">│</span> ')}</div>`;
 
   const z = info.ziwei;
   if (z) {
-    html += `<div class="label">TỬ VI</div>`;
-    html += `<div class="row">${z.fiveElementsClass} · Mệnh tại <span class="hl">${z.earthlyBranchOfSoulPalace}</span> · Thân tại <span class="hl">${z.earthlyBranchOfBodyPalace}</span></div>`;
-    html += `<div class="row">Mệnh chủ <span class="hl">${z.soul}</span> · Thân chủ <span class="hl">${z.body}</span> · <span class="sml">Giờ ${CANH_GIO[hourToTimeIndex(birth.hour)]} (${canhGioRange(hourToTimeIndex(birth.hour))})</span></div>`;
+    const hourIdx = hourToTimeIndex(birth.hour);
+    html += `<div class="label">${t('TỬ VI')}</div>`;
+    html += `<div class="row">${t('{bureau} · Mệnh tại {soul} · Thân tại {body}', {
+      bureau: t(z.fiveElementsClass),
+      soul: `<span class="hl">${t(z.earthlyBranchOfSoulPalace)}</span>`,
+      body: `<span class="hl">${t(z.earthlyBranchOfBodyPalace)}</span>`
+    })}</div>`;
+    html += `<div class="row">${t('Mệnh chủ {star}', { star: `<span class="hl">${t(z.soul)}</span>` })} · ${t('Thân chủ {star}', { star: `<span class="hl">${t(z.body)}</span>` })} · <span class="sml">${t('Giờ {name} ({range})', { name: t(CANH_GIO[hourIdx]), range: canhGioRange(hourIdx) })}</span></div>`;
   } else {
     html += `<div class="astro-hour-missing">
-      <span>Chưa có giờ sinh nên chưa an được cung Mệnh, Thân và 12 cung. Trụ giờ cũng chưa xác định.</span>
-      <button type="button" class="link-btn astro-add-hour">Thêm giờ sinh</button>
+      <span>${t('Chưa có giờ sinh nên chưa an được cung Mệnh, Thân và 12 cung. Trụ giờ cũng chưa xác định.')}</span>
+      <button type="button" class="link-btn astro-add-hour">${t('Thêm giờ sinh')}</button>
     </div>`;
   }
 
@@ -1207,13 +1222,21 @@ function renderZodiac(birth) {
 const KEY_PALACES = ['Mệnh', 'Tài Bạch', 'Quan Lộc', 'Phu Thê', 'Thiên Di', 'Phúc Đức'];
 // iztro's vi-VN locale renders 陷 as "Hạn"; the Vietnamese term is "Hãm"
 const BRIGHTNESS_FIX = { 'Hạn': 'Hãm' };
+// iztro always runs in vi-VN and the code compares its Vietnamese names (palaces, brightness, Tứ Hóa).
+// Star, palace and term names are translated only where they are shown, through t() (i18n/en-core.js).
+// "Hóa Lộc" → "Hua Lu"
+const hoaName = m => t('Hóa {m}', { m: t(m) });
 function describePalaceStars(p) {
   return (p.majorStars || []).map(s => {
     const brightness = BRIGHTNESS_FIX[s.brightness] || s.brightness;
-    const notes = [brightness, s.mutagen && `Hóa ${s.mutagen}`].filter(Boolean).join(', ');
-    return notes ? `${s.name} (${notes})` : s.name;
+    const notes = [brightness && t(brightness), s.mutagen && hoaName(s.mutagen)].filter(Boolean).join(', ');
+    return notes ? `${t(s.name)} (${notes})` : t(s.name);
   });
 }
+// "Thân" is both a branch (Monkey, a dictionary key) and the Body palace marker, so the marker
+// is chosen here and kept out of the page-wide translation
+const BODY_MARK_EN = 'Body';
+const bodyMark = () => (ZenI18n.lang === 'en' ? BODY_MARK_EN : 'Thân');
 
 function renderTuVi(ziwei) {
   const container = document.getElementById('tuviInfo');
@@ -1229,8 +1252,8 @@ function renderTuVi(ziwei) {
     const p = ziwei.palaces.find(x => x.name === name);
     if (!p) return;
     const stars = describePalaceStars(p);
-    const label = p.isBodyPalace ? `${p.name} (Thân)` : p.name;
-    html += `<div class="tv-cell"><span class="tv-name">${label}</span> <span class="tv-stars">${stars.length ? stars.join(', ') : 'Vô chính diệu'}</span></div>`;
+    const label = p.isBodyPalace ? t('{name} (Thân)', { name: t(p.name) }) : t(p.name);
+    html += `<div class="tv-cell"><span class="tv-name">${label}</span> <span class="tv-stars">${stars.length ? stars.join(', ') : t('Vô chính diệu')}</span></div>`;
   });
   html += `</div>`;
   container.innerHTML = html;
@@ -1245,11 +1268,14 @@ const BOARD_POS = {
   'Dần': [4, 1], 'Sửu': [4, 2], 'Tý': [4, 3], 'Hợi': [4, 4]
 };
 const BRIGHT_SHORT = { 'Miếu': 'M', 'Vượng': 'V', 'Đắc': 'Đ', 'Lợi': 'L', 'Bình': 'B', 'Bất': 'Bt', 'Hãm': 'H' };
+// Initials of the English terms (Exalted, Bright, Favored, Helpful, Neutral, Weak, Trapped)
+const BRIGHT_SHORT_EN = { 'Miếu': 'E', 'Vượng': 'B', 'Đắc': 'F', 'Lợi': 'H', 'Bình': 'N', 'Bất': 'W', 'Hãm': 'T' };
+const brightShort = b => (ZenI18n.lang === 'en' ? BRIGHT_SHORT_EN : BRIGHT_SHORT)[b] || t(b);
 const HOA_CLASS = { 'Lộc': 'loc', 'Quyền': 'quyen', 'Khoa': 'khoa', 'Kỵ': 'ky' };
 const HOA_ORDER = ['Lộc', 'Quyền', 'Khoa', 'Kỵ'];
 
 const starBrightness = s => BRIGHTNESS_FIX[s.brightness] || s.brightness || '';
-const hoaBadge = m => m ? `<b class="hoa hoa-${HOA_CLASS[m] || ''}">${m}</b>` : '';
+const hoaBadge = m => m ? `<b class="hoa hoa-${HOA_CLASS[m] || ''}">${t(m)}</b>` : '';
 // Tam phương tứ chính: the palace, its opposite and its two trines (same offsets on any branch numbering)
 const trineOf = idx => [idx, (idx + 4) % 12, (idx + 8) % 12, (idx + 6) % 12];
 
@@ -1269,7 +1295,7 @@ function renderChartModal(birth) {
     if (footnote) footnote.hidden = !info;
     summary.hidden = false;
     summary.innerHTML = info ? zodiacInfo.innerHTML
-      : '<div class="stats-empty" style="text-align:center;padding:32px 0">Nhập ngày sinh trong Cài đặt để xem lá số.</div>';
+      : `<div class="stats-empty" style="text-align:center;padding:32px 0">${t('Nhập ngày sinh trong Cài đặt để xem lá số.')}</div>`;
     return;
   }
   summary.hidden = true;
@@ -1310,22 +1336,22 @@ function drawChartBoard() {
     if (p.index === selected) classes.push('is-selected');
     else if (trine.includes(p.index)) classes.push('is-trine');
     const flags = [];
-    if (p.index === luck.decadal.index) flags.push('<span class="pc-flag" title="Đại hạn hiện tại">ĐH</span>');
-    if (p.index === luck.yearly.index) flags.push(`<span class="pc-flag" title="Lưu niên ${new Date().getFullYear()}">LN</span>`);
+    if (p.index === luck.decadal.index) flags.push(`<span class="pc-flag" title="${t('Đại hạn hiện tại')}">${t('ĐH')}</span>`);
+    if (p.index === luck.yearly.index) flags.push(`<span class="pc-flag" title="${t('Lưu niên {year}', { year: new Date().getFullYear() })}">${t('LN')}</span>`);
     const major = p.majorStars.map(s => {
       const b = starBrightness(s);
-      return `<li>${s.name}${b ? ` <small title="${b}">${BRIGHT_SHORT[b] || b}</small>` : ''} ${hoaBadge(s.mutagen)}</li>`;
-    }).join('') || '<li class="pc-empty">Vô chính diệu</li>';
+      return `<li>${t(s.name)}${b ? ` <small title="${t(b)}">${brightShort(b)}</small>` : ''} ${hoaBadge(s.mutagen)}</li>`;
+    }).join('') || `<li class="pc-empty">${t('Vô chính diệu')}</li>`;
     const minor = p.minorStars.map(s =>
-      `<span class="${s.type === 'tough' ? 'pc-sat' : 'pc-cat'}">${s.name}${s.mutagen ? ' ' + hoaBadge(s.mutagen) : ''}</span>`
+      `<span class="${s.type === 'tough' ? 'pc-sat' : 'pc-cat'}">${t(s.name)}${s.mutagen ? ' ' + hoaBadge(s.mutagen) : ''}</span>`
     ).join('');
     return `<button type="button" class="${classes.join(' ')}" data-idx="${p.index}" style="grid-row:${row};grid-column:${col}"
-        aria-pressed="${p.index === selected}" aria-label="Cung ${p.name}, ${p.heavenlyStem} ${p.earthlyBranch}">
+        aria-pressed="${p.index === selected}" aria-label="${t('Cung {name}, {stem} {branch}', { name: t(p.name), stem: p.heavenlyStem, branch: p.earthlyBranch })}">
       <span class="pc-top"><span>${p.heavenlyStem} ${p.earthlyBranch}</span><span>${p.decadal.range[0]}–${p.decadal.range[1]}</span></span>
-      <span class="pc-name">${p.name}${p.isBodyPalace ? ' <span class="pc-tag">Thân</span>' : ''}</span>
+      <span class="pc-name">${t(p.name)}${p.isBodyPalace ? ` <span class="pc-tag" data-no-i18n>${bodyMark()}</span>` : ''}</span>
       <ul class="pc-major">${major}</ul>
       <span class="pc-minor">${minor}</span>
-      <span class="pc-bottom"><span>${p.changsheng12}</span><span>${flags.join('')}</span></span>
+      <span class="pc-bottom"><span>${t(p.changsheng12)}</span><span>${flags.join('')}</span></span>
     </button>`;
   }).join('');
 
@@ -1334,12 +1360,14 @@ function drawChartBoard() {
   const ld = z.rawDates.lunarDate;
   const hourIdx = hourToTimeIndex(chartState.birth.hour);
   const centre = `<div class="chart-centre" style="grid-row:2 / 4;grid-column:2 / 4">
-      <div class="cc-title">${yinYang} ${g} · Tuổi ${info.yearCanChi}</div>
-      <div class="cc-row">Mệnh <span class="nh-pill nh-${info.napAm.element}">${info.napAm.name}</span> · ${z.fiveElementsClass}</div>
-      <div class="cc-pillars">${info.pillars.map((p, i) => `<span><small>${['Năm', 'Tháng', 'Ngày', 'Giờ'][i]}</small>${p}</span>`).join('')}</div>
-      <div class="cc-row">Âm lịch ${ld.lunarDay}/${ld.lunarMonth}${ld.isLeap ? ' (nhuận)' : ''} năm ${info.yearCanChi} · Giờ ${CANH_GIO[hourIdx]}</div>
-      <div class="cc-row">Mệnh chủ ${z.soul} · Thân chủ ${z.body}</div>
-      <div class="cc-row cc-muted">Năm nay ${luck.age.nominalAge} tuổi (âm)</div>
+      <div class="cc-title">${t('{yinYang} {gender} · Tuổi {canchi}', { yinYang: t(yinYang), gender: t(g), canchi: info.yearCanChi })}</div>
+      <div class="cc-row">${t('Mệnh {element}', { element: `<span class="nh-pill nh-${info.napAm.element}">${t(info.napAm.name)}</span>` })} · ${t(z.fiveElementsClass)}</div>
+      <div class="cc-pillars">${info.pillars.map((p, i) => `<span><small>${t(PILLAR_LABELS[i])}</small>${p}</span>`).join('')}</div>
+      <div class="cc-row">${t('Âm lịch {day}/{month}{leap} năm {canchi} · Giờ {hour}', {
+        day: ld.lunarDay, month: ld.lunarMonth, leap: ld.isLeap ? ` ${t('(nhuận)')}` : '', canchi: info.yearCanChi, hour: t(CANH_GIO[hourIdx])
+      })}</div>
+      <div class="cc-row">${t('Mệnh chủ {star}', { star: t(z.soul) })} · ${t('Thân chủ {star}', { star: t(z.body) })}</div>
+      <div class="cc-row cc-muted">${t('Năm nay {age} tuổi (âm)', { age: luck.age.nominalAge })}</div>
     </div>`;
 
   board.innerHTML = cells + centre;
@@ -1356,7 +1384,7 @@ function selectChartPalace(idx) {
 }
 
 function hoaList(names) {
-  return `<ul class="hoa-list">${HOA_ORDER.map((h, i) => names[i] ? `<li>${hoaBadge(h)} ${names[i]}</li>` : '').join('')}</ul>`;
+  return `<ul class="hoa-list">${HOA_ORDER.map((h, i) => names[i] ? `<li>${hoaBadge(h)} ${t(names[i])}</li>` : '').join('')}</ul>`;
 }
 
 function drawChartLuck() {
@@ -1365,13 +1393,19 @@ function drawChartLuck() {
   const yearPalace = z.palaces[luck.yearly.index];
   const year = new Date().getFullYear();
   document.getElementById('chartLuck').innerHTML = `
-    <h4 class="chart-panel-title">Vận hạn hiện tại</h4>
+    <h4 class="chart-panel-title">${t('Vận hạn hiện tại')}</h4>
     <div class="luck-block">
-      <div class="luck-head"><span class="pc-flag">ĐH</span> Đại hạn ${dec.decadal.range[0]}–${dec.decadal.range[1]} tuổi · cung <button type="button" class="link-btn" data-goto="${dec.index}">${dec.name}</button> <span class="cc-muted">(${luck.decadal.heavenlyStem} ${luck.decadal.earthlyBranch})</span></div>
+      <div class="luck-head"><span class="pc-flag">${t('ĐH')}</span> ${t('Đại hạn {from}–{to} tuổi · cung {palace}', {
+        from: dec.decadal.range[0], to: dec.decadal.range[1],
+        palace: `<button type="button" class="link-btn" data-goto="${dec.index}">${t(dec.name)}</button>`
+      })} <span class="cc-muted">(${luck.decadal.heavenlyStem} ${luck.decadal.earthlyBranch})</span></div>
       ${hoaList(luck.decadal.mutagen)}
     </div>
     <div class="luck-block">
-      <div class="luck-head"><span class="pc-flag">LN</span> Lưu niên ${year} (${luck.yearly.heavenlyStem} ${luck.yearly.earthlyBranch}) · tại cung <button type="button" class="link-btn" data-goto="${yearPalace.index}">${yearPalace.name}</button></div>
+      <div class="luck-head"><span class="pc-flag">${t('LN')}</span> ${t('Lưu niên {year} ({canchi}) · tại cung {palace}', {
+        year, canchi: `${luck.yearly.heavenlyStem} ${luck.yearly.earthlyBranch}`,
+        palace: `<button type="button" class="link-btn" data-goto="${yearPalace.index}">${t(yearPalace.name)}</button>`
+      })}</div>
       ${hoaList(luck.yearly.mutagen)}
     </div>`;
   document.querySelectorAll('#chartLuck [data-goto]').forEach(b => b.onclick = () => selectChartPalace(parseInt(b.dataset.goto)));
@@ -1383,12 +1417,12 @@ function drawChartDecades() {
     const now = p.index === luck.decadal.index;
     return `<li><button type="button" class="decade-row${now ? ' is-now' : ''}${p.index === selected ? ' is-selected' : ''}" data-idx="${p.index}">
       <span class="decade-age">${p.decadal.range[0]}–${p.decadal.range[1]}</span>
-      <span class="decade-name">${p.name}</span>
-      ${now ? '<span class="pc-flag">Hiện tại</span>' : ''}
+      <span class="decade-name">${t(p.name)}</span>
+      ${now ? `<span class="pc-flag">${t('Hiện tại')}</span>` : ''}
     </button></li>`;
   }).join('');
   const el = document.getElementById('chartDecades');
-  el.innerHTML = `<h4 class="chart-panel-title">Đại hạn 10 năm</h4><ol class="decade-list">${rows}</ol>`;
+  el.innerHTML = `<h4 class="chart-panel-title">${t('Đại hạn 10 năm')}</h4><ol class="decade-list">${rows}</ol>`;
   el.querySelectorAll('.decade-row').forEach(b => b.onclick = () => selectChartPalace(parseInt(b.dataset.idx)));
 }
 
@@ -1396,20 +1430,20 @@ function drawPalaceDetail() {
   const { z, selected } = chartState;
   const p = z.palaces[selected];
   const list = (stars, fmt) => stars.length ? stars.map(fmt).join(', ') : '—';
-  const withHoa = s => `${s.name}${s.mutagen ? ' ' + hoaBadge(s.mutagen) : ''}`;
+  const withHoa = s => `${t(s.name)}${s.mutagen ? ' ' + hoaBadge(s.mutagen) : ''}`;
   const cat = p.minorStars.filter(s => s.type !== 'tough');
   const sat = p.minorStars.filter(s => s.type === 'tough');
-  const trine = trineOf(selected).slice(1).map(i => z.palaces[i].name);
+  const trine = trineOf(selected).slice(1).map(i => t(z.palaces[i].name));
   document.getElementById('chartPalaceDetail').innerHTML = `
-    <h4 class="chart-panel-title">Cung ${p.name}${p.isBodyPalace ? ' (Thân cư)' : ''} <span class="cc-muted">${p.heavenlyStem} ${p.earthlyBranch}</span></h4>
+    <h4 class="chart-panel-title">${t('Cung {name}', { name: t(p.name) })}${p.isBodyPalace ? ` ${t('(Thân cư)')}` : ''} <span class="cc-muted">${p.heavenlyStem} ${p.earthlyBranch}</span></h4>
     <dl class="palace-dl">
-      <dt>Chính tinh</dt><dd>${list(p.majorStars, s => `${s.name}${starBrightness(s) ? ` (${starBrightness(s)})` : ''}${s.mutagen ? ' ' + hoaBadge(s.mutagen) : ''}`) .replace(/^—$/, 'Vô chính diệu')}</dd>
-      <dt>Cát tinh</dt><dd>${list(cat, withHoa)}</dd>
-      <dt>Sát tinh</dt><dd>${list(sat, withHoa)}</dd>
-      <dt>Phụ tinh khác</dt><dd>${list(p.adjectiveStars, s => s.name)}</dd>
-      <dt>Tràng sinh</dt><dd>${p.changsheng12} · Bác sĩ: ${p.boshi12}</dd>
-      <dt>Đại hạn</dt><dd>${p.decadal.range[0]}–${p.decadal.range[1]} tuổi</dd>
-      <dt>Tam phương tứ chính</dt><dd>${trine.slice(0, 2).join(', ')} (tam hợp) · ${trine[2]} (xung chiếu)</dd>
+      <dt>${t('Chính tinh')}</dt><dd>${list(p.majorStars, s => `${t(s.name)}${starBrightness(s) ? ` (${t(starBrightness(s))})` : ''}${s.mutagen ? ' ' + hoaBadge(s.mutagen) : ''}`) .replace(/^—$/, t('Vô chính diệu'))}</dd>
+      <dt>${t('Cát tinh')}</dt><dd>${list(cat, withHoa)}</dd>
+      <dt>${t('Sát tinh')}</dt><dd>${list(sat, withHoa)}</dd>
+      <dt>${t('Phụ tinh khác')}</dt><dd>${list(p.adjectiveStars, s => t(s.name))}</dd>
+      <dt>${t('Tràng sinh')}</dt><dd>${t('{stage} · Bác sĩ: {boshi}', { stage: t(p.changsheng12), boshi: t(p.boshi12) })}</dd>
+      <dt>${t('Đại hạn')}</dt><dd>${t('{from}–{to} tuổi', { from: p.decadal.range[0], to: p.decadal.range[1] })}</dd>
+      <dt>${t('Tam phương tứ chính')}</dt><dd>${t('{trines} (tam hợp) · {opposite} (xung chiếu)', { trines: trine.slice(0, 2).join(', '), opposite: trine[2] })}</dd>
     </dl>`;
 }
 
@@ -1424,14 +1458,16 @@ const READING_TOPICS = [
 const READING_VERSION = 1;
 
 const chartKeyOf = b => `${b.year}-${b.month}-${b.day}-${b.hour}-${b.gender || 'male'}`;
-const majorText = p => { const m = describePalaceStars(p); return m.length ? m.join(', ') : 'Vô chính diệu'; };
-const starWithHoa = st => `${st.name}${st.mutagen ? ` (Hóa ${st.mutagen})` : ''}`;
+// Facts are written in the interface language (star and palace names through t()), so the AI's
+// "basis" quotes, and the grounding check below, use the same names the person sees
+const majorText = p => { const m = describePalaceStars(p); return m.length ? m.join(', ') : t('Vô chính diệu'); };
+const starWithHoa = st => `${t(st.name)}${st.mutagen ? ` (${hoaName(st.mutagen)})` : ''}`;
 
 function palaceFact(p) {
   const cat = p.minorStars.filter(st => st.type !== 'tough').map(starWithHoa);
   const sat = p.minorStars.filter(st => st.type === 'tough').map(starWithHoa);
-  return `${p.name}${p.isBodyPalace ? ' (Thân cư)' : ''} (${p.heavenlyStem} ${p.earthlyBranch}): ${majorText(p)}` +
-    (cat.length ? `; cát tinh: ${cat.join(', ')}` : '') + (sat.length ? `; sát tinh: ${sat.join(', ')}` : '');
+  return `${t(p.name)}${p.isBodyPalace ? ` ${t('(Thân cư)')}` : ''} (${p.heavenlyStem} ${p.earthlyBranch}): ${majorText(p)}` +
+    (cat.length ? `; ${t('cát tinh: {stars}', { stars: cat.join(', ') })}` : '') + (sat.length ? `; ${t('sát tinh: {stars}', { stars: sat.join(', ') })}` : '');
 }
 
 // Facts for one topic: its palaces in full, plus the major stars of the primary palace's tam phương tứ chính
@@ -1444,91 +1480,103 @@ function topicFacts(z, topic) {
   const palaces = names.map(n => z.palaces.find(p => p.name === n)).filter(Boolean);
   const facts = palaces.map(palaceFact);
   const [t1, t2, opp] = trineOf(palaces[0].index).slice(1).map(i => z.palaces[i]);
-  facts.push(`Tam hợp của ${palaces[0].name}: ${t1.name}: ${majorText(t1)}; ${t2.name}: ${majorText(t2)}`);
-  facts.push(`Xung chiếu ${palaces[0].name}: ${opp.name}: ${majorText(opp)}`);
-  // Star names that a point's "basis" may cite (grounding check)
+  facts.push(t('Tam hợp của {palace}: {a}: {aStars}; {b}: {bStars}', {
+    palace: t(palaces[0].name), a: t(t1.name), aStars: majorText(t1), b: t(t2.name), bStars: majorText(t2)
+  }));
+  facts.push(t('Xung chiếu {palace}: {opposite}: {stars}', { palace: t(palaces[0].name), opposite: t(opp.name), stars: majorText(opp) }));
+  // Star names (as shown) that a point's "basis" may cite (grounding check)
   const stars = new Set();
-  [...palaces, t1, t2, opp].forEach(p => [...p.majorStars, ...p.minorStars].forEach(st => stars.add(st.name)));
-  if (palaces.some(p => !p.majorStars.length)) stars.add('Vô chính diệu');
-  return { facts, stars, palaceNames: palaces.map(p => p.name) };
+  [...palaces, t1, t2, opp].forEach(p => [...p.majorStars, ...p.minorStars].forEach(st => stars.add(t(st.name))));
+  if (palaces.some(p => !p.majorStars.length)) stars.add(t('Vô chính diệu'));
+  return { facts, stars, palaceNames: palaces.map(p => t(p.name)) };
 }
 
 function natalHoaFact(z) {
   const lands = {};
-  z.palaces.forEach(p => [...p.majorStars, ...p.minorStars].forEach(st => { if (st.mutagen) lands[st.mutagen] = `${st.name} tại ${p.name}`; }));
-  return HOA_ORDER.filter(h => lands[h]).map(h => `Hóa ${h}: ${lands[h]}`).join('; ');
+  z.palaces.forEach(p => [...p.majorStars, ...p.minorStars].forEach(st => {
+    if (st.mutagen) lands[st.mutagen] = t('{star} tại {palace}', { star: t(st.name), palace: t(p.name) });
+  }));
+  return HOA_ORDER.filter(h => lands[h]).map(h => `${hoaName(h)}: ${lands[h]}`).join('; ');
 }
 
 function buildReadingPrompt(z, info, gender) {
   const yinYang = canOfYear(info.lunarYear) % 2 === 0 ? 'Dương' : 'Âm';
-  const topics = READING_TOPICS.map(t => {
-    const { facts } = topicFacts(z, t);
-    return `[${t.id}] ${t.title}\n${facts.map(f => '- ' + f).join('\n')}`;
+  const topics = READING_TOPICS.map(topic => {
+    const { facts } = topicFacts(z, topic);
+    return `[${topic.id}] ${t(topic.title)}\n${facts.map(f => '- ' + f).join('\n')}`;
   }).join('\n\n');
-  return `Bạn là chuyên gia Tử Vi Đẩu Số, viết luận giải tham khảo cho người đọc phổ thông bằng tiếng Việt.
+  // In English the facts carry English star/palace names; "basis" must quote them as written
+  const exampleBasis = `${t('Quan Lộc')}: ${t('Vũ Khúc')} (${t('Đắc')})`;
+  const enRules = ZenI18n.lang === 'en'
+    ? '\n- The facts use English star and palace names. In "basis", copy those names exactly as written in the facts. Keep the JSON keys and topic ids unchanged.'
+    : '';
+  return `Bạn là chuyên gia Tử Vi Đẩu Số, viết luận giải tham khảo cho người đọc phổ thông bằng ${ZenI18n.lang === 'en' ? 'tiếng Anh' : 'tiếng Việt'}.
 
 QUY TẮC:
 - CHỈ dựa vào dữ kiện bên dưới. Không tự thêm sao, cung hay vận hạn nào khác.
-- Mỗi ý trong "points" phải có "basis" trích đúng tên sao và cung trong dữ kiện, ví dụ "Quan Lộc: Vũ Khúc (Đắc)".
+- Mỗi ý trong "points" phải có "basis" trích đúng tên sao và cung trong dữ kiện, ví dụ "${exampleBasis}".
 - Giọng điềm tĩnh, khách quan, nói về khuynh hướng ("thường", "có xu hướng"); không phán chắc chắn, không gây lo sợ.
 - Sức khỏe: chỉ nói về thể trạng và thói quen sinh hoạt nên chú ý; không chẩn đoán, không nêu bệnh nghiêm trọng, không đoán tai nạn hay tuổi thọ.
 - Không đưa quyết định tài chính, pháp lý, y tế cụ thể.
 - Mỗi chủ đề: "summary" 2–3 câu; "points" 2–4 ý; "action" một gợi ý thực tế làm được ngay.
-- Trả về DUY NHẤT một JSON hợp lệ, không markdown, theo mẫu:
+- Trả về DUY NHẤT một JSON hợp lệ, không markdown, theo mẫu:${enRules}
 {"topics":[{"id":"tinh-cach","summary":"...","points":[{"text":"...","basis":"..."}],"action":"..."}]}
 
 DỮ KIỆN CHUNG:
-- ${yinYang} ${gender === 'female' ? 'Nữ' : 'Nam'}, ${z.fiveElementsClass}, Mệnh chủ ${z.soul}, Thân chủ ${z.body}
+- ${t(yinYang)} ${t(gender === 'female' ? 'Nữ' : 'Nam')}, ${t(z.fiveElementsClass)}, ${t('Mệnh chủ {star}', { star: t(z.soul) })}, ${t('Thân chủ {star}', { star: t(z.body) })}
 - Tứ Hóa gốc: ${natalHoaFact(z)}
 
 CHỦ ĐỀ:
-${topics}`;
+${topics}${ZenI18n.aiLang()}`;
 }
 
 // Parse the model's JSON and keep only points whose basis cites a star from that topic's facts
 function parseReading(text, z) {
   const raw = text.replace(/```json|```/g, '');
   const json = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
-  const byId = Object.fromEntries((json.topics || []).map(t => [t.id, t]));
+  const byId = Object.fromEntries((json.topics || []).map(r => [r.id, r]));
   let dropped = 0;
-  const topics = READING_TOPICS.map(t => {
-    const r = byId[t.id];
-    if (!r) return { id: t.id, missing: true };
-    const { stars } = topicFacts(z, t);
+  const topics = READING_TOPICS.map(topic => {
+    const r = byId[topic.id];
+    if (!r) return { id: topic.id, missing: true };
+    const { stars } = topicFacts(z, topic);
     const points = (r.points || []).filter(pt => {
       const ok = pt && pt.text && pt.basis && [...stars].some(name => pt.basis.includes(name));
       if (!ok) dropped++;
       return ok;
     });
-    return { id: t.id, summary: String(r.summary || ''), points, action: String(r.action || '') };
+    return { id: topic.id, summary: String(r.summary || ''), points, action: String(r.action || '') };
   });
   return { topics, dropped };
 }
+
+// A saved reading is in the language it was written in; one from before 1.4 is Vietnamese
+const cacheLang = c => (c && c.lang) || 'vi';
 
 function renderReading(stored) {
   if (!chartState) return;
   const { z, birth } = chartState;
   const key = chartKeyOf(birth);
   const draw = (cache) => {
-    const reading = cache && cache.key === key && cache.v === READING_VERSION ? cache : null;
+    const reading = cache && cache.key === key && cache.v === READING_VERSION && cacheLang(cache) === ZenI18n.lang ? cache : null;
     const btn = document.getElementById('readingGenerateBtn');
-    btn.textContent = reading ? 'Tạo lại' : 'Tạo luận giải';
+    btn.textContent = reading ? t('Tạo lại') : t('Tạo luận giải');
     const status = document.getElementById('readingStatus');
-    if (reading && !status.dataset.busy) status.textContent = `Tạo ngày ${new Date(reading.createdAt).toLocaleDateString('vi-VN')}`;
+    if (reading && !status.dataset.busy) status.textContent = t('Tạo ngày {date}', { date: new Date(reading.createdAt).toLocaleDateString(ZenI18n.locale) });
 
-    document.getElementById('readingTopics').innerHTML = READING_TOPICS.map(t => {
-      const { facts, palaceNames } = topicFacts(z, t);
-      const r = reading && reading.topics.find(x => x.id === t.id);
-      const body = !r ? '' : r.missing ? '<p class="reading-empty">AI chưa trả lời phần này. Bấm "Tạo lại" để thử lại.</p>' : `
+    document.getElementById('readingTopics').innerHTML = READING_TOPICS.map(topic => {
+      const { facts, palaceNames } = topicFacts(z, topic);
+      const r = reading && reading.topics.find(x => x.id === topic.id);
+      const body = !r ? '' : r.missing ? `<p class="reading-empty">${t('AI chưa trả lời phần này. Bấm "Tạo lại" để thử lại.')}</p>` : `
         <p class="reading-summary">${escapeHtml(r.summary)}</p>
-        <ul class="reading-points">${r.points.map(pt => `<li>${escapeHtml(pt.text)}<span class="reading-basis">Căn cứ: ${escapeHtml(pt.basis)}</span></li>`).join('')}</ul>
-        ${r.action ? `<p class="reading-action"><strong>Gợi ý:</strong> ${escapeHtml(r.action)}</p>` : ''}`;
+        <ul class="reading-points">${r.points.map(pt => `<li>${escapeHtml(pt.text)}<span class="reading-basis">${t('Căn cứ:')} ${escapeHtml(pt.basis)}</span></li>`).join('')}</ul>
+        ${r.action ? `<p class="reading-action"><strong>${t('Gợi ý:')}</strong> ${escapeHtml(r.action)}</p>` : ''}`;
       return `<article class="reading-card">
-        <h4 class="reading-title">${t.title} <span class="cc-muted">· cung ${palaceNames.join(', ')}</span></h4>
-        ${t.note ? `<p class="reading-note">${t.note}</p>` : ''}
+        <h4 class="reading-title">${t(topic.title)} <span class="cc-muted">${t('· cung {palaces}', { palaces: palaceNames.join(', ') })}</span></h4>
+        ${topic.note ? `<p class="reading-note">${t(topic.note)}</p>` : ''}
         ${body}
         <details class="reading-facts"${reading ? '' : ' open'}>
-          <summary>Dữ kiện từ lá số</summary>
+          <summary>${t('Dữ kiện từ lá số')}</summary>
           <ul>${facts.map(f => `<li>${escapeHtml(f)}</li>`).join('')}</ul>
         </details>
       </article>`;
@@ -1545,26 +1593,26 @@ async function generateReading() {
   const status = document.getElementById('readingStatus');
   btn.disabled = true;
   status.dataset.busy = '1';
-  status.textContent = 'Đang luận giải… (khoảng 10–30 giây)';
+  status.textContent = t('Đang luận giải… (khoảng 10–30 giây)');
   const res = await callGemini(buildReadingPrompt(z, info, birth.gender), 0.4, 8192);
   btn.disabled = false;
   delete status.dataset.busy;
   if (res.error === 'no-key') {
-    status.innerHTML = 'Cần Gemini API key. <button type="button" class="link-btn" id="readingAddKey">Thêm API key</button>';
+    status.innerHTML = `${t('Cần Gemini API key.')} <button type="button" class="link-btn" id="readingAddKey">${t('Thêm API key')}</button>`;
     document.getElementById('readingAddKey').onclick = () => {
       document.getElementById('astroDetailsModal').style.display = 'none';
       openSettingsAt('geminiKey');
     };
     return;
   }
-  if (res.error) { status.textContent = 'Không kết nối được AI. Thử lại sau ít phút.'; return; }
+  if (res.error) { status.textContent = t('Không kết nối được AI. Thử lại sau ít phút.'); return; }
   let parsed;
   try { parsed = parseReading(res.text, z); }
-  catch (e) { status.textContent = 'AI trả về sai định dạng. Bấm "Tạo luận giải" để thử lại.'; return; }
-  const cache = { key: chartKeyOf(birth), v: READING_VERSION, createdAt: Date.now(), topics: parsed.topics };
+  catch (e) { status.textContent = t('AI trả về sai định dạng. Bấm "Tạo luận giải" để thử lại.'); return; }
+  const cache = { key: chartKeyOf(birth), v: READING_VERSION, lang: ZenI18n.lang, createdAt: Date.now(), topics: parsed.topics };
   chrome.storage.local.set({ chartReading: cache });
   renderReading(cache);
-  if (parsed.dropped) status.textContent = `Đã tạo. Bỏ ${parsed.dropped} ý không có căn cứ trong lá số.`;
+  if (parsed.dropped) status.textContent = t('Đã tạo. Bỏ {n} ý không có căn cứ trong lá số.', { n: parsed.dropped });
 }
 document.getElementById('readingGenerateBtn')?.addEventListener('click', generateReading);
 
@@ -1600,11 +1648,11 @@ function renderToday(birth, opts) {
   if (nhPill) {
     const info = getBirthChart(birth);
     if (info) {
-      nhPill.textContent = `Mệnh ${info.napAm.name}`;
+      nhPill.textContent = t('Mệnh {element}', { element: t(info.napAm.name) });
       nhPill.className = `nh-pill nh-${info.napAm.element}`;
     } else {
       const todayNh = nguHanhOfCan(dc.can);
-      nhPill.textContent = `Ngày hành ${nguHanh[todayNh]}`;
+      nhPill.textContent = t('Ngày hành {element}', { element: t(nguHanh[todayNh]) });
       nhPill.className = `nh-pill nh-${todayNh}`;
     }
   }
@@ -1613,8 +1661,8 @@ function renderToday(birth, opts) {
   if (hdEl) {
     hdEl.hidden = !birth;
     if (birth) {
-      hdEl.innerHTML = `<span class="section-label">Giờ hoàng đạo hôm nay</span>
-        <div class="hd-chips">${hoangDaoHours(now).map(h => `<span class="hd-chip" title="${h.god}"><b>${h.name}</b> ${h.range}</span>`).join('')}</div>`;
+      hdEl.innerHTML = `<span class="section-label">${t('Giờ hoàng đạo hôm nay')}</span>
+        <div class="hd-chips">${hoangDaoHours(now).map(h => `<span class="hd-chip" title="${t(h.god)}"><b>${t(h.name)}</b> ${h.range}</span>`).join('')}</div>`;
     }
   }
 
@@ -1628,15 +1676,15 @@ function renderToday(birth, opts) {
     if (aiText) {
       todayInsight.textContent = aiText;
     } else if (status === 'nobirth') {
-      todayInsight.innerHTML = `<span class="astro-invite">Thêm ngày sinh để nhận lời khuyên Tử Vi cho riêng bạn mỗi ngày.</span>
-        <button type="button" class="glass-btn astro-invite-btn">Nhập ngày sinh</button>`;
+      todayInsight.innerHTML = `<span class="astro-invite">${t('Thêm ngày sinh để nhận lời khuyên Tử Vi cho riêng bạn mỗi ngày.')}</span>
+        <button type="button" class="glass-btn astro-invite-btn">${t('Nhập ngày sinh')}</button>`;
       todayInsight.querySelector('.astro-invite-btn').onclick = () => openSettingsAt('birthDay');
     } else if (status === 'nokey') {
-      todayInsight.innerHTML = `<span style="font-size:11px;opacity:0.6">⚙️ Nhập Gemini API key trong Cài đặt để nhận lời khuyên Tử Vi cá nhân hóa.</span>`;
+      todayInsight.innerHTML = `<span style="font-size:11px;opacity:0.6">⚙️ ${t('Nhập Gemini API key trong Cài đặt để nhận lời khuyên Tử Vi cá nhân hóa.')}</span>`;
     } else if (status === 'error') {
-      todayInsight.innerHTML = `<span style="font-size:11px;opacity:0.6">⚠️ Lỗi kết nối. Vui lòng kiểm tra lại cấu hình.</span>`;
+      todayInsight.innerHTML = `<span style="font-size:11px;opacity:0.6">⚠️ ${t('Lỗi kết nối. Vui lòng kiểm tra lại cấu hình.')}</span>`;
     } else {
-      todayInsight.innerHTML = `<span style="font-size:11px;opacity:0.6">💫 Đang giải mã tinh tú...</span>`;
+      todayInsight.innerHTML = `<span style="font-size:11px;opacity:0.6">💫 ${t('Đang giải mã tinh tú...')}</span>`;
     }
   }
 
@@ -1670,7 +1718,7 @@ function renderAll(forceRefresh) {
       renderZodiac(data.birth);
       const today = getDateStr(new Date());
       const cached = data.dailyInsightCache;
-      const cachedText = (cached && cached.date === today && !forceRefresh) ? cached.insight?.text : null;
+      const cachedText = (cached && cached.date === today && cacheLang(cached.insight) === ZenI18n.lang && !forceRefresh) ? cached.insight?.text : null;
       if (cachedText) {
         renderToday(data.birth, { text: cachedText });
       } else if (data.geminiKey) {
@@ -1701,7 +1749,7 @@ function loadDailyPersonalizedInsight(birth, apiKey, forceRefresh) {
    chrome.storage.local.get('dailyInsightCache', ({ dailyInsightCache }) => {
     const data = { ...syncData, dailyInsightCache };
     const cache = data.dailyInsightCache;
-    if (cache && cache.date === today && cache.insight?.v === 6 && !forceRefresh) {
+    if (cache && cache.date === today && cache.insight?.v === 6 && cacheLang(cache.insight) === ZenI18n.lang && !forceRefresh) {
       displayDailyInsight(cache.insight);
       return;
     }
@@ -1715,35 +1763,36 @@ function loadDailyPersonalizedInsight(birth, apiKey, forceRefresh) {
       tuviStr = KEY_PALACES.map(name => {
         const p = ziwei.palaces.find(x => x.name === name);
         const stars = p ? describePalaceStars(p) : [];
-        return `${name}: ${stars.length ? stars.join(', ') : 'Vô chính diệu'}`;
+        return `${t(name)}: ${stars.length ? stars.join(', ') : t('Vô chính diệu')}`;
       }).join(' | ');
     }
 
     const now = new Date();
     const dc = getDayCanChi(now);
-    const todayStr = `Today: day ${thienCan[dc.can]} ${diaChi[dc.chi]}; giờ hoàng đạo: ${hoangDaoHours(now).map(h => `${h.name} ${h.range}`).join(', ')}`;
+    const todayStr = `Today: day ${thienCan[dc.can]} ${diaChi[dc.chi]}; giờ hoàng đạo: ${hoangDaoHours(now).map(h => `${t(h.name)} ${h.range}`).join(', ')}`;
     let luckStr = '';
     if (ziwei) {
       const h = ziwei.horoscope(now);
-      const hoa = names => HOA_ORDER.map((x, i) => names[i] ? `Hóa ${x} ${names[i]}` : '').filter(Boolean).join(', ');
-      luckStr = `- Current luck: đại hạn at ${ziwei.palaces[h.decadal.index].name}; lưu niên at ${ziwei.palaces[h.yearly.index].name}; lưu nhật at ${ziwei.palaces[h.daily.index].name} (daily Tứ Hóa: ${hoa(h.daily.mutagen)})`;
+      const hoa = names => HOA_ORDER.map((x, i) => names[i] ? `${hoaName(x)} ${t(names[i])}` : '').filter(Boolean).join(', ');
+      luckStr = `- Current luck: đại hạn at ${t(ziwei.palaces[h.decadal.index].name)}; lưu niên at ${t(ziwei.palaces[h.yearly.index].name)}; lưu nhật at ${t(ziwei.palaces[h.daily.index].name)} (daily Tứ Hóa: ${hoa(h.daily.mutagen)})`;
     }
     // Read tasks from storage: at startup the in-memory list may not be loaded yet
-    const openTasks = (data.tasks || []).filter(t => !t.done).slice(0, 5).map(t => t.text);
+    const openTasks = (data.tasks || []).filter(task => !task.done).slice(0, 5).map(task => task.text);
 
-    // English prompt works best with Gemini models, instructing Vietnamese output
-    const prompt = `You are a Vietnamese Tử Vi (Zi Wei Dou Shu) and Bát Tự (Ba Zi) master. Give the user ONE actionable piece of advice for today in Vietnamese. 1-2 sentences only. No greeting, no intro, no "chào bạn".
+    // English prompt works best with Gemini models, asking for an answer in the interface language.
+    // In English the star and palace names below are English too (t()), so the advice matches the chart.
+    const prompt = `You are a Vietnamese Tử Vi (Zi Wei Dou Shu) and Bát Tự (Ba Zi) master. Give the user ONE actionable piece of advice for today in ${ZenI18n.lang === 'en' ? 'English' : 'Vietnamese'}. 1-2 sentences only. No greeting, no intro, no "chào bạn".
 
 USER INFO:
-- Gender: ${birth.gender === 'female' ? 'Nữ' : 'Nam'}
-- Lunar birth year: ${info ? info.yearCanChi : '—'} (Nạp âm: ${info ? info.napAm.name : '—'})
-- Western zodiac: ${getWesternZodiac(birth.month, birth.day).nameVi}
+- Gender: ${t(birth.gender === 'female' ? 'Nữ' : 'Nam')}
+- Lunar birth year: ${info ? info.yearCanChi : '—'} (Nạp âm: ${info ? t(info.napAm.name) : '—'})
+- Western zodiac: ${t(getWesternZodiac(birth.month, birth.day).nameVi)}
 - Ba Zi pillars: ${info ? info.pillars.join(' | ') : '—'}${info && !info.hourKnown ? ' (birth hour unknown: hour pillar and palaces NOT available, do not mention palaces)' : ''}
-${ziwei ? `- Ming palace branch: ${ziwei.earthlyBranchOfSoulPalace}, Five Elements class: ${ziwei.fiveElementsClass}` : ''}
+${ziwei ? `- Ming palace branch: ${ziwei.earthlyBranchOfSoulPalace}, Five Elements class: ${t(ziwei.fiveElementsClass)}` : ''}
 ${tuviStr ? '- Key palaces (major stars, brightness, birth-year Tứ Hóa): ' + tuviStr : ''}
 ${luckStr}
 - ${todayStr}
-- Today's open tasks: ${openTasks.length ? openTasks.map(t => `"${t}"`).join('; ') : 'none'}
+- Today's open tasks: ${openTasks.length ? openTasks.map(task => `"${task}"`).join('; ') : 'none'}
 
 If there are open tasks, tie the advice to ONE of them by name; if you suggest a time for it, pick only from the giờ hoàng đạo listed. Otherwise focus on one area: work, money, love, or health. Only reference stars, palaces and pillars listed above; never invent placements. Do not predict illness, accidents or death, and do not give financial or medical directives.
 
@@ -1753,7 +1802,7 @@ EXAMPLES (do NOT copy, use as style reference):
 ✅ "Tử Vi thủ Mệnh gặp ngày Nhâm, quý nhân xuất hiện, hãy chủ động kết nối với đồng nghiệp cũ."
 ✅ "Thái Âm tại Phúc Đức, tâm trạng an yên, dành thời gian cho gia đình và thiền định."
 
-ADVICE:`;
+ADVICE:${ZenI18n.aiLang()}`;
 
     const delays = [5000, 15000, 30000];
 
@@ -1796,7 +1845,7 @@ ADVICE:`;
       }
       if (result) {
         const clean = result.replace(/^(advice|advice:|lời khuyên|lời khuyên hôm nay|"|')/i, '').trim();
-        const insight = { text: clean, date: today, v: 6 };
+        const insight = { text: clean, date: today, v: 6, lang: ZenI18n.lang };
         chrome.storage.local.set({ dailyInsightCache: { date: today, insight } });
         displayDailyInsight(insight);
       } else {
@@ -1824,7 +1873,7 @@ function displayDailyInsight(insight) {
     txtEl.removeAttribute('title');
   }
   syncQuoteActions();
-  if (authEl) authEl.textContent = '☯ Tử Vi · Bát Tự · Chiêm Tinh';
+  if (authEl) authEl.textContent = `☯ ${t('Tử Vi · Bát Tự · Chiêm Tinh')}`;
   updateQuoteExpand();
   // Update astro panel via renderToday
   chrome.storage.sync.get('birth', (d) => {
@@ -1852,7 +1901,7 @@ function checkQuoteClamp() {
 }
 function updateQuoteExpand() {
   const expandBtn = document.getElementById('expandQuoteBtn');
-  if (expandBtn) expandBtn.textContent = 'Xem đầy đủ';
+  if (expandBtn) expandBtn.textContent = t('Xem đầy đủ');
   requestAnimationFrame(checkQuoteClamp);
 }
 if (document.getElementById('quoteText')) new ResizeObserver(checkQuoteClamp).observe(document.getElementById('quoteText'));
@@ -1880,7 +1929,7 @@ function renderTasks() {
   const tasksProgressContainer = document.getElementById('tasksProgressContainer');
   
   if (tasks.length === 0) {
-    taskList.innerHTML = '<div class="task-empty">Chưa có nhiệm vụ nào. Hãy thêm nhiệm vụ mới ở trên!</div>';
+    taskList.innerHTML = `<div class="task-empty">${t('Chưa có nhiệm vụ nào. Hãy thêm nhiệm vụ mới ở trên!')}</div>`;
     if (tasksCountBadge) tasksCountBadge.textContent = '0';
     if (tasksProgressContainer) tasksProgressContainer.style.display = 'none';
     return;
@@ -1888,24 +1937,24 @@ function renderTasks() {
   
   if (tasksCountBadge) tasksCountBadge.textContent = tasks.length;
   
-  taskList.innerHTML = tasks.map((t, i) => {
+  taskList.innerHTML = tasks.map((task, i) => {
     const categories = ['Công việc', 'Phát triển bản thân'];
-    const category = t.category || categories[i % 2];
-    const timeVal = t.time || `${String(9 + (i * 2) % 12).padStart(2, '0')}:00`;
+    const category = task.category || categories[i % 2]; // stored value; translated only for display
+    const timeVal = task.time || `${String(9 + (i * 2) % 12).padStart(2, '0')}:00`;
     const catClass = category === 'Công việc' ? 'cat-work' : 'cat-life';
     
     return `
-      <div class="task-item ${t.done ? 'done' : ''}">
-        <button class="task-check" data-idx="${i}">${t.done ? '✓' : '○'}</button>
-        <span class="task-text">${escapeHtml(t.text)}</span>
-        <span class="task-category-pill ${catClass}">${category}</span>
+      <div class="task-item ${task.done ? 'done' : ''}">
+        <button class="task-check" data-idx="${i}">${task.done ? '✓' : '○'}</button>
+        <span class="task-text" data-no-i18n>${escapeHtml(task.text)}</span>
+        <span class="task-category-pill ${catClass}">${t(category)}</span>
         <span class="task-time-val">${timeVal}</span>
         <button class="task-del" data-idx="${i}">✕</button>
       </div>
     `;
   }).join('');
   
-  const doneCount = tasks.filter(t => t.done).length;
+  const doneCount = tasks.filter(task => task.done).length;
   const percent = Math.round((doneCount / tasks.length) * 100);
   
   if (tasksProgressContainer) {
@@ -1914,7 +1963,7 @@ function renderTasks() {
     const progressPercent = document.getElementById('tasksProgressPercent');
     const progressBarFill = document.getElementById('tasksProgressBarFill');
     
-    if (progressText) progressText.textContent = `Hoàn thành ${doneCount}/${tasks.length} nhiệm vụ`;
+    if (progressText) progressText.textContent = t('Hoàn thành {done}/{total} nhiệm vụ', { done: doneCount, total: tasks.length });
     if (progressPercent) progressPercent.textContent = `${percent}%`;
     if (progressBarFill) progressBarFill.style.width = `${percent}%`;
   }
@@ -1945,8 +1994,8 @@ function deleteTaskWithUndo(idx) {
     if (typeof renderKanban === 'function') renderKanban();
   };
   refresh();
-  zenToast('Đã xoá việc', {
-    actionLabel: 'Hoàn tác',
+  zenToast(t('Đã xoá việc'), {
+    actionLabel: t('Hoàn tác'),
     onAction: () => { tasks.splice(Math.min(idx, tasks.length), 0, removed); refresh(); }
   });
 }
