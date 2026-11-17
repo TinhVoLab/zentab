@@ -60,7 +60,9 @@
     { id: 'beckett', text: 'Đã thử. Đã thất bại. Không sao. Thử lại. Thất bại lại. Thất bại khá hơn.', author: 'Samuel Beckett', tags: ['diu-dang', 'kien-tri'] },
     { id: 'cohen', text: 'Mọi thứ đều có một vết nứt, đó là nơi ánh sáng lọt vào.', author: 'Leonard Cohen', tags: ['diu-dang'] },
     { id: 'lamott', text: 'Hầu như mọi thứ sẽ chạy lại nếu bạn rút điện vài phút, kể cả chính bạn.', author: 'Anne Lamott', tags: ['nghi-ngoi'] },
-  ];
+  ].map(q => ({ ...q, text: t(q.text), author: t(q.author) }));
+  // ↑ In English the text and source come from i18n/en-extras.js, keyed by the Vietnamese text
+  // (original wording for authors who wrote in English). Ids and tags never change.
 
   const REPEAT_DAYS = 14;
   const RAIN_CODES = new Set([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99]);
@@ -94,40 +96,40 @@
     const pages = journalPages || {};
     const intentions = journal || [];
     const part = period(now.getHours());
-    const partName = { morning: 'buổi sáng', afternoon: 'buổi chiều', evening: 'buổi tối' }[part];
+    const partHint = { morning: t('Cho buổi sáng của bạn'), afternoon: t('Cho buổi chiều của bạn'), evening: t('Cho buổi tối của bạn') }[part];
 
     const mood = (pages[today] && pages[today].mood) || (pages[yesterday] && pages[yesterday].mood);
-    if (mood && mood <= 2) return { key: 'gentle', tags: ['diu-dang', 'nghi-ngoi'], hint: 'Một lời nhẹ nhàng cho hôm nay' };
+    if (mood && mood <= 2) return { key: 'gentle', tags: ['diu-dang', 'nghi-ngoi'], hint: t('Một lời nhẹ nhàng cho hôm nay') };
 
     const y = intentions.find(e => e.date === yesterday);
     if (y && y.entry && y.honored === false && part !== 'evening') {
-      return { key: 'restart', tags: ['diu-dang', 'khoi-dau'], hint: 'Hôm nay là một trang mới' };
+      return { key: 'restart', tags: ['diu-dang', 'khoi-dau'], hint: t('Hôm nay là một trang mới') };
     }
 
-    if (opts.justFocused) return { key: 'break-' + Date.now(), tags: ['nghi-ngoi'], hint: 'Cho giờ nghỉ của bạn' };
+    if (opts.justFocused) return { key: 'break-' + Date.now(), tags: ['nghi-ngoi'], hint: t('Cho giờ nghỉ của bạn') };
 
     const [ly, lm, ld] = [now.getFullYear(), now.getMonth() + 1, now.getDate()];
     const lunar = solarToLunar(ly, lm, ld);
-    if (lunar.month === 1 && lunar.day <= 3 && !lunar.isLeap) return { key: 'tet', tags: ['khoi-dau'], hint: 'Năm mới an lành' };
-    if (lunar.day === 15) return { key: 'ram', tags: ['thien'], hint: 'Ngày Rằm' };
-    if (lunar.day === 1) return { key: 'mung1', tags: ['thien'], hint: 'Ngày mùng Một' };
+    if (lunar.month === 1 && lunar.day <= 3 && !lunar.isLeap) return { key: 'tet', tags: ['khoi-dau'], hint: t('Năm mới an lành') };
+    if (lunar.day === 15) return { key: 'ram', tags: ['thien'], hint: t('Ngày Rằm') };
+    if (lunar.day === 1) return { key: 'mung1', tags: ['thien'], hint: t('Ngày mùng Một') };
 
     const streak = await new Promise(r => getFocusHistory(h => r(streakFrom(h))));
-    if (streak >= 3) return { key: 'streak', tags: ['kien-tri'], hint: `Cho chuỗi ${streak} ngày tập trung` };
+    if (streak >= 3) return { key: 'streak', tags: ['kien-tri'], hint: t('Cho chuỗi {n} ngày tập trung', { n: streak }) };
 
     const open = (typeof tasks !== 'undefined' ? tasks : []).filter(t => !t.done).length;
-    if (open >= 6) return { key: 'busy', tags: ['tap-trung'], hint: 'Cho một ngày nhiều việc' };
+    if (open >= 6) return { key: 'busy', tags: ['tap-trung'], hint: t('Cho một ngày nhiều việc') };
 
     if (weatherCache && Date.now() - weatherCache.timestamp < 3 * 3600 * 1000 && RAIN_CODES.has(weatherCache.weatherCode)) {
       // shares the time-of-day moment, so weather arriving later doesn't swap a quote already shown
-      return { key: part, tags: ['mua', 'tinh-tam'], hint: 'Cho một ngày mưa' };
+      return { key: part, tags: ['mua', 'tinh-tam'], hint: t('Cho một ngày mưa') };
     }
 
     const hasIntention = intentions.some(e => e.date === today && e.entry);
     const tags = part === 'morning' ? (hasIntention ? ['tap-trung', 'kien-tri'] : ['khoi-dau'])
       : part === 'afternoon' ? ['tap-trung', 'kien-tri', 'tinh-tam']
       : ['nhin-lai', 'tinh-tam'];
-    return { key: part, tags, hint: `Cho ${partName} của bạn` };
+    return { key: part, tags, hint: partHint };
   }
 
   // Small stable hash so a moment always lands on the same quote among its candidates
@@ -241,10 +243,10 @@
       const li = document.createElement('li');
       li.className = 'quote-row';
       const body = document.createElement('div');
-      const t = document.createElement('p');
-      t.className = 'quote-row-text';
-      t.textContent = `“${q.text}”`;
-      body.append(t);
+      const p = document.createElement('p');
+      p.className = 'quote-row-text';
+      p.textContent = `“${q.text}”`;
+      body.append(p);
       if (q.author) {
         const a = document.createElement('span');
         a.className = 'quote-row-author';
@@ -263,14 +265,14 @@
     const empty = text => { const li = document.createElement('li'); li.className = 'quote-row-empty'; li.textContent = text; return li; };
 
     function render() {
-      ownList.replaceChildren(...(own.length ? own.map(q => row(q, 'Xoá câu này', () => removeOwn(q.id)))
-        : [empty('Chưa có. Một câu mẹ dặn, một dòng trong cuốn sách bạn yêu…')]));
+      ownList.replaceChildren(...(own.length ? own.map(q => row(q, t('Xoá câu này'), () => removeOwn(q.id)))
+        : [empty(t('Chưa có. Một câu mẹ dặn, một dòng trong cuốn sách bạn yêu…'))]));
       const favs = prefs.fav.map(byId).filter(Boolean);
-      favList.replaceChildren(...(favs.length ? favs.map(q => row(q, 'Bỏ giữ lại', () => toggleFav(q.id)))
-        : [empty('Bấm ♡ dưới câu trích dẫn ở Trang chủ để giữ lại câu bạn thích.')]));
+      favList.replaceChildren(...(favs.length ? favs.map(q => row(q, t('Bỏ giữ lại'), () => toggleFav(q.id)))
+        : [empty(t('Bấm ♡ dưới câu trích dẫn ở Trang chủ để giữ lại câu bạn thích.'))]));
       const n = prefs.hidden.length;
       hiddenRow.hidden = !n;
-      hiddenRow.querySelector('span').textContent = `Đã ẩn ${n} câu`;
+      hiddenRow.querySelector('span').textContent = n === 1 ? t('Đã ẩn 1 câu') : t('Đã ẩn {n} câu', { n });
       addBtn.disabled = own.length >= OWN_MAX;
     }
 

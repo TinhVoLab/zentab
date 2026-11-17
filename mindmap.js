@@ -94,16 +94,16 @@ function undoMindmap() {
 
 // Viability meta for nodes
 const MM_LABEL_META = {
-  viable: { cls: 'viable', txt: 'Khả thi' },
-  verify: { cls: 'verify', txt: 'Cần kiểm chứng' },
-  kill:   { cls: 'kill',   txt: 'Loại bỏ' }
+  viable: { cls: 'viable', txt: t('Khả thi') },
+  verify: { cls: 'verify', txt: t('Cần kiểm chứng') },
+  kill:   { cls: 'kill',   txt: t('Loại bỏ') }
 };
 const MM_TAG_META = {
-  problem: { cls: 'tag-problem', txt: 'Vấn đề' },
-  solution:{ cls: 'tag-solution',txt: 'Giải pháp' },
-  risk:    { cls: 'tag-risk',   txt: 'Rủi ro' },
-  resource:{ cls: 'tag-resource',txt: 'Tài nguyên' },
-  insight: { cls: 'tag-insight',txt: 'Góc nhìn' }
+  problem: { cls: 'tag-problem', txt: t('Vấn đề') },
+  solution:{ cls: 'tag-solution',txt: t('Giải pháp') },
+  risk:    { cls: 'tag-risk',   txt: t('Rủi ro') },
+  resource:{ cls: 'tag-resource',txt: t('Tài nguyên') },
+  insight: { cls: 'tag-insight',txt: t('Góc nhìn') }
 };
 
 function isNodeHidden(nodeId) {
@@ -190,11 +190,11 @@ function renderMindmap() {
     let actions = '';
     if (isSel && !isRoot) {
       actions = `<div class="node-quick">
-        <button class="nq-btn" data-act="add" title="Thêm nhánh con">＋</button>
-        <button class="nq-btn" data-act="scamper" title="Mở rộng SCAMPER">✦</button>
-        <button class="nq-btn" data-act="hats" title="Đánh giá 6 mũ">🕮</button>
-        <button class="nq-btn" data-act="collapse" title="Thu gọn/mở rộng">${node.collapsed ? '▶' : '▼'}</button>
-        <button class="nq-btn danger" data-act="del" title="Xóa nhánh">✕</button>
+        <button class="nq-btn" data-act="add" title="${t('Thêm nhánh con')}">＋</button>
+        <button class="nq-btn" data-act="scamper" title="${t('Mở rộng SCAMPER')}">✦</button>
+        <button class="nq-btn" data-act="hats" title="${t('Đánh giá 6 mũ')}">🕮</button>
+        <button class="nq-btn" data-act="collapse" title="${t('Thu gọn/mở rộng')}">${node.collapsed ? '▶' : '▼'}</button>
+        <button class="nq-btn danger" data-act="del" title="${t('Xóa nhánh')}">✕</button>
       </div>`;
     }
     
@@ -278,7 +278,7 @@ function addChildNode(parentId, text, meta) {
   const id = mindmapNewId('node');
   const child = {
     id: id,
-    text: text || 'Ý tưởng con',
+    text: text || t('Ý tưởng con'),
     x: Math.round(childX),
     y: Math.round(childY),
     parentId: parentId
@@ -440,12 +440,12 @@ function renderMindmapHats(node) {
   const colors = { check: '#94a3b8', feel: '#f87171', risk: '#fb7185', benefit: '#fbbf24', creative: '#34d399', action: '#38bdf8' };
   section.style.display = 'block';
   const items = [
-    ['check', 'TRẮNG · Dữ kiện cần kiểm chứng'],
-    ['feel', 'ĐỎ · Cảm xúc & trực giác'],
-    ['risk', 'ĐEN · Rủi ro, điểm yếu'],
-    ['benefit', 'VÀNG · Lợi ích, cơ hội'],
-    ['creative', 'XANH LÁ · Hướng sáng tạo'],
-    ['action', 'XANH DƯƠNG · Hành động tiếp theo']
+    ['check', t('TRẮNG · Dữ kiện cần kiểm chứng')],
+    ['feel', t('ĐỎ · Cảm xúc & trực giác')],
+    ['risk', t('ĐEN · Rủi ro, điểm yếu')],
+    ['benefit', t('VÀNG · Lợi ích, cơ hội')],
+    ['creative', t('XANH LÁ · Hướng sáng tạo')],
+    ['action', t('XANH DƯƠNG · Hành động tiếp theo')]
   ];
   body.innerHTML = items.filter(i => a[i[0]]).map(i => {
     const c = colors[i[0]];
@@ -563,6 +563,12 @@ function setMindmapBusy(on) {
   });
 }
 
+// The prompts stay in Vietnamese; only the language asked for in the answer changes
+const mmAnswerLang = () => (ZenI18n.lang === 'en' ? 'tiếng Anh' : 'tiếng Việt');
+// English answers drift more from the line format: drop bullets and bold before parsing.
+// Vietnamese mode reads the lines exactly as before.
+const mmCleanAiLine = line => (ZenI18n.lang === 'en' ? line.replace(/\*\*/g, '').replace(/^[-*•\s]+/, '').trim() : line);
+
 async function expandNodeScamper(nodeId) {
   const node = mindmapNodesList.find(n => n.id === nodeId);
   if (!node) return;
@@ -571,12 +577,16 @@ async function expandNodeScamper(nodeId) {
 
 SCAMPER = Substitute, Combine, Adapt, Modify, Put to other use, Eliminate, Reverse.
 
-Trả về đúng 7 dòng, mỗi dòng bắt đầu bằng tên chữ cái viết hoa (S, C, A, M, P, E, R), dấu hai chấm, rồi MỘT ý tưởng con cụ thể bằng tiếng Việt, ngắn gọn dưới 15 từ. Không giải thích, không đề mục khác.`;
+Trả về đúng 7 dòng, mỗi dòng bắt đầu bằng tên chữ cái viết hoa (S, C, A, M, P, E, R), dấu hai chấm, rồi MỘT ý tưởng con cụ thể bằng ${mmAnswerLang()}, ngắn gọn dưới 15 từ. Không giải thích, không đề mục khác.` +
+    // English: the line letters (S:, C:, …) are what the parser reads, so they must stay as is
+    (ZenI18n.lang === 'en' ? '\n\nKeep the line format exactly: start each line with the bare letter and a colon, e.g. "S: …". Do not add the SCAMPER word, numbering, bold or bullets before the letter.' : '') +
+    ZenI18n.aiLang();
   const res = await callGemini(prompt, 0.8);
-  if (res.error) { mindmapAiStatus(res.error === 'no-key' ? '⚠ Chưa có Gemini Key (Cài đặt)' : '⚠ Lỗi: ' + res.error, true); return; }
+  if (res.error) { mindmapAiStatus(res.error === 'no-key' ? t('⚠ Chưa có Gemini Key (Cài đặt)') : t('⚠ Lỗi: {error}', { error: res.error }), true); return; }
   const lines = res.text.split('\n').map(l => l.trim()).filter(Boolean);
   pushUndo();
-  lines.forEach(line => {
+  lines.forEach(raw => {
+    const line = mmCleanAiLine(raw);
     const m = line.match(/^[SCAMPRE]\s*:\s*(.+)$/);
     if (m && m[1]) {
       addChildNodeLight(nodeId, m[1].trim(), { tag: 'insight', scamper: line[0] });
@@ -584,7 +594,7 @@ Trả về đúng 7 dòng, mỗi dòng bắt đầu bằng tên chữ cái viế
   });
   saveMindmapState();
   autoLayoutMindmap();
-  mindmapAiStatus('✓ Đã mở rộng ' + lines.length + ' nhánh SCAMPER');
+  mindmapAiStatus(t('✓ Đã mở rộng {n} nhánh SCAMPER', { n: lines.length }));
   setTimeout(() => mindmapAiStatus(''), 4000);
 }
 
@@ -605,23 +615,30 @@ async function assessNodeHats(nodeId) {
   const prompt = `Bạn là cố vấn đánh giá ý tưởng theo "Six Thinking Hats". Đánh giá ý tưởng:
 "${node.text}"
 
-Trả về đúng 6 dòng, mỗi dòng bắt đầu bằng một trong: TRẮNG:, ĐỎ:, ĐEN:, VÀNG:, XANH LÁ:, XANH DƯƠNG:  và nội dung phù hợp mũ đó, ngắn gọn ≤100 từ tiếng Việt:
+Trả về đúng 6 dòng, mỗi dòng bắt đầu bằng một trong: TRẮNG:, ĐỎ:, ĐEN:, VÀNG:, XANH LÁ:, XANH DƯƠNG:  và nội dung phù hợp mũ đó, ngắn gọn ≤100 từ ${mmAnswerLang()}:
 - TRẮNG: dữ kiện/giả định cần kiểm chứng (KHÔNG bịa con số; chỉ nêu câu hỏi về số liệu thật cần thu thập)
 - ĐỎ: cảm xúc/trực giác
 - ĐEN: rủi ro, điểm yếu
 - VÀNG: lợi ích, cơ hội
 - XANH LÁ: hướng sáng tạo, cải tiến
 - XANH DƯƠNG: kết luận và bước hành động tiếp theo
-Không thêm dòng khác.`;
+Không thêm dòng khác.` +
+    // English: the hat names at the start of each line are what the parser reads; keep them in Vietnamese
+    (ZenI18n.lang === 'en' ? '\n\nKeep the six line prefixes exactly as written above, in Vietnamese and in capitals (TRẮNG:, ĐỎ:, ĐEN:, VÀNG:, XANH LÁ:, XANH DƯƠNG:). Write only the text after each colon in English.' : '') +
+    ZenI18n.aiLang();
   const res = await callGemini(prompt, 0.6);
-  if (res.error) { mindmapAiStatus(res.error === 'no-key' ? '⚠ Chưa có Gemini Key (Cài đặt)' : '⚠ Lỗi: ' + res.error, true); return; }
+  if (res.error) { mindmapAiStatus(res.error === 'no-key' ? t('⚠ Chưa có Gemini Key (Cài đặt)') : t('⚠ Lỗi: {error}', { error: res.error }), true); return; }
   const lines = res.text.split('\n').map(l => l.trim()).filter(Boolean);
   pushUndo();
   let assess = {};
-  lines.forEach(line => {
-    const m = line.match(/^(TRẮNG|ĐỎ|ĐEN|VÀNG|XANH LÁ|XANH DƯƠNG)\s*:\s*(.+)$/);
+  // If the model translates the prefixes anyway, the English hat names map back to the same keys
+  const EN_HATS = { WHITE: 'TRẮNG', RED: 'ĐỎ', BLACK: 'ĐEN', YELLOW: 'VÀNG', GREEN: 'XANH LÁ', BLUE: 'XANH DƯƠNG' };
+  lines.forEach(raw => {
+    const line = mmCleanAiLine(raw);
+    const m = line.match(/^(TRẮNG|ĐỎ|ĐEN|VÀNG|XANH LÁ|XANH DƯƠNG)\s*:\s*(.+)$/) ||
+      (ZenI18n.lang === 'en' && line.match(/^(WHITE|RED|BLACK|YELLOW|GREEN|BLUE)(?:\s+HAT)?\s*:\s*(.+)$/i));
     if (m) {
-      const key = m[1];
+      const key = EN_HATS[m[1].toUpperCase()] || m[1];
       const val = m[2].trim();
       if (key === 'ĐEN') assess.risk = (assess.risk || '') + (assess.risk ? ' ' : '') + val;
       else if (key === 'VÀNG') assess.benefit = (assess.benefit || '') + (assess.benefit ? ' ' : '') + val;
@@ -636,7 +653,7 @@ Không thêm dòng khác.`;
   saveMindmapState();
   renderMindmap();
   selectMindmapNode(nodeId);
-  mindmapAiStatus('✓ Đã đánh giá 6 mũ cho node');
+  mindmapAiStatus(t('✓ Đã đánh giá 6 mũ cho node'));
   setTimeout(() => mindmapAiStatus(''), 4000);
 }
 
@@ -665,7 +682,7 @@ function bindMindmapToolbar() {
   if (autoBtn) autoBtn.addEventListener('click', () => { pushUndo(); autoLayoutMindmap(); });
   if (collapseBtn) collapseBtn.addEventListener('click', () => {
     const id = mindmapSelectedId && mindmapSelectedId !== 'root' ? mindmapSelectedId : null;
-    if (!id) { mindmapAiStatus('Chọn 1 node (không phải gốc) rồi bấm Thu gọn', true); setTimeout(()=>mindmapAiStatus(''), 3000); return; }
+    if (!id) { mindmapAiStatus(t('Chọn 1 node (không phải gốc) rồi bấm Thu gọn'), true); setTimeout(()=>mindmapAiStatus(''), 3000); return; }
     const n = mindmapNodesList.find(x => x.id === id);
     if (n && mindmapNodesList.some(x => x.parentId === id)) {
       n.collapsed = !n.collapsed;
