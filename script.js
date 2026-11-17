@@ -2034,7 +2034,7 @@ function applyTimerDurations(next) {
   if (atRest || (!isTimerRunning && timeLeft > getModeDuration(timerMode))) resetTimer();
   updateTimerDisplay();
   const startLabel = document.querySelector('#startFocusFromIntention span');
-  if (startLabel) startLabel.textContent = `Bắt đầu ${timerDurations.pomodoro} phút tập trung`;
+  if (startLabel) startLabel.textContent = t('Bắt đầu {n} phút tập trung', { n: timerDurations.pomodoro });
   if (typeof initQuickActionChips === 'function' && document.getElementById('chatQuickChips')?.children.length) initQuickActionChips();
 }
 
@@ -2046,7 +2046,7 @@ function updateTimerDisplay() {
   document.querySelectorAll('.timer-display').forEach(el => el.textContent = timeStr);
   updateProgressRing();
   // Remaining time in the tab strip while running
-  if (isTimerRunning) document.title = `${timeStr} · ${timerMode === 'pomodoro' ? 'Tập trung' : 'Nghỉ ngơi'}`;
+  if (isTimerRunning) document.title = `${timeStr} · ${timerMode === 'pomodoro' ? t('Tập trung') : t('Nghỉ ngơi')}`;
   updateFocusMeta();
   // Nothing to reset until the clock has moved
   const resetBtn = document.getElementById('focusTimerReset');
@@ -2072,7 +2072,7 @@ if (timerModeSelect) {
     timeLeft = getModeDuration(timerMode);
     
     document.querySelectorAll('.timer-mode-label').forEach(el => {
-      el.textContent = timerMode === 'pomodoro' ? 'Tập trung' : 'Nghỉ ngơi';
+      el.textContent = timerMode === 'pomodoro' ? t('Tập trung') : t('Nghỉ ngơi');
     });
     document.documentElement.dataset.timerMode = timerMode;
     
@@ -2093,7 +2093,7 @@ function toggleTimerUIEffects(isPlaying) {
   // CSS dims the surrounding chrome while a focus session runs
   document.documentElement.classList.toggle('timer-is-running', isPlaying);
   const drawerBtn = document.getElementById('drawerFocusBtn');
-  if (drawerBtn) drawerBtn.textContent = isPlaying ? 'Mở màn Tập trung' : '▶ Bắt đầu phiên';
+  if (drawerBtn) drawerBtn.textContent = isPlaying ? t('Mở màn Tập trung') : t('▶ Bắt đầu phiên');
   document.documentElement.dataset.timerMode = timerMode;
   if (!isPlaying) document.title = 'ZenTab';
   updateFocusMeta();
@@ -2107,8 +2107,8 @@ function toggleTimer() {
   const btn2Icon = document.getElementById('focusTimerStart')?.querySelector('svg');
   
   const updateUIPlay = () => {
-    if (btn1Text) btn1Text.textContent = 'Tạm dừng';
-    if (btn2Text) btn2Text.textContent = 'Tạm dừng';
+    if (btn1Text) btn1Text.textContent = t('Tạm dừng');
+    if (btn2Text) btn2Text.textContent = t('Tạm dừng');
     const pauseIconSvg = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6" />`;
     if (btn1Icon) btn1Icon.innerHTML = pauseIconSvg;
     if (btn2Icon) btn2Icon.innerHTML = pauseIconSvg;
@@ -2116,8 +2116,8 @@ function toggleTimer() {
   };
   
   const updateUIPause = () => {
-    if (btn1Text) btn1Text.textContent = 'Bắt đầu';
-    if (btn2Text) btn2Text.textContent = 'Bắt đầu';
+    if (btn1Text) btn1Text.textContent = t('Bắt đầu');
+    if (btn2Text) btn2Text.textContent = t('Bắt đầu');
     const playIconSvg = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />`;
     if (btn1Icon) btn1Icon.innerHTML = playIconSvg;
     if (btn2Icon) btn2Icon.innerHTML = playIconSvg;
@@ -2174,8 +2174,8 @@ function resetTimerUI() {
   const btn2Text = document.getElementById('focusTimerStart')?.querySelector('span');
   const btn2Icon = document.getElementById('focusTimerStart')?.querySelector('svg');
   
-  if (btn1Text) btn1Text.textContent = 'Bắt đầu';
-  if (btn2Text) btn2Text.textContent = 'Bắt đầu';
+  if (btn1Text) btn1Text.textContent = t('Bắt đầu');
+  if (btn2Text) btn2Text.textContent = t('Bắt đầu');
   const playIconSvg = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />`;
   if (btn1Icon) btn1Icon.innerHTML = playIconSvg;
   if (btn2Icon) btn2Icon.innerHTML = playIconSvg;
@@ -2276,7 +2276,7 @@ function syncQuoteActions() {
   const on = ZenQuotes.isFav(currentQuoteId);
   quoteFavBtn.classList.toggle('active', on);
   quoteFavBtn.setAttribute('aria-pressed', on);
-  quoteFavBtn.title = on ? 'Đã giữ lại · bấm để bỏ' : 'Giữ lại câu này';
+  quoteFavBtn.title = on ? t('Đã giữ lại · bấm để bỏ') : t('Giữ lại câu này');
 }
 if (quoteFavBtn) quoteFavBtn.addEventListener('click', () => { ZenQuotes.toggleFav(currentQuoteId); syncQuoteActions(); });
 if (quoteHideBtn) quoteHideBtn.addEventListener('click', () => {
@@ -2390,10 +2390,10 @@ function renderFocusHoangDao() {
     el.hidden = !birth;
     if (!birth) return;
     const { now, next, hours } = hoangDaoNow(new Date());
-    el.title = 'Giờ hoàng đạo hôm nay: ' + hours.map(h => `${h.name} ${h.range}`).join(', ');
+    el.title = t('Giờ hoàng đạo hôm nay: {list}', { list: hours.map(h => `${h.name} ${h.range}`).join(', ') });
     el.innerHTML = now
-      ? `<span class="hd-dot" aria-hidden="true"></span>Giờ hoàng đạo <b>${now.name}</b> · đến ${now.range.split('–')[1]}`
-      : `Hoàng đạo tiếp theo: <b>${next.name}</b> ${next.range}`;
+      ? '<span class="hd-dot" aria-hidden="true"></span>' + t('Giờ hoàng đạo <b>{name}</b> · đến {end}', { name: now.name, end: now.range.split('–')[1] })
+      : t('Hoàng đạo tiếp theo: <b>{name}</b> {range}', { name: next.name, range: next.range });
   });
 }
 setInterval(() => { if (!document.hidden && document.getElementById('view-focus')?.classList.contains('active')) renderFocusHoangDao(); }, 60000);
@@ -2412,8 +2412,8 @@ function initFocusView() {
   const dateEl = document.getElementById('focusDate');
   if (clockEl && dateEl) {
     const now = new Date();
-    clockEl.textContent = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false });
-    dateEl.textContent = now.toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    clockEl.textContent = now.toLocaleTimeString(ZenI18n.locale, { hour: '2-digit', minute: '2-digit', hour12: false });
+    dateEl.textContent = now.toLocaleDateString(ZenI18n.locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   }
 }
 
@@ -2475,9 +2475,9 @@ function getIdeasWith(syncKeys, cb) {
 // Starter habits shown until the user saves their own list
 function defaultHabits(todayStr) {
   return [
-    { text: 'Thiền định (10 phút)', done: false, date: todayStr },
-    { text: 'Uống đủ nước', done: false, date: todayStr },
-    { text: 'Đọc sách (30 phút)', done: false, date: todayStr }
+    { text: t('Thiền định (10 phút)'), done: false, date: todayStr },
+    { text: t('Uống đủ nước'), done: false, date: todayStr },
+    { text: t('Đọc sách (30 phút)'), done: false, date: todayStr }
   ];
 }
 
@@ -2513,8 +2513,8 @@ function loadToolContent(tool) {
   if (!quickToolBody) return;
   
   if (tool === 'notes') {
-    quickToolTitle.textContent = 'Ghi chú';
-    quickToolBody.innerHTML = `<textarea id="notesArea" placeholder="Ghi chú nhanh ở đây... Tự động lưu sau mỗi thay đổi."></textarea>`;
+    quickToolTitle.textContent = t('Ghi chú');
+    quickToolBody.innerHTML = `<textarea id="notesArea" placeholder="${t('Ghi chú nhanh ở đây... Tự động lưu sau mỗi thay đổi.')}"></textarea>`;
     
     const notesArea = document.getElementById('notesArea');
     chrome.storage.sync.get('quickNotes', (data) => {
@@ -2529,10 +2529,10 @@ function loadToolContent(tool) {
     window.addEventListener('pagehide', () => { if (notesTimer) saveNotes(); });
     
   } else if (tool === 'ideas') {
-    quickToolTitle.textContent = 'Ý tưởng';
+    quickToolTitle.textContent = t('Ý tưởng');
     quickToolBody.innerHTML = `
       <div class="tool-input-row">
-        <input type="text" id="ideaInput" placeholder="Thêm ý tưởng mới..." autocomplete="off">
+        <input type="text" id="ideaInput" placeholder="${t('Thêm ý tưởng mới...')}" autocomplete="off">
         <button id="ideaAddBtn" class="tool-add-btn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
@@ -2574,16 +2574,16 @@ function loadToolContent(tool) {
         if (!listEl) return;
         
         if (upgradedIdeas.length === 0) {
-          listEl.innerHTML = '<div class="task-empty">Chưa có ý tưởng nào.</div>';
+          listEl.innerHTML = `<div class="task-empty">${t('Chưa có ý tưởng nào.')}</div>`;
           return;
         }
         
         listEl.innerHTML = upgradedIdeas.map((idea, i) => `
-          <div class="tool-item" style="${mindmapOn ? 'cursor:pointer;' : ''}display:flex;justify-content:space-between;align-items:center;" data-idx="${i}" ${mindmapOn ? 'title="Mở sơ đồ ý tưởng"' : ''}>
+          <div class="tool-item" style="${mindmapOn ? 'cursor:pointer;' : ''}display:flex;justify-content:space-between;align-items:center;" data-idx="${i}" ${mindmapOn ? `title="${t('Mở sơ đồ ý tưởng')}"` : ''}>
             <div class="tool-item-left" style="flex:1;overflow:hidden;">
               <span class="tool-item-text" style="font-weight:400;">💡 ${escapeHtml(idea.text)}</span>
             </div>
-            ${mindmapOn ? '<span class="idea-open-hint" aria-hidden="true">Sơ đồ ›</span>' : ''}
+            ${mindmapOn ? `<span class="idea-open-hint" aria-hidden="true">${t('Sơ đồ ›')}</span>` : ''}
             <button class="tool-del-btn" data-idx="${i}" style="pointer-events:auto;">✕</button>
           </div>
         `).join('');
@@ -2636,10 +2636,10 @@ function loadToolContent(tool) {
     renderIdeas();
     
   } else if (tool === 'habits') {
-    quickToolTitle.textContent = 'Thói quen';
+    quickToolTitle.textContent = t('Thói quen');
     quickToolBody.innerHTML = `
       <div class="tool-input-row">
-        <input type="text" id="habitInput" placeholder="Thêm thói quen..." autocomplete="off">
+        <input type="text" id="habitInput" placeholder="${t('Thêm thói quen...')}" autocomplete="off">
         <button id="habitAddBtn" class="tool-add-btn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
@@ -2744,8 +2744,8 @@ function renderKanban() {
   let progressCount = 0;
   let completedCount = 0;
   
-  tasks.forEach((t, i) => {
-    const status = t.status || (t.done ? 'completed' : 'todo');
+  tasks.forEach((task, i) => {
+    const status = task.status || (task.done ? 'completed' : 'todo');
     
     const card = document.createElement('div');
     card.className = 'kanban-card';
@@ -2756,13 +2756,13 @@ function renderKanban() {
     const showRight = status !== 'completed';
     
     card.innerHTML = `
-      <span class="kanban-card-text">${escapeHtml(t.text)}</span>
+      <span class="kanban-card-text">${escapeHtml(task.text)}</span>
       <div class="kanban-card-footer">
         <div class="kanban-card-actions">
-          ${status !== 'completed' ? `<button class="kanban-focus-btn" data-idx="${i}" title="Tập trung vào việc này"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Tập trung</button>` : ''}
-          ${showLeft ? `<button class="kanban-action-btn move-left" data-idx="${i}" title="${status === 'completed' ? 'Chuyển về Đang làm' : 'Chuyển về Cần làm'}" aria-label="${status === 'completed' ? 'Chuyển về Đang làm' : 'Chuyển về Cần làm'}">←</button>` : ''}
-          ${showRight ? `<button class="kanban-action-btn move-right" data-idx="${i}" title="${status === 'todo' ? 'Chuyển sang Đang làm' : 'Chuyển sang Đã xong'}" aria-label="${status === 'todo' ? 'Chuyển sang Đang làm' : 'Chuyển sang Đã xong'}">→</button>` : ''}
-          <button class="kanban-action-btn del" data-idx="${i}" title="Xoá việc này" aria-label="Xoá việc này">✕</button>
+          ${status !== 'completed' ? `<button class="kanban-focus-btn" data-idx="${i}" title="${t('Tập trung vào việc này')}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>${t('Tập trung')}</button>` : ''}
+          ${showLeft ? `<button class="kanban-action-btn move-left" data-idx="${i}" title="${status === 'completed' ? t('Chuyển về Đang làm') : t('Chuyển về Cần làm')}" aria-label="${status === 'completed' ? t('Chuyển về Đang làm') : t('Chuyển về Cần làm')}">←</button>` : ''}
+          ${showRight ? `<button class="kanban-action-btn move-right" data-idx="${i}" title="${status === 'todo' ? t('Chuyển sang Đang làm') : t('Chuyển sang Đã xong')}" aria-label="${status === 'todo' ? t('Chuyển sang Đang làm') : t('Chuyển sang Đã xong')}">→</button>` : ''}
+          <button class="kanban-action-btn del" data-idx="${i}" title="${t('Xoá việc này')}" aria-label="${t('Xoá việc này')}">✕</button>
         </div>
       </div>
     `;
@@ -2927,14 +2927,14 @@ function initAiView() {
     let html = '';
     
     html += `<div class="context-section">
-      <div class="context-section-title">Ngày hiện tại</div>
+      <div class="context-section-title">${t('Ngày hiện tại')}</div>
       <div style="font-weight:500;font-size:13px">${astroDateTitle ? astroDateTitle.textContent : 'Bính Tý'}</div>
       <div style="font-size:11px;color:var(--text-muted);margin-top:2px">${astroDateSub ? astroDateSub.textContent : ''}</div>
     </div>`;
     
     if (zodiacSource && zodiacSource.innerHTML.trim() !== '') {
       html += `<div class="context-section">
-        <div class="context-section-title">Bản mệnh chiêm tinh</div>
+        <div class="context-section-title">${t('Bản mệnh chiêm tinh')}</div>
         <div class="context-astro-content" style="font-size:11px;display:flex;flex-direction:column;gap:6px;color:var(--text-dim)">
           ${zodiacSource.innerHTML}
         </div>
@@ -2943,7 +2943,7 @@ function initAiView() {
 
     if (tuviInfo && tuviInfo.innerHTML.trim() !== '') {
       html += `<div class="context-section">
-        <div class="context-section-title">Cung mệnh & lá số</div>
+        <div class="context-section-title">${t('Cung mệnh & lá số')}</div>
         <div class="context-astro-content" style="font-size:11px;display:flex;flex-direction:column;gap:6px;color:var(--text-dim)">
           ${tuviInfo.innerHTML}
         </div>
@@ -2953,18 +2953,18 @@ function initAiView() {
     const todoTasks = tasks.filter(t => !t.done);
     const completedTasks = tasks.filter(t => t.done);
     html += `<div class="context-section">
-      <div class="context-section-title">Nhiệm vụ hôm nay</div>
+      <div class="context-section-title">${t('Nhiệm vụ hôm nay')}</div>
       <div style="font-size:11px;display:flex;flex-direction:column;gap:6px">
-        <div style="font-weight:400;margin-bottom:2px">Cần làm (${todoTasks.length}):</div>
-        ${todoTasks.length === 0 ? '<div style="font-style:italic;color:var(--text-muted)">Không có việc chưa hoàn thành.</div>' : 
-          todoTasks.map((t, idx) => `
+        <div style="font-weight:400;margin-bottom:2px">${t('Cần làm ({n}):', { n: todoTasks.length })}</div>
+        ${todoTasks.length === 0 ? `<div style="font-style:italic;color:var(--text-muted)">${t('Không có việc chưa hoàn thành.')}</div>` : 
+          todoTasks.map((task, idx) => `
             <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.02);padding:4px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04)">
-              <span style="flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;" title="${escapeHtml(t.text)}">${escapeHtml(t.text)}</span>
-              <button class="task-astro-btn" data-task="${escapeHtml(t.text)}" title="Tư vấn Giờ Hoàng Đạo">☯</button>
+              <span style="flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;" title="${escapeHtml(task.text)}">${escapeHtml(task.text)}</span>
+              <button class="task-astro-btn" data-task="${escapeHtml(task.text)}" title="${t('Tư vấn Giờ Hoàng Đạo')}">☯</button>
             </div>
           `).join('')
         }
-        <div style="margin-top:4px;color:var(--text-muted)">Đã xong: <strong style="color:var(--text)">${completedTasks.length}</strong></div>
+        <div style="margin-top:4px;color:var(--text-muted)">${t('Đã xong:')} <strong style="color:var(--text)">${completedTasks.length}</strong></div>
       </div>
     </div>`;
     
@@ -2976,7 +2976,7 @@ function initAiView() {
       decomBtns.forEach(btn => {
         btn.onclick = () => {
           const taskName = btn.dataset.task;
-          const prompt = `Dựa trên lá số Tử Vi của tôi và ngày hôm nay, hãy tư vấn chọn Giờ Hoàng Đạo cát lành nhất để thực hiện công việc này: "${taskName}". Hãy chỉ ra cách làm việc hanh thông theo chiêm tinh và tránh các hạn xấu.`;
+          const prompt = t('Dựa trên lá số Tử Vi của tôi và ngày hôm nay, hãy tư vấn chọn Giờ Hoàng Đạo cát lành nhất để thực hiện công việc này: "{task}". Hãy chỉ ra cách làm việc hanh thông theo chiêm tinh và tránh các hạn xấu.', { task: taskName });
           sendUserMessage(prompt);
         };
       });
@@ -3033,12 +3033,12 @@ function initQuickActionChips() {
   chrome.storage.sync.get('birth', ({ birth }) => {
   // Work first; the astrology prompt only appears once there is a chart to read
   const chipsData = [
-    { text: 'Dựa trên danh sách nhiệm vụ của tôi, hãy sắp xếp thứ tự ưu tiên cho hôm nay và chia thành các phiên Pomodoro ' + timerDurations.pomodoro + ' phút.', label: '🗂 Lên kế hoạch hôm nay' },
-    { text: 'Việc nào trong danh sách của tôi đang lớn hoặc khó bắt đầu nhất? Hãy chia nó thành các bước nhỏ, mỗi bước làm được trong một phiên ' + timerDurations.pomodoro + ' phút.', label: '✂️ Chia nhỏ việc khó' },
-    { text: 'Nếu hôm nay tôi chỉ làm được một việc, đó nên là việc gì và vì sao?', label: '🎯 Việc quan trọng nhất' },
+    { text: t('Dựa trên danh sách nhiệm vụ của tôi, hãy sắp xếp thứ tự ưu tiên cho hôm nay và chia thành các phiên Pomodoro {n} phút.', { n: timerDurations.pomodoro }), label: t('🗂 Lên kế hoạch hôm nay') },
+    { text: t('Việc nào trong danh sách của tôi đang lớn hoặc khó bắt đầu nhất? Hãy chia nó thành các bước nhỏ, mỗi bước làm được trong một phiên {n} phút.', { n: timerDurations.pomodoro }), label: t('✂️ Chia nhỏ việc khó') },
+    { text: t('Nếu hôm nay tôi chỉ làm được một việc, đó nên là việc gì và vì sao?'), label: t('🎯 Việc quan trọng nhất') },
     birth
-      ? { text: 'Theo lá số của tôi, hôm nay cát hung thế nào và giờ nào hợp để làm việc cần tập trung cao?', label: '🔮 Cát hung hôm nay' }
-      : { text: 'Tôi đang trì hoãn và khó tập trung. Gợi ý cho tôi một cách bắt đầu ngay trong 2 phút.', label: '🌱 Vượt trì hoãn' }
+      ? { text: t('Theo lá số của tôi, hôm nay cát hung thế nào và giờ nào hợp để làm việc cần tập trung cao?'), label: t('🔮 Cát hung hôm nay') }
+      : { text: t('Tôi đang trì hoãn và khó tập trung. Gợi ý cho tôi một cách bắt đầu ngay trong 2 phút.'), label: t('🌱 Vượt trì hoãn') }
   ];
   
   chipsContainer.innerHTML = chipsData.map(chip => `
@@ -3063,11 +3063,11 @@ function refreshAiStatus() {
   if (!statusEl) return;
   chrome.storage.sync.get('geminiKey', (data) => {
     const ready = !!data.geminiKey;
-    statusEl.textContent = ready ? 'Sẵn sàng' : 'Chưa kết nối';
+    statusEl.textContent = ready ? t('Sẵn sàng') : t('Chưa kết nối');
     statusEl.classList.toggle('offline', !ready);
     document.querySelector('.ai-chat-board')?.classList.toggle('needs-key', !ready);
     const field = document.getElementById('chatInputField');
-    if (field) field.placeholder = ready ? 'Hỏi AI Mentor về công việc hôm nay...' : 'Thêm API key để bắt đầu trò chuyện…';
+    if (field) field.placeholder = ready ? t('Hỏi AI Mentor về công việc hôm nay...') : t('Thêm API key để bắt đầu trò chuyện…');
   });
 }
 
@@ -3076,12 +3076,12 @@ function renderAiGreeting(thread) {
     const bubble = document.createElement('div');
     bubble.className = 'chat-bubble ai';
     if (!data.geminiKey) {
-      bubble.innerHTML = parseMarkdownToHtml('Xin chào! Để trò chuyện, AI Mentor cần một **Gemini API key** (miễn phí, lấy trong 1 phút).') +
-        '<button type="button" class="glass-btn ai-setup-btn">Thêm API key</button>';
+      bubble.innerHTML = parseMarkdownToHtml(t('Xin chào! Để trò chuyện, AI Mentor cần một **Gemini API key** (miễn phí, lấy trong 1 phút).')) +
+        `<button type="button" class="glass-btn ai-setup-btn">${t('Thêm API key')}</button>`;
       bubble.querySelector('.ai-setup-btn').onclick = () => openSettingsAt('geminiKey');
     } else {
-      const sources = data.birth ? 'danh sách nhiệm vụ hôm nay và lá số Tử Vi của bạn' : 'danh sách nhiệm vụ hôm nay của bạn';
-      bubble.innerHTML = parseMarkdownToHtml(`Xin chào! Tôi là **AI Mentor**. Tôi có thể xem ${sources} để giúp bạn lên kế hoạch và giữ tập trung. Bạn cần gì nào?`);
+      const sources = data.birth ? t('danh sách nhiệm vụ hôm nay và lá số Tử Vi của bạn') : t('danh sách nhiệm vụ hôm nay của bạn');
+      bubble.innerHTML = parseMarkdownToHtml(t('Xin chào! Tôi là **AI Mentor**. Tôi có thể xem {sources} để giúp bạn lên kế hoạch và giữ tập trung. Bạn cần gì nào?', { sources }));
     }
     thread.innerHTML = '';
     thread.appendChild(bubble);
@@ -3145,7 +3145,7 @@ async function sendUserMessage(text) {
   const loadingBubble = document.createElement('div');
   loadingBubble.className = 'chat-bubble ai loading';
   loadingBubble.id = loadingId;
-  loadingBubble.innerHTML = `Đang suy nghĩ... <div class="dot-typing"><span></span><span></span><span></span></div>`;
+  loadingBubble.innerHTML = `${t('Đang suy nghĩ...')} <div class="dot-typing"><span></span><span></span><span></span></div>`;
   thread.appendChild(loadingBubble);
   thread.scrollTop = thread.scrollHeight;
   
@@ -3158,8 +3158,8 @@ async function sendUserMessage(text) {
     if (!apiKey) {
       if (loadingEl) {
         loadingEl.className = 'chat-bubble ai';
-        loadingEl.innerHTML = parseMarkdownToHtml('Cần **Gemini API key** để trả lời. Thêm key trong Cài đặt rồi gửi lại câu hỏi nhé.') +
-          '<button type="button" class="glass-btn ai-setup-btn">Thêm API key</button>';
+        loadingEl.innerHTML = parseMarkdownToHtml(t('Cần **Gemini API key** để trả lời. Thêm key trong Cài đặt rồi gửi lại câu hỏi nhé.')) +
+          `<button type="button" class="glass-btn ai-setup-btn">${t('Thêm API key')}</button>`;
         loadingEl.querySelector('.ai-setup-btn').onclick = () => openSettingsAt('geminiKey');
       }
       return;
@@ -3206,7 +3206,7 @@ async function sendUserMessage(text) {
       }
       
       const resData = await res.json();
-      const reply = resData?.candidates?.[0]?.content?.parts?.[0]?.text || 'Tôi chưa hội tụ đủ tinh tú để trả lời lúc này, bạn vui lòng hỏi lại nhé.';
+      const reply = resData?.candidates?.[0]?.content?.parts?.[0]?.text || t('Tôi chưa hội tụ đủ tinh tú để trả lời lúc này, bạn vui lòng hỏi lại nhé.');
       
       if (loadingEl) {
         loadingEl.parentNode.removeChild(loadingEl);
@@ -3224,7 +3224,7 @@ async function sendUserMessage(text) {
       console.error('ZenTab AI Chat error:', err);
       if (loadingEl) {
         loadingEl.className = 'chat-bubble ai';
-        loadingEl.innerHTML = parseMarkdownToHtml('Gặp lỗi trong quá trình kết nối với máy chủ chiêm tinh. Vui lòng kiểm tra lại **API Key** hoặc mạng internet của bạn.');
+        loadingEl.innerHTML = parseMarkdownToHtml(t('Gặp lỗi trong quá trình kết nối với máy chủ chiêm tinh. Vui lòng kiểm tra lại **API Key** hoặc mạng internet của bạn.'));
       }
     }
   });
@@ -3256,7 +3256,9 @@ Việc của bạn: giúp người dùng chọn việc quan trọng, chia nhỏ 
 Danh sách công việc:
 ${taskSummary || 'Chưa có công việc nào.'}
 ${astro}
-Xưng "mình", gọi người dùng là "bạn". Trả lời bằng tiếng Việt, dưới 250 từ, dùng gạch đầu dòng khi liệt kê, kết thúc bằng một bước cụ thể có thể làm ngay.`;
+${ZenI18n.lang === 'en'
+  ? 'Speak to the user as "you". Keep answers under 250 words, use bullet points for lists, and end with one concrete step they can take right away.'
+  : 'Xưng "mình", gọi người dùng là "bạn". Trả lời bằng tiếng Việt, dưới 250 từ, dùng gạch đầu dòng khi liệt kê, kết thúc bằng một bước cụ thể có thể làm ngay.'}${ZenI18n.aiLang()}`;
 }
 
 function saveChatBubble(role, text) {
@@ -3278,18 +3280,18 @@ function initStatsView() {
   const completedCount = tasks.filter(t => t.done).length;
   setText('statsTasksDone', completedCount);
   setText('statsTasksTotal', ` / ${tasks.length}`);
-  setText('statsTasksSub', tasks.length === 0 ? 'Chưa có nhiệm vụ'
-    : completedCount === tasks.length ? 'Xong hết rồi, tuyệt!' : `Còn ${tasks.length - completedCount} việc`);
+  setText('statsTasksSub', tasks.length === 0 ? t('Chưa có nhiệm vụ')
+    : completedCount === tasks.length ? t('Xong hết rồi, tuyệt!') : t('Còn {n} việc', { n: tasks.length - completedCount }));
 
   // Focus: today, streak, last 7 days
   getFocusHistory((history) => {
     const minutesOn = (d) => (history[getDateStr(d)] || {}).minutes || 0;
-    const t = history[todayStr] || { sessions: 0, minutes: 0 };
-    setText('statsFocusToday', t.minutes);
+    const todayFocus = history[todayStr] || { sessions: 0, minutes: 0 };
+    setText('statsFocusToday', todayFocus.minutes);
     chrome.storage.local.get('relaxStats', ({ relaxStats }) => {
       const relaxed = relaxStats && relaxStats.date === todayStr ? relaxStats.count : 0;
-      setText('statsFocusSessions', (t.sessions ? `${t.sessions} phiên Pomodoro` : 'Chưa có phiên nào') +
-        (relaxed ? ` · ${relaxed} lần nghỉ thư giãn` : ''));
+      setText('statsFocusSessions', (todayFocus.sessions ? t('{n} phiên Pomodoro', { n: todayFocus.sessions }) : t('Chưa có phiên nào')) +
+        (relaxed ? ' · ' + t('{n} lần nghỉ thư giãn', { n: relaxed }) : ''));
     });
 
     // A streak survives until the end of today, so start counting from yesterday if today is still empty
@@ -3298,8 +3300,8 @@ function initStatsView() {
     if (!minutesOn(d)) d.setDate(d.getDate() - 1);
     while (minutesOn(d) > 0) { streak++; d.setDate(d.getDate() - 1); }
     setText('statsStreak', streak);
-    setText('statsStreakSub', streak === 0 ? 'Hoàn thành 1 phiên để bắt đầu chuỗi'
-      : t.minutes ? 'Giữ vững nhé!' : 'Tập trung hôm nay để giữ chuỗi');
+    setText('statsStreakSub', streak === 0 ? t('Hoàn thành 1 phiên để bắt đầu chuỗi')
+      : todayFocus.minutes ? t('Giữ vững nhé!') : t('Tập trung hôm nay để giữ chuỗi'));
 
     const days = [];
     for (let i = 6; i >= 0; i--) {
@@ -3307,7 +3309,7 @@ function initStatsView() {
       days.push({ date: day, minutes: minutesOn(day), isToday: i === 0 });
     }
     const weekTotal = days.reduce((sum, x) => sum + x.minutes, 0);
-    setText('statsWeekTotal', weekTotal ? `Tổng ${weekTotal} phút` : '');
+    setText('statsWeekTotal', weekTotal ? t('Tổng {n} phút', { n: weekTotal }) : '');
     renderWeekChart(days);
   });
 
@@ -3317,19 +3319,19 @@ function initStatsView() {
     if (!el) return;
     const answered = (data.journal || []).filter(e => e.honored === true || e.honored === false);
     if (answered.length === 0) {
-      el.innerHTML = '<p class="stats-empty">Đặt ý định ở Trang chủ mỗi sáng. Hôm sau ZenTab sẽ hỏi bạn đã làm được chưa.</p>';
+      el.innerHTML = `<p class="stats-empty">${t('Đặt ý định ở Trang chủ mỗi sáng. Hôm sau ZenTab sẽ hỏi bạn đã làm được chưa.')}</p>`;
       return;
     }
     const kept = answered.filter(e => e.honored).length;
     const pct = Math.round(kept / answered.length * 100);
     const recent = answered.slice(0, 7).map(e => `
       <li class="intent-row">
-        <span class="intent-mark ${e.honored ? 'kept' : ''}" aria-label="${e.honored ? 'Đã làm được' : 'Chưa làm được'}">${e.honored ? '✓' : '–'}</span>
+        <span class="intent-mark ${e.honored ? 'kept' : ''}" aria-label="${e.honored ? t('Đã làm được') : t('Chưa làm được')}">${e.honored ? '✓' : '–'}</span>
         <span class="intent-text">${escapeHtml(e.entry)}</span>
-        <span class="intent-date">${e.date.slice(8)}/${e.date.slice(5, 7)}</span>
+        <span class="intent-date">${ZenI18n.lang === 'en' ? `${+e.date.slice(5, 7)}/${+e.date.slice(8)}` : `${e.date.slice(8)}/${e.date.slice(5, 7)}`}</span>
       </li>`).join('');
     el.innerHTML = `
-      <div class="intent-summary"><strong>${kept}/${answered.length}</strong> ý định đã làm được <span>(${pct}%)</span></div>
+      <div class="intent-summary">${t('<strong>{kept}/{total}</strong> ý định đã làm được <span>({pct}%)</span>', { kept, total: answered.length, pct })}</div>
       <ul class="intent-list">${recent}</ul>`;
   });
 
@@ -3339,15 +3341,15 @@ function initStatsView() {
     const currentHabits = data.habits || defaultHabits(todayStr);
     if (!habitsListEl) return;
     if (currentHabits.length === 0) {
-      habitsListEl.innerHTML = '<p class="stats-empty">Chưa có thói quen. Thêm trong Tập trung &amp; Tiện ích → Thói quen.</p>';
+      habitsListEl.innerHTML = `<p class="stats-empty">${t('Chưa có thói quen. Thêm trong Tập trung &amp; Tiện ích → Thói quen.')}</p>`;
       return;
     }
     const done = currentHabits.filter(h => h.done && h.date === todayStr).length;
-    habitsListEl.innerHTML = `<div class="intent-summary"><strong>${done}/${currentHabits.length}</strong> thói quen hôm nay</div>` +
+    habitsListEl.innerHTML = `<div class="intent-summary">${t('<strong>{done}/{total}</strong> thói quen hôm nay', { done, total: currentHabits.length })}</div>` +
       currentHabits.map(h => {
         const isDone = h.done && h.date === todayStr;
         return `<div class="intent-row">
-          <span class="intent-mark ${isDone ? 'kept' : ''}" aria-label="${isDone ? 'Đã làm' : 'Chưa làm'}">${isDone ? '✓' : ''}</span>
+          <span class="intent-mark ${isDone ? 'kept' : ''}" aria-label="${isDone ? t('Đã làm') : t('Chưa làm')}">${isDone ? '✓' : ''}</span>
           <span class="intent-text">${escapeHtml(h.text)}</span>
         </div>`;
       }).join('');
@@ -3358,10 +3360,12 @@ function initStatsView() {
 function renderWeekChart(days) {
   const chart = document.getElementById('statsWeekChart');
   if (!chart) return;
-  const weekday = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  const weekdays = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  const weekday = date => ZenI18n.lang === 'en' ? date.toLocaleDateString('en-US', { weekday: 'short' }) : weekdays[date.getDay()];
   const max = Math.max(25, ...days.map(d => d.minutes));
-  chart.setAttribute('aria-label', 'Phút tập trung 7 ngày qua: ' +
-    days.map(d => `${weekday[d.date.getDay()]} ${d.minutes} phút`).join(', '));
+  chart.setAttribute('aria-label', t('Phút tập trung 7 ngày qua: {list}', {
+    list: days.map(d => t('{day} {n} phút', { day: weekday(d.date), n: d.minutes })).join(', ')
+  }));
   // Nothing yet: faint placeholder bars behind an invitation, rather than a blank card
   const empty = days.every(d => !d.minutes);
   const ghost = [16, 28, 20, 36, 24, 32, 18];
@@ -3369,14 +3373,16 @@ function renderWeekChart(days) {
   const emptyEl = document.getElementById('statsWeekEmpty');
   if (emptyEl) emptyEl.hidden = !empty;
   chart.innerHTML = days.map((d, i) => {
-    const label = `${weekday[d.date.getDay()]} ${d.date.getDate()}/${d.date.getMonth() + 1}`;
+    const label = ZenI18n.lang === 'en'
+      ? `${weekday(d.date)} ${d.date.getMonth() + 1}/${d.date.getDate()}`
+      : `${weekday(d.date)} ${d.date.getDate()}/${d.date.getMonth() + 1}`;
     const h = empty ? ghost[i] : d.minutes ? Math.max(4, d.minutes / max * 100) : 0;
-    return `<div class="week-col ${d.isToday ? 'today' : ''}" tabindex="0" data-tip="${label}: ${d.minutes} phút">
+    return `<div class="week-col ${d.isToday ? 'today' : ''}" tabindex="0" data-tip="${t('{label}: {n} phút', { label, n: d.minutes })}">
       <div class="week-bar-wrap">
         ${d.isToday && d.minutes ? `<span class="week-value">${d.minutes}</span>` : ''}
         <div class="week-bar" style="height:${h}%"></div>
       </div>
-      <span class="week-day">${d.isToday ? 'Hôm nay' : weekday[d.date.getDay()]}</span>
+      <span class="week-day">${d.isToday ? t('Hôm nay') : weekday(d.date)}</span>
     </div>`;
   }).join('');
 }
@@ -3434,7 +3440,7 @@ function initAmbientSoundSelector() {
           if (relaxingAudio.src !== customUrl) relaxingAudio.src = customUrl;
           ambientPlayer.setKind('custom');
         } else {
-          zenToast('Chưa có link nhạc cá nhân', { actionLabel: 'Mở Cài đặt', onAction: () => openSettingsAt('customAudioUrl') });
+          zenToast(t('Chưa có link nhạc cá nhân'), { actionLabel: t('Mở Cài đặt'), onAction: () => openSettingsAt('customAudioUrl') });
           selectEl.value = ambientPlayer.kind === 'custom' ? 'forest' : ambientPlayer.kind;
         }
       });
@@ -3813,7 +3819,7 @@ function openMindmap(idx) {
     const file = e.target.files[0];
     if (!file) return;
 
-    bgFileName.textContent = 'Đang xử lý ảnh…';
+    bgFileName.textContent = t('Đang xử lý ảnh…');
 
     const reader = new FileReader();
     reader.onload = function(event) {
@@ -3855,19 +3861,19 @@ function openMindmap(idx) {
           });
         } catch (err) {
           console.error('Lỗi khi nén ảnh nền:', err);
-          bgFileName.textContent = 'Không dùng được ảnh này, hãy thử ảnh khác.';
+          bgFileName.textContent = t('Không dùng được ảnh này, hãy thử ảnh khác.');
         }
       };
       
       img.onerror = function() {
-        bgFileName.textContent = 'Không đọc được ảnh này, hãy thử ảnh khác.';
+        bgFileName.textContent = t('Không đọc được ảnh này, hãy thử ảnh khác.');
       };
       
       img.src = event.target.result;
     };
     
     reader.onerror = function() {
-      bgFileName.textContent = 'Không đọc được tệp, hãy thử lại.';
+      bgFileName.textContent = t('Không đọc được tệp, hãy thử lại.');
     };
     
     reader.readAsDataURL(file);
@@ -3915,69 +3921,69 @@ function getWeatherZenInfo(code) {
     case 0:
       return {
         emoji: '☀️',
-        desc: 'Trời quang mây tạnh',
-        quote: 'Hôm nay trời nắng ấm, hãy dành vài phút tản bộ hít thở khí trời.'
+        desc: t('Trời quang mây tạnh'),
+        quote: t('Hôm nay trời nắng ấm, hãy dành vài phút tản bộ hít thở khí trời.')
       };
     case 1:
     case 2:
     case 3:
       return {
         emoji: '⛅',
-        desc: 'Mây rải rác',
-        quote: 'Mây nhẹ che bóng mát, giữ cho tâm trí thư thái nhẹ nhàng.'
+        desc: t('Mây rải rác'),
+        quote: t('Mây nhẹ che bóng mát, giữ cho tâm trí thư thái nhẹ nhàng.')
       };
     case 45:
     case 48:
       return {
         emoji: '🌫️',
-        desc: 'Sương mù',
-        quote: 'Sương phủ che lối, hãy tập trung vào từng bước đi hiện tại.'
+        desc: t('Sương mù'),
+        quote: t('Sương phủ che lối, hãy tập trung vào từng bước đi hiện tại.')
       };
     case 51:
     case 53:
     case 55:
       return {
         emoji: '🌧️',
-        desc: 'Mưa phùn',
-        quote: 'Trời đổ mưa phùn se lạnh, thích hợp để đọc sách và tĩnh tâm.'
+        desc: t('Mưa phùn'),
+        quote: t('Trời đổ mưa phùn se lạnh, thích hợp để đọc sách và tĩnh tâm.')
       };
     case 61:
     case 63:
     case 65:
       return {
         emoji: '🌧️',
-        desc: 'Mưa lớn',
-        quote: 'Mưa rơi mát mẻ, hãy lắng nghe tiếng nước rơi và xoa dịu tâm hồn.'
+        desc: t('Mưa lớn'),
+        quote: t('Mưa rơi mát mẻ, hãy lắng nghe tiếng nước rơi và xoa dịu tâm hồn.')
       };
     case 71:
     case 73:
     case 75:
       return {
         emoji: '❄️',
-        desc: 'Tuyết rơi',
-        quote: 'Tuyết trắng rơi lạnh, hãy giữ ấm cơ thể và tìm sự bình yên bên trong.'
+        desc: t('Tuyết rơi'),
+        quote: t('Tuyết trắng rơi lạnh, hãy giữ ấm cơ thể và tìm sự bình yên bên trong.')
       };
     case 80:
     case 81:
     case 82:
       return {
         emoji: '🌦️',
-        desc: 'Mưa rào',
-        quote: 'Cơn mưa rào bất chợt đến rồi đi, như mọi giông bão trong lòng.'
+        desc: t('Mưa rào'),
+        quote: t('Cơn mưa rào bất chợt đến rồi đi, như mọi giông bão trong lòng.')
       };
     case 95:
     case 96:
     case 99:
       return {
         emoji: '⛈️',
-        desc: 'Giông bão',
-        quote: 'Giông sét ngoài kia, hãy giữ sự bình yên kiên định bên trong.'
+        desc: t('Giông bão'),
+        quote: t('Giông sét ngoài kia, hãy giữ sự bình yên kiên định bên trong.')
       };
     default:
       return {
         emoji: '🌡️',
-        desc: 'Thời tiết ổn định',
-        quote: 'Mỗi ngày đều là một ngày đẹp trời để sống trọn vẹn.'
+        desc: t('Thời tiết ổn định'),
+        quote: t('Mỗi ngày đều là một ngày đẹp trời để sống trọn vẹn.')
       };
   }
 }
@@ -4009,7 +4015,8 @@ function initWeather(forceRefresh = false) {
       const now = Date.now();
       
       // If cache exists, is not expired (< 30 minutes), and location matches custom city
-      if (!forceRefresh && cache && (now - cache.timestamp < 30 * 60 * 1000) && (cache.customCity === customCity)) {
+      // A cache from before 1.4 has no lang: its city name came back in Vietnamese
+      if (!forceRefresh && cache && (now - cache.timestamp < 30 * 60 * 1000) && (cache.customCity === customCity) && (cache.lang || 'vi') === ZenI18n.lang) {
         renderWeather(cache);
         return;
       }
@@ -4017,7 +4024,7 @@ function initWeather(forceRefresh = false) {
       // Refresh weather
       if (customCity) {
         // Fetch coordinate from geocoding
-        fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(customCity)}&count=1&language=vi`)
+        fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(customCity)}&count=1&language=${ZenI18n.lang}`)
           .then(res => res.json())
           .then(data => {
             if (data.results && data.results[0]) {
@@ -4025,12 +4032,12 @@ function initWeather(forceRefresh = false) {
               const cityName = res.name + (res.country ? `, ${res.country}` : '');
               fetchWeatherFromApi(res.latitude, res.longitude, cityName, customCity);
             } else {
-              setWeatherError(`Không tìm thấy "${customCity}"`);
+              setWeatherError(t('Không tìm thấy "{city}"', { city: customCity }));
             }
           })
           .catch((err) => {
             console.error('Weather Geocoding API failed:', err);
-            setWeatherError('Lỗi kết nối định vị');
+            setWeatherError(t('Lỗi kết nối định vị'));
           });
       } else {
         // No city set: guess it from the IP. (navigator.geolocation needs the "geolocation"
@@ -4047,7 +4054,7 @@ const IP_LOCATION_TTL = 24 * 60 * 60 * 1000;
 function fetchIpLocation() {
   chrome.storage.local.get('ipLocation', ({ ipLocation }) => {
     if (ipLocation && Date.now() - ipLocation.timestamp < IP_LOCATION_TTL) {
-      fetchWeatherFromApi(ipLocation.latitude, ipLocation.longitude, ipLocation.city, '');
+      fetchWeatherFromApi(ipLocation.latitude, ipLocation.longitude, ipLocation.city || t('Vị trí của bạn'), '');
       return;
     }
     requestIpLocation();
@@ -4059,17 +4066,17 @@ function requestIpLocation() {
     .then(res => res.ok ? res.json() : {})
     .then(data => {
       if (data.latitude && data.longitude) {
-        const city = data.city || 'Vị trí của bạn';
-        chrome.storage.local.set({ ipLocation: { latitude: data.latitude, longitude: data.longitude, city, timestamp: Date.now() } });
-        fetchWeatherFromApi(data.latitude, data.longitude, city, '');
+        // Saved without the fallback name, so "your location" follows the interface language
+        chrome.storage.local.set({ ipLocation: { latitude: data.latitude, longitude: data.longitude, city: data.city || '', timestamp: Date.now() } });
+        fetchWeatherFromApi(data.latitude, data.longitude, data.city || t('Vị trí của bạn'), '');
       } else {
         // Hard fallback to Hanoi
-        fetchWeatherFromApi(21.0285, 105.8542, 'Hà Nội', '');
+        fetchWeatherFromApi(21.0285, 105.8542, t('Hà Nội'), '');
       }
     })
     .catch(() => {
       // Hard fallback to Hanoi
-      fetchWeatherFromApi(21.0285, 105.8542, 'Hà Nội', '');
+      fetchWeatherFromApi(21.0285, 105.8542, t('Hà Nội'), '');
     });
 }
 
@@ -4080,7 +4087,7 @@ function fetchWeatherFromApi(lat, lng, cityName, customCity) {
     .then(res => res.json())
     .then(data => {
       if (!data.current) {
-        setWeatherError('Dữ liệu thời tiết lỗi');
+        setWeatherError(t('Dữ liệu thời tiết lỗi'));
         return;
       }
       
@@ -4090,6 +4097,7 @@ function fetchWeatherFromApi(lat, lng, cityName, customCity) {
       // Construct cache object
       const cache = {
         timestamp: Date.now(),
+        lang: ZenI18n.lang,
         customCity: customCity,
         cityName: cityName,
         temp: Math.round(current.temperature_2m),
@@ -4107,7 +4115,9 @@ function fetchWeatherFromApi(lat, lng, cityName, customCity) {
         for (let i = 1; i <= 3; i++) {
           if (daily.time[i]) {
             const dateObj = new Date(daily.time[i]);
-            const dayName = daysOfWeek[dateObj.getDay()];
+            const dayName = ZenI18n.lang === 'en'
+              ? dateObj.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' })
+              : daysOfWeek[dateObj.getDay()];
             cache.forecast.push({
               dayName: dayName,
               weatherCode: daily.weather_code[i],
@@ -4124,7 +4134,7 @@ function fetchWeatherFromApi(lat, lng, cityName, customCity) {
     })
     .catch((err) => {
       console.error('Weather forecast API failed:', err);
-      setWeatherError('Lỗi kết nối máy chủ thời tiết');
+      setWeatherError(t('Lỗi kết nối máy chủ thời tiết'));
     });
 }
 
@@ -4146,7 +4156,7 @@ function renderWeather(cache) {
   const widget = document.getElementById('weatherWidget');
   if (widget) {
     widget.classList.remove('is-error');
-    widget.title = 'Xem chi tiết thời tiết';
+    widget.title = t('Xem chi tiết thời tiết');
     widget.removeAttribute('aria-label');
   }
   if (tempDisplay) tempDisplay.textContent = `${cache.cityName}, ${cache.temp}°C`;
@@ -4184,7 +4194,7 @@ function setWeatherError(msg) {
   if (iconEmoji) iconEmoji.textContent = '🌫️';
   if (widget) {
     widget.classList.add('is-error');
-    widget.title = `${msg}. Kiểm tra mạng hoặc "Địa phương" trong Cài đặt.`;
+    widget.title = t('{msg}. Kiểm tra mạng hoặc "Địa phương" trong Cài đặt.', { msg });
     widget.setAttribute('aria-label', msg);
   }
 }
@@ -4199,7 +4209,7 @@ if (expandQuoteBtn) {
     const textEl = document.getElementById('quoteText');
     if (textEl) {
       const isExpanded = textEl.classList.toggle('expanded');
-      expandQuoteBtn.textContent = isExpanded ? 'Thu gọn' : 'Xem đầy đủ';
+      expandQuoteBtn.textContent = isExpanded ? t('Thu gọn') : t('Xem đầy đủ');
     }
   });
 }
@@ -4298,11 +4308,11 @@ function updateFocusMeta() {
   if (!el) return;
   const full = getModeDuration(timerMode);
   if (isTimerRunning) {
-    el.textContent = `Kết thúc lúc ${formatClock(new Date(targetTime))}`;
+    el.textContent = t('Kết thúc lúc {time}', { time: formatClock(new Date(targetTime)) });
   } else if (Math.round(timeLeft) < full) {
-    el.textContent = 'Đã tạm dừng';
+    el.textContent = t('Đã tạm dừng');
   } else {
-    el.textContent = `${Math.round(full / 60)} phút`;
+    el.textContent = t('{n} phút', { n: Math.round(full / 60) });
   }
 }
 
@@ -4346,8 +4356,8 @@ function renderFocusSessions() {
     }
     if (text) {
       text.textContent = stats.sessions === 0
-        ? 'Chưa có phiên nào hôm nay'
-        : `Hôm nay: ${stats.sessions} phiên · ${stats.minutes} phút tập trung`;
+        ? t('Chưa có phiên nào hôm nay')
+        : t('Hôm nay: {sessions} phiên · {minutes} phút tập trung', { sessions: stats.sessions, minutes: stats.minutes });
     }
   });
 }
@@ -4430,7 +4440,7 @@ function renderFocusSuggestions(current, intention) {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = item.intention ? `☀ ${item.text}` : item.text;
-    b.title = item.intention ? 'Ý định sáng nay' : 'Việc chưa xong';
+    b.title = item.intention ? t('Ý định sáng nay') : t('Việc chưa xong');
     b.addEventListener('pointerdown', e => e.preventDefault()); // keep the input's focus
     b.addEventListener('click', () => {
       // The intention is today's journal entry; a task labels the session without replacing it
