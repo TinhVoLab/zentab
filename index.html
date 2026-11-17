@@ -217,6 +217,16 @@
             </div>
           </div>
           
+          <!-- Tiếng Anh văn phòng mỗi ngày (english.js); phrases © XD-English -->
+          <section class="daily-english" id="dailyEnglish" aria-label="Tiếng Anh văn phòng hôm nay" hidden>
+            <div class="de-head"><span class="de-label">Tiếng Anh hôm nay</span><span class="de-source" data-no-i18n>Cụm từ: XD-English</span></div>
+            <div class="de-list"></div>
+            <div class="de-foot">
+              <button type="button" class="de-more">Thêm 1 câu</button>
+              <a class="de-link" href="https://talk-365.web.app/?from=zentab" target="_blank" rel="noopener">Học đầy đủ tại XD-English →</a>
+            </div>
+          </section>
+
           <div class="dock-player-controls">
             <button class="player-btn play-pause-btn" id="playBtn" title="Phát nhạc thư giãn">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" id="playIcon">
@@ -906,6 +916,13 @@
             <input type="text" id="settingsWeatherLocation" placeholder="Ví dụ: Hanoi, Tokyo..." autocomplete="off">
           </div>
         </div>
+        <label class="switch-row" for="dailyEnglishToggle">
+          <span class="switch-text">
+            <span class="switch-title">Tiếng Anh văn phòng mỗi ngày</span>
+            <span class="field-hint">Một câu tiếng Anh công sở mỗi ngày ở cuối trang chủ, có phát âm. Cụm từ: XD-English.</span>
+          </span>
+          <input type="checkbox" id="dailyEnglishToggle" class="switch" role="switch">
+        </label>
         <div class="modal-field">
           <label for="settingsLang" data-no-i18n>Ngôn ngữ · Language</label>
           <select id="settingsLang">
@@ -1324,5 +1341,6 @@ Chợ online thực phẩm
     </div>
   </form>
   <script src="shortcuts.js" defer></script>
+  <script src="english.js" defer></script>
 </body>
 </html>

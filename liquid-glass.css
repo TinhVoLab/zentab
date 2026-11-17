@@ -3396,3 +3396,39 @@ html[data-wallpaper="senngoc"] body { background: var(--wp-senngoc); }
 :root[data-lite] .timer-running .timer-progress { animation: none; }
 /* The wallpaper blur slider does nothing without backdrop blur */
 :root[data-lite] .wallpaper-blur { display: none; }
+
+/* =====================================================================
+   Tiếng Anh hôm nay (english.js): a small card in the middle of the bottom dock
+   ===================================================================== */
+/* Floats over the middle of the dock, growing upward, so the dock keeps its height */
+.bottom-dock:has(.daily-english) { position: relative; }
+.daily-english {
+  position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+  width: max-content; max-width: min(340px, 30vw); min-width: 240px;
+  padding: 10px 14px 9px; border-radius: 16px;
+  background: var(--lg-fill); backdrop-filter: var(--lg-blur); -webkit-backdrop-filter: var(--lg-blur);
+  box-shadow: var(--lg-edge); color: var(--on-wallpaper);
+}
+.daily-english[hidden] { display: none; }
+.de-head { display: flex; justify-content: space-between; gap: 10px; font: 600 10.5px var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.7; }
+.de-source { font-weight: 500; letter-spacing: 0.02em; text-transform: none; }
+.de-list { display: flex; flex-direction: column; gap: 8px; margin: 5px 0 6px; }
+.de-phrase + .de-phrase { padding-top: 8px; border-top: 0.5px solid color-mix(in srgb, var(--on-wallpaper) 18%, transparent); }
+.de-line { display: flex; align-items: center; gap: 6px; }
+.de-en { font: 600 15px/1.3 var(--font-display); letter-spacing: -0.01em; }
+.de-vi { font-size: 13px; line-height: 1.35; color: var(--on-wallpaper-dim); }
+/* Meaning stays soft until you look for it: a moment to guess first */
+.daily-english:not(:hover):not(:focus-within) .de-vi { filter: blur(3.5px); opacity: 0.7; }
+.de-vi { transition: filter 0.3s ease, opacity 0.3s ease; }
+.de-say { flex: none; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: none; border-radius: 50%; background: transparent; color: inherit; opacity: 0.75; cursor: pointer; }
+.de-say svg { width: 16px; height: 16px; }
+.de-say:hover, .de-say.speaking { opacity: 1; background: color-mix(in srgb, var(--on-wallpaper) 14%, transparent); }
+.de-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12px; }
+.de-more { padding: 0; border: none; background: none; color: inherit; font: inherit; opacity: 0.75; cursor: pointer; }
+.de-more[hidden] { display: none; }
+.de-more:hover, .de-link:hover { opacity: 1; text-decoration: underline; }
+.de-link { margin-left: auto; color: inherit; opacity: 0.75; text-decoration: none; }
+@media (max-width: 900px) { .daily-english { display: none; } }
+/* The daily check-in toast sits just above the card while both are showing */
+body:has(#dailyEnglish:not([hidden])) .greet-toast { bottom: 150px; }
+@media (prefers-reduced-motion: reduce) { .de-vi { transition: none; } }

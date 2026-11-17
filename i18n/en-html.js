@@ -418,5 +418,13 @@ ZenI18n.add({
   'Số tiền tuỳ tâm': 'Any amount',
   'Đã chép': 'Copied',
   'Theo giờ': 'By time of day',
-  'Sáng Sen sớm, chiều Sen chiều, tối Sen ngọc': 'Morning Lotus until noon, Evening Lotus in the afternoon, Jade Lotus at night'
+  'Sáng Sen sớm, chiều Sen chiều, tối Sen ngọc': 'Morning Lotus until noon, Evening Lotus in the afternoon, Jade Lotus at night',
+  // Tiếng Anh văn phòng mỗi ngày (XD-English)
+  'Tiếng Anh văn phòng hôm nay': 'Office English today',
+  'Tiếng Anh hôm nay': 'English today',
+  'Thêm 1 câu': 'One more',
+  'Học đầy đủ tại XD-English →': 'Full course at XD-English →',
+  'Tiếng Anh văn phòng mỗi ngày': 'Daily office English',
+  'Một câu tiếng Anh công sở mỗi ngày ở cuối trang chủ, có phát âm. Cụm từ: XD-English.': 'One office-English phrase a day at the bottom of Home, with pronunciation. Phrases: XD-English.',
+  'Nghe phát âm': 'Listen'
 });
