@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ZenTab</title>
   <script src="theme.js"></script>
+  <script src="i18n.js"></script>
+  <script src="i18n/en-html.js"></script>
+  <script src="i18n/en-core.js"></script>
+  <script src="i18n/en-views.js"></script>
+  <script src="i18n/en-extras.js"></script>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="liquid-glass.css">
 </head>
@@ -899,6 +904,14 @@
             <label for="settingsWeatherLocation">Địa phương (thời tiết)</label>
             <input type="text" id="settingsWeatherLocation" placeholder="Ví dụ: Hanoi, Tokyo..." autocomplete="off">
           </div>
+        </div>
+        <div class="modal-field">
+          <label for="settingsLang" data-no-i18n>Ngôn ngữ · Language</label>
+          <select id="settingsLang">
+            <option value="auto">Tự động</option>
+            <option value="vi" data-no-i18n>Tiếng Việt</option>
+            <option value="en" data-no-i18n>English</option>
+          </select>
         </div>
       </section>
 

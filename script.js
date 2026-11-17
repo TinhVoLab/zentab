@@ -4236,6 +4236,14 @@ function syncAppearanceUI() {
   });
 }
 
+// Language: switching reloads the tab so every view is rebuilt in the new language
+(function initLanguageSetting() {
+  const sel = document.getElementById('settingsLang');
+  if (!sel || !window.ZenI18n) return;
+  sel.value = ZenI18n.getPref();
+  sel.addEventListener('change', () => ZenI18n.setPref(sel.value));
+})();
+
 (function initAppearanceControls() {
   if (!window.ZenAppearance) return;
 
