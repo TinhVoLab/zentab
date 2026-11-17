@@ -44,21 +44,30 @@
   const SKIP = 'script, style, textarea, [contenteditable], [contenteditable] *, [data-no-i18n], [data-no-i18n] *';
   const SKIP_ATTRS = '[contenteditable] *, [data-no-i18n], [data-no-i18n] *';
   function lookup(text) {
+    if (text.length > 400) return null; // long text is the person's own, never a UI string
     const key = text.trim();
     if (!key || !Object.prototype.hasOwnProperty.call(dict, key)) return null;
     return text.replace(key, dict[key]);
   }
+  // Dictionary lookup first: most nodes are whitespace or untranslated, and closest() is the
+  // expensive part, so it only runs for text that would actually change
   function translateText(node) {
+    const out = lookup(node.data);
+    if (out === null || out === node.data) return;
     const p = node.parentElement;
     if (!p || p.closest(SKIP)) return;
-    const out = lookup(node.data);
-    if (out !== null && out !== node.data) node.data = out;
+    node.data = out;
   }
   function translateAttrs(el) {
-    if (el.closest(SKIP_ATTRS)) return;
+    if (!el.hasAttributes()) return;
+    let skip = null;
     for (const a of ATTRS) {
       const v = el.getAttribute(a);
-      if (v) { const out = lookup(v); if (out !== null && out !== v) el.setAttribute(a, out); }
+      if (!v) continue;
+      const out = lookup(v);
+      if (out === null || out === v) continue;
+      if (skip === null) skip = !!el.closest(SKIP_ATTRS);
+      if (!skip) el.setAttribute(a, out);
     }
   }
   function translateTree(root) {

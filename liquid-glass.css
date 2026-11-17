@@ -3125,7 +3125,7 @@ html:is([data-timer-mode="short"], [data-timer-mode="long"]) #view-focus .focus-
 
 /* ---------- First visit: point at the way out of Zen ---------- */
 .zen-hint { white-space: normal; text-align: center; max-width: min(520px, calc(100vw - 32px)); }
-.zen-control-btn.is-hinted { animation: zen-hint-ring 1.8s ease-out infinite; }
+.zen-control-btn.is-hinted { animation: zen-hint-ring 1.8s ease-out 4; } /* a few pulses, not a forever repaint */
 @keyframes zen-hint-ring {
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent); }
   100% { box-shadow: 0 0 0 12px transparent; }

@@ -47,7 +47,8 @@ if (typeof chrome === 'undefined' || !chrome.storage) {
   };
 }
 
-// Particles
+// Particles: still dots. (They used to carry `animation: float …infinite` with no @keyframes
+// float anywhere, so they never moved, yet 50 endless animations kept Chrome recalculating style.)
 (function createParticles() {
   const container = document.getElementById('particles');
   for (let i = 0; i < 50; i++) {
@@ -61,7 +62,6 @@ if (typeof chrome === 'undefined' || !chrome.storage) {
       top: ${Math.random() * 100}%;
       left: ${Math.random() * 100}%;
       box-shadow: 0 0 10px rgba(167, 139, 250, 0.5);
-      animation: float ${Math.random() * 10 + 10}s linear infinite;
       opacity: ${Math.random()};
       pointer-events: none;
     `;
