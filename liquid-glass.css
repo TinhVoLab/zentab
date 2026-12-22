@@ -3473,3 +3473,47 @@ html[data-wallpaper="senngoc"] body { background: var(--wp-senngoc); }
 /* The daily check-in toast sits just above the card while both are showing */
 body:has(#dailyEnglish:not([hidden])) .greet-toast { bottom: 100px; }
 @media (prefers-reduced-motion: reduce) { .de-text { transition: none; } }
+
+/* =====================================================================
+   Focus: the lotus instead of the ring (lotus.js)
+   ===================================================================== */
+.large-timer.is-lotus { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: clamp(280px, 56vh, 560px); height: clamp(230px, 47vh, 480px); }
+.is-lotus .timer-svg, .is-lotus .timer-mode-label { display: none; } /* the tabs above already name the mode */
+.lotus { flex: 1 1 0; min-height: 0; width: 100%; overflow: visible; position: relative; }
+/* the digits rest on the water, over the flower's fading reflection */
+.large-timer.is-lotus .timer-center { position: relative; inset: auto; transform: none; flex: none; margin-top: 10px; }
+.large-timer.is-lotus::before { display: none; } /* the flower carries its own light */
+.large-timer.is-lotus::after { inset: 66% 10% -8%; }
+.lotus-petal > path:first-child { stroke: rgba(160, 48, 88, 0.3); stroke-width: 0.6; stroke-linejoin: round; }
+.lotus-vein { fill: none; stroke: #b9486f; stroke-opacity: 0.17; stroke-width: 0.5; stroke-linecap: round; }
+.lotus.is-gliding .lotus-petal { transition: transform 1.6s cubic-bezier(0.4, 0, 0.2, 1); }
+.lotus.is-gliding :is(.lotus-pod, circle) { transition: opacity 1.6s ease; }
+.lotus-pod > path { fill: none; stroke: #f3d27a; stroke-width: 0.9; stroke-linecap: round; }
+.lotus-anther { fill: #ffe9a3; }
+.lotus-pod > .lotus-seed { fill: #c9b45a; stroke: #94792c; stroke-width: 0.5; }
+.lotus-pod > .lotus-seed.top { fill: #eedc8c; }
+.lotus-dot { fill: #94792c; }
+.lotus-pad path { stroke: rgba(190, 226, 205, 0.55); stroke-width: 0.7; }
+.lotus-pad line { stroke: rgba(200, 235, 215, 0.24); stroke-width: 0.6; }
+.lotus-water { fill: none; stroke: color-mix(in srgb, var(--text) 20%, transparent); stroke-width: 0.7; }
+.lotus-water.faint { stroke-opacity: 0.45; }
+.lotus-ripple { fill: none; stroke: #f8cdd8; stroke-width: 1.2; opacity: 0; transform-box: fill-box; transform-origin: center; animation: lotusRipple 3.6s ease-out both; }
+@keyframes lotusRipple { 0% { opacity: 0; transform: scale(0.75); } 18% { opacity: 0.8; } 100% { opacity: 0; transform: scale(2.3); } }
+.lotus-pollen circle { fill: #ffe08a; opacity: 0; animation: lotusPollen 4.6s ease-out both; }
+@keyframes lotusPollen { 0% { opacity: 0; transform: none; } 16% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+html[data-wp-tone="light"] .lotus-pollen circle { fill: #c08a1e; }
+html[data-wp-tone="light"] .lotus-ripple { stroke: #b43a64; }
+/* afloat while the session runs: one slow, GPU-only bob */
+.timer-running .lotus { animation: lotusFloat 9s ease-in-out infinite; }
+@keyframes lotusFloat { 50% { transform: translateY(-5px); } }
+:root[data-lite] .timer-running .lotus { animation: none; }
+/* each finished session is a small flower instead of a dot */
+#view-focus:has(.is-lotus) .session-dot.done {
+  width: 20px; height: 14px; border-radius: 0; box-shadow: none; transform: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 28'%3E%3Cg stroke='%23a83a60' stroke-opacity='.4'%3E%3Cpath fill='%23e58fa9' d='M20 26C6 26 1 18 1 12c8 0 16 5 19 14 3-9 11-14 19-14 0 6-5 14-19 14z'/%3E%3Cpath fill='%23f2a9bd' d='M20 26C10 22 7 13 9 5c7 3 11 11 11 21 0-10 4-18 11-21 2 8-1 17-11 21z'/%3E%3Cpath fill='%23fff0f0' d='M20 26c-7-7-7-17 0-25 7 8 7 18 0 25z'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media (max-height: 760px) { .large-timer.is-lotus { height: clamp(210px, 38vh, 300px); } }
+@media (prefers-reduced-motion: reduce) {
+  .lotus.is-gliding :is(.lotus-petal, .lotus-pod, circle) { transition: none; }
+  .timer-running .lotus { animation: none; }
+}

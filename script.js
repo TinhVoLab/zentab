@@ -2112,6 +2112,7 @@ function updateProgressRing() {
   const r2 = document.getElementById('focusTimerProgressRing');
   if (r1) r1.style.strokeDashoffset = offset;
   if (r2) r2.style.strokeDashoffset = offset;
+  window.ZenLotus?.render();
 }
 
 if (timerModeSelect) {
@@ -2197,6 +2198,7 @@ function toggleTimer() {
         
         timerChime.play().catch(e => console.log('Audio play failed', e));
         
+        if (timerMode === 'pomodoro') window.ZenLotus?.celebrate();
         timeLeft = getModeDuration(timerMode);
         updateTimerDisplay();
         onTimerComplete(timerMode);

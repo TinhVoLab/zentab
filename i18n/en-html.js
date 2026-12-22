@@ -230,6 +230,8 @@ ZenI18n.add({
   'Ví dụ: Hanoi, Tokyo...': 'e.g. London, Tokyo...',
   'Tự động': 'Automatic',
   'Sáng hay tối theo hình nền': 'Light or dark, following the wallpaper',
+  'Bông sen nở theo phiên': 'A lotus that blooms with the session',
+  'Thay vòng tròn bằng một bông sen: nở dần khi tập trung, khép lại khi nghỉ.': 'Swaps the ring for a lotus: it opens as you focus and folds again on a break.',
   'Độ dài mỗi phiên. Sau 4 phiên tập trung là một lần nghỉ dài; phiên đang chạy giữ nguyên độ dài cũ.': 'Length of each session. Every 4 focus sessions bring a long break; a session already running keeps its length.',
   'Giao diện': 'Appearance',
   'Chế độ màu': 'Color mode',
