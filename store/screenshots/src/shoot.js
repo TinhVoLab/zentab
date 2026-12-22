@@ -52,6 +52,9 @@ const d = (off) => { const t = new Date(); t.setDate(t.getDate() + off); return 
   await shot('home', async () => { await zen(true); await p.goto(p.url()); await p.waitForTimeout(1800); });
   await shot('dashboard', async () => { await zen(false); await p.goto(p.url()); await p.waitForTimeout(1800); });
   await shot('focus', async () => { await zen(false); await p.goto(p.url()); await p.waitForTimeout(1500); await tab('focus'); });
+  // The end of a session: full bloom, ripples and pollen, caught in the act
+  await shot('bloom', async () => { await zen(false); await p.goto(p.url()); await p.waitForTimeout(1500); await tab('focus'); await p.waitForTimeout(600);
+    await p.evaluate('timeLeft = 2; toggleTimer()'); await p.waitForTimeout(3200); });
   await shot('journal', async () => { await zen(false); await p.goto(p.url()); await p.waitForTimeout(1500); await tab('journal'); });
   for (const act of ['lantern','stones','garden','breath']) await shot('relax-'+act, async () => {
     await zen(false); await p.goto(p.url()); await p.waitForTimeout(1500); await tab('focus'); await p.waitForTimeout(500);
@@ -72,6 +75,6 @@ const d = (off) => { const t = new Date(); t.setDate(t.getDate() + off); return 
       await p.mouse.up(); }
     await p.waitForTimeout(2500);
   });
-  await shot('tuvi', async () => { await zen(false); await p.goto(p.url()); await p.waitForTimeout(2000); await p.evaluate(() => document.getElementById('openAstroDetailsBtn').click()); await p.waitForTimeout(1500); });
+  await shot('tuvi', async () => { await zen(false); await p.goto(p.url()); await p.waitForTimeout(1500); await tab('home'); await p.waitForTimeout(800); await p.evaluate(() => document.getElementById('openAstroDetailsBtn').click()); await p.waitForTimeout(1500); });
   await ctx.close();
 })();

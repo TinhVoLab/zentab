@@ -1,6 +1,6 @@
-# Chrome Web Store — hồ sơ đăng ZenTab 1.4.0
+# Chrome Web Store — hồ sơ đăng ZenTab 1.5.0
 
-Gói tải lên: chạy `./scripts/package.sh` → `dist/zentab-1.4.0.zip`.
+Gói tải lên: chạy `./scripts/package.sh` → `dist/zentab-1.5.0.zip`.
 
 ## Thông tin cửa hàng (Store listing)
 
@@ -16,13 +16,13 @@ Biến tab mới thành góc tĩnh lặng: ý định mỗi ngày, Pomodoro, nh�
 **Mô tả chi tiết (vi):** — bản chữ thường để copy: `store/description-vi.txt`
 
 ```
-🆕 MỚI TRONG 1.4
-• Giao diện tiếng Anh, đổi trong Cài đặt → Chung → Ngôn ngữ
-• Nhật ký nhắc lại ngày này năm trước: một dòng bạn từng viết, bấm để lật về trang cũ
-• Hình nền "Theo giờ": Sen sớm buổi sáng, Sen chiều buổi chiều, Sen ngọc khi đêm xuống
-• Tiếng Anh văn phòng mỗi ngày: 1–2 câu công sở có phát âm ngay ở trang chủ, chạy offline (cụm từ: XD-English)
-• Chế độ nhẹ: tắt hiệu ứng kính mờ để máy cũ chạy mượt và đỡ tốn pin, tự bật trên máy cấu hình thấp
-• Tab mới mở nhanh hơn: sơ đồ ý tưởng chỉ tải khi dùng, đồng hồ nghỉ khi tab bị ẩn
+🆕 MỚI TRONG 1.5
+• Bông sen nở theo phiên: hoa mở dần từng cánh khi bạn tập trung, nở trọn khi xong phiên, rồi khép lại lúc nghỉ. Thích vòng tròn cũ? Đổi lại trong Cài đặt → Tập trung
+• Mỗi phiên hoàn thành trong ngày là một bông sen nhỏ
+• Bảng màu mới lấy từ hồ sen: hồng sen, xanh ngọc, vàng nhụy
+• Chữ có chân mới, hiển thị dấu tiếng Việt rõ và đẹp hơn trong nhật ký, ý định và câu nói mỗi ngày
+• Chế độ màu "Tự động" nay theo hình nền: nền tối dùng kính tối, nền sáng dùng kính sáng
+• Câu tiếng Anh văn phòng gọn trong một dòng, chọn theo thời điểm; bấm để chép
 
 ZenTab biến tab mới thành một góc tĩnh lặng giúp bạn tập trung vào điều quan trọng nhất trong ngày.
 
@@ -30,7 +30,7 @@ ZenTab biến tab mới thành một góc tĩnh lặng giúp bạn tập trung v
 Mỗi tab mới hỏi bạn một câu: "Điều gì quan trọng nhất hôm nay?" — viết một dòng (có gợi ý sẵn), rồi bắt đầu phiên tập trung. Bên dưới là một hàng lối tắt gọn gàng tới các trang bạn hay mở.
 
 ⏱ TẬP TRUNG (POMODORO)
-Chọn độ dài phiên, nghỉ ngắn, nghỉ dài, toàn màn hình, phím tắt, thống kê phút tập trung 7 ngày.
+Một bông sen nở dần theo phiên. Chọn độ dài phiên, nghỉ ngắn, nghỉ dài, toàn màn hình, phím tắt, thống kê phút tập trung 7 ngày.
 
 📓 NHẬT KÝ
 Cuốn sổ lật trang thật, hai kiểu giấy, chấm tâm trạng, câu hỏi cuối ngày, tìm kiếm, #thẻ, xuất Markdown, in theo tháng và sao lưu. Câu nói của ngày hiện ngay trong sổ.
@@ -53,13 +53,16 @@ Bát Tự, lá số Tử Vi, đại hạn, giờ hoàng đạo, âm lịch. Tín
 ✨ AI MENTOR (TUỲ CHỌN)
 Dùng khoá Gemini API của riêng bạn để nhận lời khuyên mỗi ngày dựa trên nhiệm vụ và lá số.
 
+🌏 NGÔN NGỮ & MÁY CŨ
+Giao diện tiếng Việt và tiếng Anh. Mỗi ngày một câu tiếng Anh văn phòng có phát âm (cụm từ: XD-English). Chế độ nhẹ giúp máy cũ chạy mượt.
+
 🔒 RIÊNG TƯ
 Không máy chủ, không tài khoản, không quảng cáo, không theo dõi. Chỉ xin một quyền: storage.
 ```
 
 **Ảnh chụp màn hình đã bản địa hoá** (1280×800, mỗi ngôn ngữ 5 ảnh, có chú thích):
-- Tiếng Việt: `store/screenshots/vi/` — trang chủ, tập trung, nhật ký, góc thư giãn, Tử Vi
-- English: `store/screenshots/en/` — home, focus, journal, relax, Zi Wei chart (giao diện tiếng Anh)
+- Tiếng Việt: `store/screenshots/vi/` — bông sen, trang chủ, nhật ký, góc thư giãn, Tử Vi
+- English: `store/screenshots/en/` — lotus, home, journal, relax, Zi Wei chart (giao diện tiếng Anh)
 
 Cách chụp lại: `store/screenshots/src/README.md`.
 
@@ -103,13 +106,13 @@ A calm new tab for deep focus: daily intention, Pomodoro timer, journal, tasks a
 **Detailed description:** — plain text to copy: `store/description-en.txt`
 
 ```
-🆕 NEW IN 1.4
-• English interface: switch any time in Settings → General → Language (Vietnamese stays available)
-• On this day: the journal brings back a line you wrote a year ago, one tap opens that page
-• A "By time of day" wallpaper: the lotus pond moves from morning light to afternoon to night
-• Daily office English for Vietnamese speakers: one or two workplace phrases with audio on Home, offline (phrases: XD-English)
-• Lite mode turns off the frosted-glass effects so older computers stay smooth and save battery; it switches on by itself on low-end machines
-• Faster new tabs: the mind map loads only when you open it, and the clock rests while the tab is hidden
+🆕 NEW IN 1.5
+• A lotus that blooms with your focus: it opens petal by petal as you work, reaches full bloom when the session ends, and folds again on your break. Prefer the ring? Switch back in Settings → Focus
+• Every session you finish today becomes a small lotus
+• A new palette taken from the pond: lotus pink, jade and stamen gold
+• A new serif typeface for the journal, your intention and the daily quote, with clear Vietnamese accents
+• "Automatic" appearance now follows the wallpaper: dark glass on dark scenes, light glass on light ones
+• Daily office English fits on one line and suits the moment; click it to copy
 
 ZenTab turns every new tab into a quiet place to focus on what matters most today.
 
@@ -117,7 +120,7 @@ ZenTab turns every new tab into a quiet place to focus on what matters most toda
 Each new tab asks one question: "What matters most today?" Write a single line (suggestions included), then start a focus session. A small row of shortcuts sits underneath.
 
 ⏱ FOCUS (POMODORO)
-Choose your session length, short and long breaks, full screen, keyboard shortcuts, and a 7-day chart of focused minutes.
+A lotus opens as you focus. Choose your session length, short and long breaks, full screen, keyboard shortcuts, and a 7-day chart of focused minutes.
 
 📓 JOURNAL
 A notebook with real page turning, two paper styles, mood dots, an evening question, search, #tags, Markdown export, monthly printing and backup.
@@ -139,6 +142,9 @@ Zi Wei (Tử Vi) chart, Four Pillars (BaZi), auspicious hours and the lunar date
 
 ✨ AI MENTOR (OPTIONAL)
 Bring your own Gemini API key for daily advice based on your tasks and chart.
+
+🌏 LANGUAGES & OLDER COMPUTERS
+English and Vietnamese interface. Daily office English with audio for Vietnamese speakers (phrases: XD-English). Lite mode keeps older computers smooth.
 
 🔒 PRIVATE
 No servers, no account, no ads, no tracking. One permission: storage.

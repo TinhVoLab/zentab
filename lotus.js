@@ -49,7 +49,7 @@
     [[0, 0.42], [1, 0]].forEach(([o, a]) => node('stop', { offset: o, 'stop-color': '#fff', 'stop-opacity': a }, fade));
     node('rect', { x: -10, y: 138, width: 260, height: 52, fill: 'url(#lotus-fade)' }, node('mask', { id: 'lotus-mirror', maskUnits: 'userSpaceOnUse', x: -10, y: 138, width: 260, height: 52 }, defs));
 
-    halo = node('circle', { cx: 120, cy: 84, r: 118, fill: 'url(#lotus-halo)' }, svg);
+    halo = node('circle', { cx: 120, cy: 90, r: 98, fill: 'url(#lotus-halo)' }, svg);
     // the flower's own image in the water: squashed, upside down, fading out
     node('use', { href: '#lotus-flower', transform: 'translate(0 218) scale(1 -0.62)' }, node('g', { mask: 'url(#lotus-mirror)' }, svg));
     node('ellipse', { class: 'lotus-water', cx: 120, cy: 138, rx: 112, ry: 14 }, svg);
@@ -133,7 +133,7 @@
     for (let i = 0; i < 26; i++) {
       const c = node('circle', { cx: 120 + (Math.random() - 0.5) * 50, cy: 78 + Math.random() * 12, r: 0.7 + Math.random() * 1.5 }, pollen);
       c.style.setProperty('--dx', `${((Math.random() - 0.5) * 190).toFixed(0)}px`);
-      c.style.setProperty('--dy', `${(-50 - Math.random() * 75).toFixed(0)}px`);
+      c.style.setProperty('--dy', `${(-38 - Math.random() * 46).toFixed(0)}px`);
       c.style.animationDelay = `${(Math.random() * 1.8).toFixed(2)}s`;
     }
     setTimeout(() => { fx.replaceChildren(); pollen.remove(); }, 7500);

@@ -1,10 +1,10 @@
-🆕 MỚI TRONG 1.4
-• Giao diện tiếng Anh, đổi trong Cài đặt → Chung → Ngôn ngữ
-• Nhật ký nhắc lại ngày này năm trước: một dòng bạn từng viết, bấm để lật về trang cũ
-• Hình nền "Theo giờ": Sen sớm buổi sáng, Sen chiều buổi chiều, Sen ngọc khi đêm xuống
-• Tiếng Anh văn phòng mỗi ngày: 1–2 câu công sở có phát âm ngay ở trang chủ, chạy offline (cụm từ: XD-English)
-• Chế độ nhẹ: tắt hiệu ứng kính mờ để máy cũ chạy mượt và đỡ tốn pin, tự bật trên máy cấu hình thấp
-• Tab mới mở nhanh hơn: sơ đồ ý tưởng chỉ tải khi dùng, đồng hồ nghỉ khi tab bị ẩn
+🆕 MỚI TRONG 1.5
+• Bông sen nở theo phiên: hoa mở dần từng cánh khi bạn tập trung, nở trọn khi xong phiên, rồi khép lại lúc nghỉ. Thích vòng tròn cũ? Đổi lại trong Cài đặt → Tập trung
+• Mỗi phiên hoàn thành trong ngày là một bông sen nhỏ
+• Bảng màu mới lấy từ hồ sen: hồng sen, xanh ngọc, vàng nhụy
+• Chữ có chân mới, hiển thị dấu tiếng Việt rõ và đẹp hơn trong nhật ký, ý định và câu nói mỗi ngày
+• Chế độ màu "Tự động" nay theo hình nền: nền tối dùng kính tối, nền sáng dùng kính sáng
+• Câu tiếng Anh văn phòng gọn trong một dòng, chọn theo thời điểm; bấm để chép
 
 ZenTab biến tab mới thành một góc tĩnh lặng giúp bạn tập trung vào điều quan trọng nhất trong ngày.
 
@@ -12,7 +12,7 @@ ZenTab biến tab mới thành một góc tĩnh lặng giúp bạn tập trung v
 Mỗi tab mới hỏi bạn một câu: "Điều gì quan trọng nhất hôm nay?" — viết một dòng (có gợi ý sẵn), rồi bắt đầu phiên tập trung. Bên dưới là một hàng lối tắt gọn gàng tới các trang bạn hay mở.
 
 ⏱ TẬP TRUNG (POMODORO)
-Chọn độ dài phiên, nghỉ ngắn, nghỉ dài, toàn màn hình, phím tắt, thống kê phút tập trung 7 ngày.
+Một bông sen nở dần theo phiên. Chọn độ dài phiên, nghỉ ngắn, nghỉ dài, toàn màn hình, phím tắt, thống kê phút tập trung 7 ngày.
 
 📓 NHẬT KÝ
 Cuốn sổ lật trang thật, hai kiểu giấy, chấm tâm trạng, câu hỏi cuối ngày, tìm kiếm, #thẻ, xuất Markdown, in theo tháng và sao lưu. Câu nói của ngày hiện ngay trong sổ.
@@ -34,6 +34,9 @@ Bát Tự, lá số Tử Vi, đại hạn, giờ hoàng đạo, âm lịch. Tín
 
 ✨ AI MENTOR (TUỲ CHỌN)
 Dùng khoá Gemini API của riêng bạn để nhận lời khuyên mỗi ngày dựa trên nhiệm vụ và lá số.
+
+🌏 NGÔN NGỮ & MÁY CŨ
+Giao diện tiếng Việt và tiếng Anh. Mỗi ngày một câu tiếng Anh văn phòng có phát âm (cụm từ: XD-English). Chế độ nhẹ giúp máy cũ chạy mượt.
 
 🔒 RIÊNG TƯ
 Không máy chủ, không tài khoản, không quảng cáo, không theo dõi. Chỉ xin một quyền: storage.

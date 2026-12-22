@@ -2877,9 +2877,9 @@ body {
 /* ---- Empty state ---- */
 .mindmap-empty-hint {
   position: absolute;
-  top: 50%;
+  top: calc(50% + 44px); /* below the root idea, which sits at the centre */
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translateX(-50%);
   flex-direction: column;
   align-items: center;
   gap: 8px;
@@ -2887,7 +2887,7 @@ body {
   pointer-events: none;
   z-index: 3;
 }
-.mme-icon { font-size: 34px; color: rgba(242, 160, 183,0.5); }
+.mme-icon { display: none; font-size: 34px; color: rgba(242, 160, 183,0.5); }
 .mme-title { font-size: 15px; color: rgba(255,255,255,0.7); font-weight: 500; }
 .mme-sub { font-size: 12px; color: rgba(255,255,255,0.4); max-width: 300px; line-height: 1.5; }
 
