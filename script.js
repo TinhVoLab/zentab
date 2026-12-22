@@ -104,7 +104,7 @@ let tempCustomAvatarData = null;
 
 // Dynamic preset SVG generator
 function getAvatarPresetUrl(preset) {
-  if (preset === 'lotus') return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="url(%23g)"/><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="%23c084fc"/><stop offset="100%" stop-color="%23db2777"/></linearGradient></defs><text x="50%" y="65%" font-size="50" text-anchor="middle" dominant-baseline="middle">🪷</text></svg>';
+  if (preset === 'lotus') return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="url(%23g)"/><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="%235a9a80"/><stop offset="100%" stop-color="%231f4a3c"/></linearGradient></defs><text x="50%" y="65%" font-size="50" text-anchor="middle" dominant-baseline="middle">🪷</text></svg>';
   if (preset === 'yinyang') return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="url(%23g)"/><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="%231e293b"/><stop offset="100%" stop-color="%230f172a"/></linearGradient></defs><text x="50%" y="65%" font-size="50" text-anchor="middle" dominant-baseline="middle">☯</text></svg>';
   if (preset === 'sun') return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="url(%23g)"/><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="%23f59e0b"/><stop offset="100%" stop-color="%23ef4444"/></linearGradient></defs><text x="50%" y="65%" font-size="50" text-anchor="middle" dominant-baseline="middle">☀️</text></svg>';
   if (preset === 'moon') return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="url(%23g)"/><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="%2338bdf8"/><stop offset="100%" stop-color="%23312e81"/></linearGradient></defs><text x="50%" y="65%" font-size="50" text-anchor="middle" dominant-baseline="middle">🌙</text></svg>';
@@ -135,15 +135,6 @@ chrome.storage.sync.get(['userName', 'avatarType'], (syncData) => {
     selectedAvatarType = avatarType;
     if (localData.customAvatar) {
       tempCustomAvatarData = localData.customAvatar;
-    }
-    
-    // Set up click handler on userAvatar to open Settings Modal
-    const userAvatarEl = document.getElementById('userAvatar');
-    if (userAvatarEl) {
-      userAvatarEl.addEventListener('click', () => {
-        const settingsBtn = document.getElementById('settingsBtn');
-        if (settingsBtn) settingsBtn.click();
-      });
     }
   });
 });
@@ -2093,6 +2084,8 @@ function updateTimerDisplay() {
   const timeStr = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   
   document.querySelectorAll('.timer-display').forEach(el => el.textContent = timeStr);
+  const navTimer = document.getElementById('navTimer');
+  if (navTimer) navTimer.textContent = timeStr;
   updateProgressRing();
   // Remaining time in the tab strip while running
   if (isTimerRunning) document.title = `${timeStr} · ${timerMode === 'pomodoro' ? t('Tập trung') : t('Nghỉ ngơi')}`;
@@ -2381,6 +2374,26 @@ function initSPA() {
     });
   });
   
+  // Alt+1…6 (⌥ on a Mac) opens the sidebar's pages in order; never mid-sentence or in a dialog
+  const pages = [...document.querySelectorAll('.nav-item[data-tab]')];
+  const mod = /Mac/.test(navigator.platform) ? '⌥' : 'Alt ';
+  pages.forEach((btn, i) => {
+    btn.querySelector('kbd').textContent = mod + (i + 1);
+    btn.setAttribute('aria-keyshortcuts', `Alt+${i + 1}`);
+  });
+  document.addEventListener('keydown', e => {
+    if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const page = pages[/^Digit[1-9]$/.test(e.code) ? e.code.slice(5) - 1 : -1];
+    if (!page) return;
+    // Home puts the cursor in the intention line; an empty field isn't typing yet
+    const field = e.target.closest?.('input, textarea, select, [contenteditable="true"]');
+    if (field && (field.value ?? field.textContent)) return;
+    if ([...document.querySelectorAll('.modal-overlay')].some(m => m.style.display !== 'none')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation(); // the Focus view has its own plain 1–3
+    switchTab(page.dataset.tab);
+  }, true);
+
   // Load saved active tab on load
   chrome.storage.local.get('activeTab', (data) => {
     const savedTab = data.activeTab || 'home';
@@ -2391,11 +2404,10 @@ function initSPA() {
 function switchTab(tab) {
   // Update nav item active states
   document.querySelectorAll('.nav-item').forEach(item => {
-    if (item.dataset.tab === tab) {
-      item.classList.add('active');
-    } else {
-      item.classList.remove('active');
-    }
+    const on = item.dataset.tab === tab;
+    item.classList.toggle('active', on);
+    if (on) item.setAttribute('aria-current', 'page');
+    else item.removeAttribute('aria-current');
   });
   
   // Switch visible views

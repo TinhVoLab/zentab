@@ -8,7 +8,7 @@ ZenI18n.add({
   'Nhật ký': 'Journal',
   'Thống kê': 'Stats',
   'Cài đặt': 'Settings',
-  'Ảnh đại diện · mở Cài đặt': 'Profile picture · open Settings',
+  'Điều hướng chính': 'Main navigation',
   'Xem chi tiết thời tiết': 'Weather details',
   'Đang tải thời tiết…': 'Loading weather…',
   'Cảm giác như': 'Feels like',
