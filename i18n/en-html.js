@@ -229,6 +229,7 @@ ZenI18n.add({
   'Địa phương (thời tiết)': 'Location (weather)',
   'Ví dụ: Hanoi, Tokyo...': 'e.g. London, Tokyo...',
   'Tự động': 'Automatic',
+  'Sáng hay tối theo hình nền': 'Light or dark, following the wallpaper',
   'Độ dài mỗi phiên. Sau 4 phiên tập trung là một lần nghỉ dài; phiên đang chạy giữ nguyên độ dài cũ.': 'Length of each session. Every 4 focus sessions bring a long break; a session already running keeps its length.',
   'Giao diện': 'Appearance',
   'Chế độ màu': 'Color mode',
@@ -421,9 +422,12 @@ ZenI18n.add({
   'Sáng Sen sớm, chiều Sen chiều, tối Sen ngọc': 'Morning Lotus until noon, Evening Lotus in the afternoon, Jade Lotus at night',
   // Tiếng Anh văn phòng mỗi ngày (XD-English)
   'Tiếng Anh văn phòng hôm nay': 'Office English today',
-  'Tiếng Anh hôm nay': 'English today',
-  'Thêm 1 câu': 'One more',
-  'Học đầy đủ tại XD-English →': 'Full course at XD-English →',
+  'Câu khác hôm nay': "Today's other phrase",
+  'Nghĩa': 'Meaning',
+  'Bấm để chép': 'Click to copy',
+  'Xem nghĩa tiếng Việt': 'Show the Vietnamese meaning',
+  'Xem lại câu tiếng Anh': 'Back to the English phrase',
+  'Cụm từ của XD-English · Học đầy đủ tại XD-English': 'Phrases by XD-English · Full course at XD-English',
   'Tiếng Anh văn phòng mỗi ngày': 'Daily office English',
   'Một câu tiếng Anh công sở mỗi ngày ở cuối trang chủ, có phát âm. Cụm từ: XD-English.': 'One office-English phrase a day at the bottom of Home, with pronunciation. Phrases: XD-English.',
   'Nghe phát âm': 'Listen'

@@ -3,13 +3,36 @@
    Loaded after style.css. Remove the <link> in index.html to revert.
    ===================================================================== */
 
+/* The one serif (Literata, OFL): bundled because system serifs such as Iowan Old Style lack
+   Vietnamese glyphs and stack the accents wrongly */
+@font-face {
+  font-family: "ZenTab Serif"; font-style: normal; font-weight: 200 900; font-display: swap;
+  src: url("fonts/literata-vietnamese-wght-normal.woff2") format("woff2");
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "ZenTab Serif"; font-style: italic; font-weight: 200 900; font-display: swap;
+  src: url("fonts/literata-vietnamese-wght-italic.woff2") format("woff2");
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "ZenTab Serif"; font-style: normal; font-weight: 200 900; font-display: swap;
+  src: url("fonts/literata-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "ZenTab Serif"; font-style: italic; font-weight: 200 900; font-display: swap;
+  src: url("fonts/literata-latin-wght-italic.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   --scrim-a: 0.4;          /* shade behind text on the wallpaper; photos raise it (theme.js) */
   /* Typography — SF on Apple devices, Inter elsewhere */
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, "Segoe UI", sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
   --font-rounded: ui-rounded, "SF Pro Rounded", -apple-system, "Inter", system-ui, sans-serif;
-  --font-serif: "New York", ui-serif, "Cormorant Garamond", Georgia, serif;
+  --font-serif: "ZenTab Serif", Georgia, serif;
 
   /* Labels (Apple semantic colors, dark) */
   --text: rgba(255, 255, 255, 0.96);
@@ -2773,7 +2796,7 @@ select[aria-invalid] { box-shadow: 0 0 0 2px var(--red, #ff453a); }
    Tokens: night paper by default (the app is dark-first), day paper in light mode.
    ===================================================================== */
 .journal-book {
-  --jb-font: "New York", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --jb-font: var(--font-serif);
   --jb-line: 30px;
 }
 .journal-book[data-paper="cream"] {
@@ -2787,12 +2810,12 @@ select[aria-invalid] { box-shadow: 0 0 0 2px var(--red, #ff453a); }
   --jb-spine: #111215; --jb-stitch: rgba(255, 255, 255, 0.16); --jb-dot: rgba(255, 255, 255, 0.10);
 }
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) .journal-book[data-paper="cream"] {
+  :root:is([data-theme-auto], :not([data-theme="dark"])) .journal-book[data-paper="cream"] {
     --jb-paper: #f7f0e1; --jb-paper-2: #f1e8d5; --jb-ink: #3a3024; --jb-ink-soft: #6c5d48; --jb-ink-faint: #9a8a72;
     --jb-rule: rgba(120, 92, 54, 0.16); --jb-margin: rgba(204, 82, 60, 0.35); --jb-accent: #a8641c;
     --jb-spine: #d9ccb2; --jb-stitch: rgba(90, 68, 40, 0.35);
   }
-  :root:not([data-theme="dark"]) .journal-book[data-paper="white"] {
+  :root:is([data-theme-auto], :not([data-theme="dark"])) .journal-book[data-paper="white"] {
     --jb-paper: #ffffff; --jb-paper-2: #fafafa; --jb-ink: #1f2329; --jb-ink-soft: #565c66; --jb-ink-faint: #8b9099;
     --jb-accent: #2f6fdb; --jb-spine: #e6e7ea; --jb-stitch: rgba(0, 0, 0, 0.2); --jb-dot: rgba(30, 40, 60, 0.14);
   }
@@ -2995,7 +3018,7 @@ select[aria-invalid] { box-shadow: 0 0 0 2px var(--red, #ff453a); }
   body.printing-journal > *:not(#journalPrint) { display: none !important; }
   body.printing-journal { background: #fff !important; }
   body.printing-journal #journalPrint {
-    display: block; color: #2b241b; font: 12pt/1.6 "New York", "Iowan Old Style", Palatino, Georgia, serif;
+    display: block; color: #2b241b; font: 12pt/1.6 var(--font-serif);
   }
   #journalPrint .jp-title { font-size: 20pt; margin: 0 0 12pt; }
   #journalPrint .jp-page { break-inside: avoid; padding: 10pt 0 14pt; border-bottom: 0.5pt solid #d8cdb8; }
@@ -3402,33 +3425,37 @@ html[data-wallpaper="senngoc"] body { background: var(--wp-senngoc); }
    ===================================================================== */
 /* Floats over the middle of the dock, growing upward, so the dock keeps its height */
 .bottom-dock:has(.daily-english) { position: relative; }
+/* One line: 🔊 phrase · Nghĩa · ⇄ · XD. Its own dark glass so it reads the same on every wallpaper. */
 .daily-english {
   position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
-  width: max-content; max-width: min(340px, 30vw); min-width: 240px;
-  padding: 10px 14px 9px; border-radius: 16px;
-  background: var(--lg-fill); backdrop-filter: var(--lg-blur); -webkit-backdrop-filter: var(--lg-blur);
-  box-shadow: var(--lg-edge); color: var(--on-wallpaper);
+  display: flex; align-items: center; gap: 6px;
+  width: max-content; max-width: min(460px, 36vw);
+  padding: 5px 12px 5px 5px; border-radius: 999px;
+  background: rgba(16, 16, 22, 0.5); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 4px 18px rgba(0, 0, 0, 0.18);
+  color: #fff; font-size: 12px;
 }
 .daily-english[hidden] { display: none; }
-.de-head { display: flex; justify-content: space-between; gap: 10px; font: 600 10.5px var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.7; }
-.de-source { font-weight: 500; letter-spacing: 0.02em; text-transform: none; }
-.de-list { display: flex; flex-direction: column; gap: 8px; margin: 5px 0 6px; }
-.de-phrase + .de-phrase { padding-top: 8px; border-top: 0.5px solid color-mix(in srgb, var(--on-wallpaper) 18%, transparent); }
-.de-line { display: flex; align-items: center; gap: 6px; }
-.de-en { font: 600 15px/1.3 var(--font-display); letter-spacing: -0.01em; }
-.de-vi { font-size: 13px; line-height: 1.35; color: var(--on-wallpaper-dim); }
-/* Meaning stays soft until you look for it: a moment to guess first */
-.daily-english:not(:hover):not(:focus-within) .de-vi { filter: blur(3.5px); opacity: 0.7; }
-.de-vi { transition: filter 0.3s ease, opacity 0.3s ease; }
-.de-say { flex: none; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: none; border-radius: 50%; background: transparent; color: inherit; opacity: 0.75; cursor: pointer; }
-.de-say svg { width: 16px; height: 16px; }
-.de-say:hover, .de-say.speaking { opacity: 1; background: color-mix(in srgb, var(--on-wallpaper) 14%, transparent); }
-.de-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12px; }
-.de-more { padding: 0; border: none; background: none; color: inherit; font: inherit; opacity: 0.75; cursor: pointer; }
-.de-more[hidden] { display: none; }
-.de-more:hover, .de-link:hover { opacity: 1; text-decoration: underline; }
-.de-link { margin-left: auto; color: inherit; opacity: 0.75; text-decoration: none; }
+.de-text { min-width: 0; flex: 1 1 auto; padding: 3px 0; font: 550 14px/1.35 var(--font-display); letter-spacing: -0.005em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity 0.14s ease; }
+.de-text.vi { font-weight: 450; }
+.de-text { cursor: copy; border-radius: 6px; }
+.de-text:focus-visible { outline: 1.5px solid rgba(255, 255, 255, 0.6); outline-offset: 2px; }
+.de-text.copied { color: rgba(255, 255, 255, 0.7); font-weight: 450; }
+.de-text.swap { opacity: 0; }
+.daily-english button { flex: none; padding: 0; border: none; background: none; color: rgba(255, 255, 255, 0.62); font: inherit; cursor: pointer; }
+.de-say, .de-more { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; }
+.de-say svg { width: 15px; height: 15px; }
+.de-more svg { width: 13px; height: 13px; }
+.de-say { color: rgba(255, 255, 255, 0.85) !important; }
+.de-flip { min-height: 24px; padding: 2px 9px !important; border-radius: 999px; background: rgba(255, 255, 255, 0.1) !important; color: rgba(255, 255, 255, 0.8) !important; font-size: 11.5px !important; font-weight: 550 !important; }
+.daily-english button:hover, .de-say.speaking { color: #fff !important; background: rgba(255, 255, 255, 0.18) !important; }
+.de-link { flex: none; display: grid; place-items: center; min-width: 24px; min-height: 24px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: rgba(255, 255, 255, 0.72); text-decoration: none; }
+.de-link:hover { color: #fff; }
+/* ⇄ only while you're on the card; a long phrase opens to its full length there (the card grows upward) */
+.daily-english:not(:hover):not(:focus-within) .de-more { display: none; }
+.daily-english:is(:hover, :focus-within) { border-radius: 16px; }
+.daily-english:is(:hover, :focus-within) .de-text { white-space: normal; }
 @media (max-width: 900px) { .daily-english { display: none; } }
 /* The daily check-in toast sits just above the card while both are showing */
-body:has(#dailyEnglish:not([hidden])) .greet-toast { bottom: 150px; }
-@media (prefers-reduced-motion: reduce) { .de-vi { transition: none; } }
+body:has(#dailyEnglish:not([hidden])) .greet-toast { bottom: 100px; }
+@media (prefers-reduced-motion: reduce) { .de-text { transition: none; } }

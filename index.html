@@ -219,12 +219,11 @@
           
           <!-- Tiếng Anh văn phòng mỗi ngày (english.js); phrases © XD-English -->
           <section class="daily-english" id="dailyEnglish" aria-label="Tiếng Anh văn phòng hôm nay" hidden>
-            <div class="de-head"><span class="de-label">Tiếng Anh hôm nay</span><span class="de-source" data-no-i18n>Cụm từ: XD-English</span></div>
-            <div class="de-list"></div>
-            <div class="de-foot">
-              <button type="button" class="de-more">Thêm 1 câu</button>
-              <a class="de-link" href="https://talk-365.web.app/?from=zentab" target="_blank" rel="noopener">Học đầy đủ tại XD-English →</a>
-            </div>
+            <button type="button" class="de-say" title="Nghe phát âm" aria-label="Nghe phát âm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+            <span class="de-text" data-no-i18n aria-live="polite" role="button" tabindex="0"></span>
+            <button type="button" class="de-flip" aria-pressed="false">Nghĩa</button>
+            <button type="button" class="de-more" title="Câu khác hôm nay" aria-label="Câu khác hôm nay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4-4 4"/><path d="M3 7h18"/><path d="M7 21l-4-4 4-4"/><path d="M21 17H3"/></svg></button>
+            <a class="de-link" href="https://talk-365.web.app/?from=zentab" target="_blank" rel="noopener" title="Cụm từ của XD-English · Học đầy đủ tại XD-English">XD</a>
           </section>
 
           <div class="dock-player-controls">
@@ -958,7 +957,7 @@
         <div class="appearance-head">
           <span class="appearance-label">Chế độ màu</span>
           <div class="segmented" id="themeSegmented" role="radiogroup" aria-label="Chế độ giao diện">
-            <button type="button" data-theme-option="auto" role="radio">Tự động</button>
+            <button type="button" data-theme-option="auto" role="radio" title="Sáng hay tối theo hình nền">Tự động</button>
             <button type="button" data-theme-option="light" role="radio">Sáng</button>
             <button type="button" data-theme-option="dark" role="radio">Tối</button>
           </div>

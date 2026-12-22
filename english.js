@@ -8,14 +8,10 @@
   if (!card) return;
   const $ = sel => card.querySelector(sel);
   const PER_DAY_MAX = 2;
-  const EXTRA_KEY = 'zt-en-extra'; // the date the second phrase was opened
   let phrases = null;
 
-  const today = () => getDateStr(new Date());
   // Days since 1970 in local time: the same phrase all day, a new one at midnight
   const dayNumber = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); };
-  const readExtra = () => { try { return localStorage.getItem(EXTRA_KEY) === today(); } catch (e) { return false; } };
-  const writeExtra = () => { try { localStorage.setItem(EXTRA_KEY, today()); } catch (e) {} };
 
   // ---- Pronunciation ----
   let audio = null;
@@ -56,51 +52,90 @@
     speechSynthesis.speak(u);
   }
 
-  // ---- Rendering ----
-  function phraseEl(p) {
-    const row = document.createElement('div');
-    row.className = 'de-phrase';
-    row.dataset.noI18n = ''; // the content is the lesson, never machine-translated
-    const line = document.createElement('div');
-    line.className = 'de-line';
-    const en = document.createElement('span');
-    en.className = 'de-en';
-    en.lang = 'en';
-    en.textContent = p.english;
-    const say = document.createElement('button');
-    say.type = 'button';
-    say.className = 'de-say';
-    say.title = say.ariaLabel = t('Nghe phát âm');
-    say.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
-    say.addEventListener('click', () => play(p, say));
-    line.append(en, say);
-    const vi = document.createElement('div');
-    vi.className = 'de-vi';
-    vi.textContent = p.vietnamese;
-    row.append(line, vi);
-    row.title = [p.category, p.context].filter(Boolean).join(' · ');
-    return row;
+  // ---- Rendering: one line. The English phrase; "Nghĩa" flips the same line to the meaning
+  // (a moment to guess first), "EN" flips it back. ⇄ switches to today's second phrase. ----
+  let current = null;
+  let showVi = false;
+  const text = $('.de-text'), flip = $('.de-flip');
+
+  function paint() {
+    const p = current;
+    text.lang = showVi ? 'vi' : 'en';
+    text.textContent = showVi ? p.vietnamese : p.english;
+    text.classList.toggle('vi', showVi);
+    card.title = [p.category, p.context].filter(Boolean).join(' · ');
+    flip.textContent = showVi ? 'EN' : t('Nghĩa');
+    flip.title = showVi ? t('Xem lại câu tiếng Anh') : t('Xem nghĩa tiếng Việt');
+    flip.setAttribute('aria-pressed', String(showVi));
+    text.title = t('Bấm để chép');
+  }
+  function show(p) { current = p; showVi = false; paint(); }
+
+  // ---- A phrase that fits the moment: greetings and meetings on a Monday morning, emails and
+  // requests in working hours, wrap-ups on a Friday afternoon, idioms in the evening. Still two per
+  // moment, the same all through it; a moment without enough phrases falls back to the whole set. ----
+  const WRAP_UP = /wrap|next week|weekend|end of the (day|week)/i;
+  const MOMENTS = {
+    monday:  p => ['Greetings', 'Meetings'].includes(p.category),
+    morning: p => ['Greetings', 'Meetings', 'Teamwork'].includes(p.category),
+    work:    p => ['Emails', 'Requests & Scheduling', 'Presentations', 'Problem Solving', 'Negotiation', 'Sales & CS', 'Finance', 'Marketing'].includes(p.category),
+    friday:  p => ['Teamwork', 'Business Idioms'].includes(p.category) || WRAP_UP.test(p.english),
+    evening: p => ['Business Idioms', 'Teamwork', 'Greetings'].includes(p.category),
+  };
+  function moment() {
+    const d = new Date(), day = d.getDay(), h = d.getHours();
+    if (day === 0 || day === 6 || h < 5 || h >= 18) return 'evening';
+    if (day === 1 && h < 12) return 'monday';
+    if (day === 5 && h >= 14) return 'friday';
+    return h < 11 ? 'morning' : 'work';
+  }
+  const momentKey = () => `${dayNumber()}-${moment()}`;
+
+  function todays() {
+    const fits = phrases.filter(MOMENTS[moment()]);
+    const pool = fits.length >= PER_DAY_MAX ? fits : phrases;
+    const n = pool.length;
+    const first = (dayNumber() * PER_DAY_MAX) % n;
+    return [pool[first], pool[(first + 1) % n]];
   }
 
   function render() {
     if (!phrases || !phrases.length) { card.hidden = true; return; }
-    const n = phrases.length;
-    const first = (dayNumber() * PER_DAY_MAX) % n;
-    const showExtra = readExtra();
-    const list = $('.de-list');
-    list.replaceChildren(phraseEl(phrases[first]));
-    if (showExtra) list.append(phraseEl(phrases[(first + 1) % n]));
-    $('.de-more').hidden = showExtra;
+    const [a, b] = todays();
+    show(current === b ? b : a);
     card.hidden = false;
   }
 
-  $('.de-more').addEventListener('click', () => { writeExtra(); render(); });
+  flip.addEventListener('click', () => {
+    if (!current) return;
+    showVi = !showVi;
+    text.classList.add('swap');
+    setTimeout(() => { paint(); text.classList.remove('swap'); }, 140);
+  });
+  // Click the phrase to copy it, ready for an email or a chat
+  let copiedTimer = 0;
+  text.addEventListener('click', () => {
+    if (!current || !navigator.clipboard) return;
+    navigator.clipboard.writeText(current.english).then(() => {
+      clearTimeout(copiedTimer);
+      text.textContent = '✓ ' + t('Đã chép');
+      text.classList.add('copied');
+      copiedTimer = setTimeout(() => { text.classList.remove('copied'); paint(); }, 1000);
+    }).catch(() => {});
+  });
+  text.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); text.click(); } });
+  $('.de-say').addEventListener('click', e => { if (current) play(current, e.currentTarget); });
+  $('.de-more').addEventListener('click', () => {
+    if (!phrases) return;
+    const [a, b] = todays();
+    show(current === b ? a : b);
+  });
 
   function load() {
     if (phrases) return render();
     fetch('xd-english/phrases.json')
       .then(r => r.json())
-      .then(d => { phrases = Array.isArray(d.phrases) ? d.phrases : []; if (d.attribution) $('.de-source').textContent = d.attribution; render(); })
+      .then(d => { phrases = Array.isArray(d.phrases) ? d.phrases : []; render(); })
       .catch(() => { card.hidden = true; });
   }
 
@@ -122,10 +157,11 @@
   });
 
   // A tab left open past midnight shows the new day's phrase when it's looked at again
-  let shownDay = dayNumber();
+  // A tab left open shows the phrase for the new moment (or new day) when it's looked at again
+  let shownMoment = momentKey();
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden || !phrases || card.hidden || dayNumber() === shownDay) return;
-    shownDay = dayNumber();
+    if (document.hidden || !phrases || card.hidden || momentKey() === shownMoment) return;
+    shownMoment = momentKey();
     render();
   });
 })();

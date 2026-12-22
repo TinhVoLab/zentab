@@ -34,8 +34,10 @@
   const root = document.documentElement;
 
   function applyTheme(theme) {
-    if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
-    else delete root.dataset.theme; // 'auto' → follow prefers-color-scheme
+    // 'auto' follows the wallpaper, not the system: light glass over a dark scene turns to grey slabs
+    const fixed = theme === 'light' || theme === 'dark';
+    root.dataset.theme = fixed ? theme : root.dataset.wpTone || 'dark';
+    root.toggleAttribute('data-theme-auto', !fixed); // the journal's paper still follows the system
   }
 
   // ---- Photos: read their brightness where text sits ----
@@ -79,6 +81,7 @@
   function applyPhoto(result) {
     root.style.setProperty('--scrim-a', result.scrim);
     root.dataset.wpTone = result.tone;
+    applyTheme(read('zt-theme', 'auto'));
   }
 
   // "Theo giờ": the three lotus scenes follow the day (early morning, afternoon, night)
@@ -104,6 +107,7 @@
     const wp = WALLPAPERS[id];
     root.dataset.wallpaper = id;
     root.dataset.wpTone = wp.tone;
+    applyTheme(read('zt-theme', 'auto'));
     root.style.removeProperty('--scrim-a');
     if (root.dataset.wallpaper === 'lotus') {
       try { const cached = JSON.parse(read('zt-photo-lotus', 'null')); if (cached) applyPhoto({ ...cached, tone: 'dark' }); } catch (e) {}
@@ -119,7 +123,6 @@
   function liteOn(pref) { return pref === 'on' || (pref === 'auto' && LOW_END); }
   function applyLite(pref) { root.toggleAttribute('data-lite', liteOn(pref)); }
 
-  applyTheme(read('zt-theme', 'auto'));
   applyLite(read('zt-lite', 'auto'));
   applyWallpaper(read('zt-wallpaper', DEFAULT_WALLPAPER));
   // An uploaded photo is applied later by script.js; use its last known reading meanwhile

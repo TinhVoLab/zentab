@@ -888,7 +888,7 @@
       if (!str || alpha <= 0) return;
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.font = `italic ${Math.round(size)}px "New York", ui-serif, Georgia, serif`;
+      ctx.font = `italic ${Math.round(size)}px "ZenTab Serif", Georgia, serif`;
       ctx.textAlign = 'center';
       ctx.fillStyle = '#fff2dc';
       ctx.shadowColor = 'rgba(0,0,0,0.7)';
