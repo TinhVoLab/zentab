@@ -771,7 +771,7 @@
   })();
 
   // ---- Thả đèn hoa đăng: write a worry, set it on the river, watch it drift away ----
-  // The river is the Đêm trăng wallpaper (wallpapers/moon.svg) with stars and moonlight
+  // The river is the Đêm trăng wallpaper (wallpapers/moon) with stars and moonlight
   // that move. A lantern waits on the water and shows what you type; released, it drifts
   // to the far shore and stays there as a small light for the rest of the break.
   // Nothing written here is stored or sent anywhere; it only exists on the canvas.
@@ -788,7 +788,7 @@
     let scene = null, map = null, waiting = null;
     const drifting = [], far = [];
     const bg = new Image();
-    bg.src = 'wallpapers/moon.svg';
+    bg.src = 'wallpapers/moon.webp';
     bg.onload = () => { scene = null; };
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     // twinkles placed in the sky once
