@@ -57,11 +57,11 @@ if (typeof chrome === 'undefined' || !chrome.storage) {
     p.style.cssText = `
       position: absolute;
       width: ${size}px; height: ${size}px;
-      background: rgba(167, 139, 250, ${Math.random() * 0.5});
+      background: rgba(242, 160, 183, ${Math.random() * 0.5});
       border-radius: 50%;
       top: ${Math.random() * 100}%;
       left: ${Math.random() * 100}%;
-      box-shadow: 0 0 10px rgba(167, 139, 250, 0.5);
+      box-shadow: 0 0 10px rgba(242, 160, 183, 0.5);
       opacity: ${Math.random()};
       pointer-events: none;
     `;
@@ -2056,8 +2056,8 @@ const timerProgressRing = document.getElementById('timerProgressRing');
     const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
     defs.innerHTML = `
       <linearGradient id="timer-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#a78bfa" />
-        <stop offset="100%" stop-color="#ec4899" />
+        <stop offset="0%" stop-color="#f2a0b7" />
+        <stop offset="100%" stop-color="#d96f8f" />
       </linearGradient>
     `;
     existingSvg.appendChild(defs);

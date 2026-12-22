@@ -41,14 +41,16 @@
   --separator: rgba(255, 255, 255, 0.12);
 
   /* Tint — one solid system color instead of gradients */
-  --accent: #bf5af2;               /* systemPurple (dark) */
-  --accent-strong: #a845e0;
-  --accent-glow: rgba(191, 90, 242, 0.28);
-  --accent-soft: rgba(191, 90, 242, 0.18);
-  --accent-gradient: linear-gradient(180deg, #c76cf5 0%, #b44deb 100%);
-  --accent-gradient-hover: linear-gradient(180deg, #d07ff7 0%, #bf5af2 100%);
-  --green: #30d158;
-  --orange: #ff9f0a;
+  --accent: #f2a0b7;               /* lotus pink: what you act on */
+  --on-accent: #3b1120;            /* text and icons on a pink fill */
+  --on-state: #0f2a20;             /* glyphs on a jade or gold fill */
+  --accent-strong: #e5849f;
+  --accent-glow: rgba(242, 160, 183, 0.28);
+  --accent-soft: rgba(242, 160, 183, 0.18);
+  --accent-gradient: linear-gradient(180deg, #f6b3c5 0%, #ec93ac 100%);
+  --accent-gradient-hover: linear-gradient(180deg, #f9c4d2 0%, #f2a0b7 100%);
+  --green: #7fd1a6;
+  --orange: #ecc873;
   --red: #ff453a;
   --blue: #0a84ff;
 
@@ -74,7 +76,7 @@
   --glass-bg: var(--lg-fill-strong);
   --glass-bg-hover: var(--sheet-card-hover);
   --glass-border: rgba(255, 255, 255, 0.1);
-  --glass-border-focus: rgba(191, 90, 242, 0.5);
+  --glass-border-focus: color-mix(in srgb, var(--accent) 50%, transparent);
   --glass-shadow: var(--lg-shadow);
 
   /* Theme-adaptive surfaces (dark defaults; light overrides at bottom) */
@@ -148,7 +150,7 @@ button, input, select, textarea { font-family: inherit; }
 /* Universal press feedback & focus ring */
 button { -webkit-tap-highlight-color: transparent; }
 :is(button, [role="button"], select, input, textarea):focus-visible {
-  outline: 3px solid rgba(191, 90, 242, 0.55);
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
   outline-offset: 2px;
 }
 
@@ -671,7 +673,7 @@ select option { background: var(--menu-bg); color: var(--text); }
 .modal-btn,
 .chat-input-bar button {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 600;
   border: none;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 14px -4px var(--accent-glow);
@@ -728,12 +730,12 @@ select option { background: var(--menu-bg); color: var(--text); }
   height: 34px;
   padding: 7px;
   border-radius: 10px;
-  color: #fff;
+  color: var(--on-accent);
   background: var(--accent);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
-.tool-btn[data-tool="habits"] svg { background: var(--green); }
-.tool-btn[data-tool="ideas"] svg { background: var(--orange); }
+.tool-btn[data-tool="habits"] svg { background: var(--green); color: var(--on-state); }
+.tool-btn[data-tool="ideas"] svg { background: var(--orange); color: var(--on-state); }
 .tool-btn[data-tool="charts"] svg { background: var(--blue); }
 .tool-btn span { font-size: 12px; font-weight: 510; color: var(--text); }
 .tool-btn:hover { background: var(--platter-hover); border-color: transparent; transform: none; box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12); }
@@ -763,7 +765,7 @@ select option { background: var(--menu-bg); color: var(--text); }
 .tool-add-btn {
   border: none;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border-radius: 50%;
 }
 .task-list { max-height: none; gap: 0; }
@@ -790,7 +792,7 @@ select option { background: var(--menu-bg); color: var(--text); }
 .tool-item.done .tool-check-btn {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   box-shadow: none;
 }
 .task-category-pill { border: none !important; border-radius: 6px; font-size: 11px; font-weight: 590; }
@@ -843,11 +845,11 @@ select option { background: var(--menu-bg); color: var(--text); }
 .modal-field input:focus,
 .mi-score input:focus,
 #mmEvidence:focus, #mmFastText:focus, #notesArea:focus {
-  box-shadow: 0 0 0 3px rgba(191, 90, 242, 0.45);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
   outline: none;
 }
 .kanban-add-btn { border: none; background: var(--wash-2); border-radius: 50%; }
-.kanban-add-btn:hover { background: var(--accent); color: #fff; box-shadow: none; }
+.kanban-add-btn:hover { background: var(--accent); color: var(--on-accent); box-shadow: none; }
 .kanban-card {
   border: none;
   border-radius: 16px;
@@ -874,7 +876,7 @@ select option { background: var(--menu-bg); color: var(--text); }
 }
 .context-body { font-size: 13px; font-weight: 400; }
 .context-section-title { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text-muted); }
-.ai-avatar-glow { background: var(--accent-gradient); color: #fff; box-shadow: none; }
+.ai-avatar-glow { background: var(--accent-gradient); color: var(--on-accent); box-shadow: none; }
 .ai-name { font-size: 15px; font-weight: 600; }
 .ai-status { font-size: 12px; color: var(--green); }
 .chat-bubble {
@@ -895,7 +897,7 @@ select option { background: var(--menu-bg); color: var(--text); }
 .chat-bubble.user {
   border: none;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border-top-right-radius: 20px;
   border-bottom-right-radius: 6px;
 }
@@ -971,7 +973,7 @@ select option { background: var(--menu-bg); color: var(--text); }
   background-repeat: no-repeat !important;
   background-position: right 12px center !important;
 }
-.modal-field select:focus { box-shadow: 0 0 0 3px rgba(191, 90, 242, 0.45); }
+.modal-field select:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent); }
 .modal-btn { border-radius: 999px; padding: 11px 26px; font-size: 15px; }
 .modal-btn-secondary {
   background: var(--wash-2) !important;
@@ -1010,7 +1012,7 @@ input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.12); }
   font-weight: 510;
 }
 .mindmap-tool-btn:hover, .mindmap-chip:hover, .mi-action:hover { background: var(--wash-3) !important; }
-.mindmap-tool-btn.accent, .mi-action.accent { background: var(--accent) !important; color: #fff !important; }
+.mindmap-tool-btn.accent, .mi-action.accent { background: var(--accent) !important; color: var(--on-accent) !important; }
 .mi-action.danger { color: var(--red) !important; background: rgba(255, 69, 58, 0.14) !important; }
 .mindmap-toolbar-label, .mi-label { text-transform: none !important; letter-spacing: 0 !important; font-size: 12px !important; font-weight: 600; }
 .mindmap-zoom {
@@ -1246,13 +1248,15 @@ input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.12); }
   --text-muted: rgba(60, 60, 67, 0.72);
   --separator: rgba(60, 60, 67, 0.16);
 
-  --accent: #af52de;               /* systemPurple (light) */
-  --accent-strong: #9a3fc9;
-  --accent-glow: rgba(175, 82, 222, 0.25);
-  --accent-soft: rgba(175, 82, 222, 0.14);
-  --accent-gradient: linear-gradient(180deg, #b964e3 0%, #a647d6 100%);
-  --green: #34c759;
-  --orange: #ff9500;
+  --accent: #b43a64;               /* lotus pink, deep enough for text on white */
+  --on-accent: #fff;
+  --on-state: #fff;
+  --accent-strong: #9c2f55;
+  --accent-glow: rgba(180, 58, 100, 0.25);
+  --accent-soft: rgba(180, 58, 100, 0.14);
+  --accent-gradient: linear-gradient(180deg, #c04a73 0%, #b43a64 100%);
+  --green: #2c7a59;
+  --orange: #946200;
   --red: #ff3b30;
   --blue: #007aff;
 
@@ -1296,13 +1300,15 @@ input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.12); }
   --text-muted: rgba(60, 60, 67, 0.72);
   --separator: rgba(60, 60, 67, 0.16);
 
-  --accent: #af52de;               /* systemPurple (light) */
-  --accent-strong: #9a3fc9;
-  --accent-glow: rgba(175, 82, 222, 0.25);
-  --accent-soft: rgba(175, 82, 222, 0.14);
-  --accent-gradient: linear-gradient(180deg, #b964e3 0%, #a647d6 100%);
-  --green: #34c759;
-  --orange: #ff9500;
+  --accent: #b43a64;               /* lotus pink, deep enough for text on white */
+  --on-accent: #fff;
+  --on-state: #fff;
+  --accent-strong: #9c2f55;
+  --accent-glow: rgba(180, 58, 100, 0.25);
+  --accent-soft: rgba(180, 58, 100, 0.14);
+  --accent-gradient: linear-gradient(180deg, #c04a73 0%, #b43a64 100%);
+  --green: #2c7a59;
+  --orange: #946200;
   --red: #ff3b30;
   --blue: #007aff;
 
@@ -1353,11 +1359,13 @@ input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.12); }
   --text-dim: rgba(240, 240, 248, 0.86);
   --text-muted: rgba(235, 235, 245, 0.62);
   --separator: rgba(255, 255, 255, 0.12);
-  --accent: #bf5af2;
-  --accent-glow: rgba(191, 90, 242, 0.28);
-  --accent-gradient: linear-gradient(180deg, #c76cf5 0%, #b44deb 100%);
-  --green: #30d158;
-  --orange: #ff9f0a;
+  --accent: #f2a0b7;
+  --on-accent: #3b1120;
+  --on-state: #0f2a20;
+  --accent-glow: rgba(242, 160, 183, 0.28);
+  --accent-gradient: linear-gradient(180deg, #f6b3c5 0%, #ec93ac 100%);
+  --green: #7fd1a6;
+  --orange: #ecc873;
   --red: #ff453a;
   --blue: #0a84ff;
   --lg-fill: rgba(255, 255, 255, 0.07);
@@ -1400,7 +1408,7 @@ input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.12); }
 .timer-mode-select, .mi-field select, .mi-score input, #mmEvidence, #mmFastText, #notesArea,
 .panel-close-btn:hover, .modal-close-btn:hover, .kanban-action-btn:hover,
 .quick-chip:hover, .ambient-sound-select:hover { color: var(--text); }
-.chat-bubble.user, .kanban-add-btn:hover, .task-add-btn, .tool-add-btn { color: #fff; }
+.chat-bubble.user, .kanban-add-btn:hover, .task-add-btn, .tool-add-btn { color: var(--on-accent); }
 .astro-body .row-sep { color: var(--separator); }
 .quote-icon-small { color: var(--wash-3); }
 .modal-field select { color-scheme: inherit; }
@@ -1484,6 +1492,12 @@ html[data-wp-tone="light"] :is(.center-header, .dock-quote-section, #view-focus,
   --text: rgba(0, 0, 0, 0.86);
   --text-dim: rgba(30, 30, 40, 0.8);
   --text-muted: rgba(30, 30, 40, 0.62);
+  --accent: #b43a64;
+  --on-accent: #fff;
+  --on-state: #fff;
+  --accent-glow: rgba(180, 58, 100, 0.25);
+  --green: #2c7a59;
+  --orange: #946200;
   --on-wallpaper: rgba(20, 20, 28, 0.9);
   --on-wallpaper-dim: rgba(20, 20, 28, 0.7);
   --wash-1: rgba(0, 0, 0, 0.04);
@@ -1616,7 +1630,7 @@ html[data-wallpaper]:not([data-wallpaper="lotus"]):not([data-custom-bg]) #partic
 }
 .wallpaper-tile.active .wallpaper-name { color: var(--text); font-weight: 600; }
 .wallpaper-tile:focus-visible { outline: none; }
-.wallpaper-tile:focus-visible .wallpaper-swatch { outline: 3px solid rgba(191, 90, 242, 0.55); outline-offset: 3px; }
+.wallpaper-tile:focus-visible .wallpaper-swatch { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 3px; }
 
 /* =====================================================================
    Focus view — iOS Clock timer × Focus mode
@@ -1763,7 +1777,7 @@ html[data-wp-tone="light"] :is(.focus-intention-display, .focus-intention-input)
   position: absolute;
   inset: 8%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, var(--focus-tint-glow, rgba(191, 90, 242, 0.35)), transparent);
+  background: radial-gradient(closest-side, var(--focus-tint-glow, color-mix(in srgb, var(--accent) 35%, transparent)), transparent);
   filter: blur(24px);
   opacity: 0;
   transition: opacity 1s ease;
@@ -1781,9 +1795,9 @@ html[data-wp-tone="light"] :is(.focus-intention-display, .focus-intention-input)
   stroke-width: 3.2;
   transition: stroke-dashoffset 1s linear, stroke 0.4s ease;
 }
-html[data-timer-mode="short"], html[data-timer-mode="long"] {
+html:is([data-timer-mode="short"], [data-timer-mode="long"]) #view-focus {
   --focus-tint: var(--green);
-  --focus-tint-glow: rgba(48, 209, 88, 0.3);
+  --focus-tint-glow: color-mix(in srgb, var(--green) 30%, transparent);
 }
 .large-timer .timer-center { gap: 2px; }
 .large-timer::after {
@@ -1840,11 +1854,11 @@ html[data-wp-tone="light"] .large-timer::after { background: radial-gradient(clo
 .focus-round-btn svg { display: none; }
 .focus-round-btn:hover { filter: brightness(1.12); }
 .focus-round-btn:active { transform: scale(0.92); }
-.focus-round-btn:focus-visible { outline: 3px solid rgba(191, 90, 242, 0.7); outline-offset: 3px; }
-.focus-round-btn.primary { --btn-fg: #30d158; --btn-bg: rgba(48, 209, 88, 0.22); }
-html.timer-is-running .focus-round-btn.primary { --btn-fg: #ff9f0a; --btn-bg: rgba(255, 159, 10, 0.22); }
-html[data-wp-tone="light"] .focus-round-btn.primary { --btn-fg: #1f8f3a; --btn-bg: rgba(52, 199, 89, 0.24); }
-html[data-wp-tone="light"].timer-is-running .focus-round-btn.primary { --btn-fg: #b35f00; --btn-bg: rgba(255, 149, 0, 0.24); }
+.focus-round-btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 3px; }
+.focus-round-btn.primary { --btn-fg: var(--on-accent); --btn-bg: var(--focus-tint, var(--accent)); }
+html:is([data-timer-mode="short"], [data-timer-mode="long"]) .focus-round-btn.primary { --btn-fg: var(--on-state); }
+/* running: Pause steps back so the ring and the time lead */
+html.timer-is-running .focus-round-btn.primary { --btn-fg: var(--text); --btn-bg: rgba(118, 118, 128, 0.32); }
 html[data-wp-tone="light"] .focus-round-btn.secondary { --btn-bg: rgba(118, 118, 128, 0.2); }
 
 /* Sessions */
@@ -2350,7 +2364,7 @@ select[aria-invalid] { box-shadow: 0 0 0 2px var(--red, #ff453a); }
 .breath-stage {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
   background:
-    radial-gradient(ellipse 60% 70% at 50% 42%, rgba(191, 90, 242, 0.18), transparent 70%),
+    radial-gradient(ellipse 60% 70% at 50% 42%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%),
     linear-gradient(180deg, #121633 0%, #1a1e44 55%, #141a33 100%);
 }
 .breath-orb { position: relative; width: calc(var(--stage-h) * 0.62); aspect-ratio: 1; display: grid; place-items: center; }
@@ -2765,7 +2779,7 @@ select[aria-invalid] { box-shadow: 0 0 0 2px var(--red, #ff453a); }
   color: var(--text-muted);
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 30%, transparent);
 }
-.intent-mark.kept { color: #fff; background: var(--green); box-shadow: none; }
+.intent-mark.kept { color: var(--on-state); background: var(--green); box-shadow: none; }
 .intent-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
 .intent-date { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 
@@ -3210,7 +3224,7 @@ html:is([data-timer-mode="short"], [data-timer-mode="long"]) #view-focus .focus-
 }
 .settings-nav button:hover { background: var(--wash-1); color: var(--text); }
 .settings-nav button.active { background: var(--wash-2, var(--wash-1)); color: var(--text); font-weight: 650; }
-.settings-nav button:focus-visible { outline: 3px solid rgba(191, 90, 242, 0.7); outline-offset: -1px; }
+.settings-nav button:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: -1px; }
 .settings-autosave { margin: 0; padding: 0 12px; font-size: 12px; line-height: 1.4; color: var(--text-muted); }
 .settings-panes { flex: 1; min-width: 0; overflow-y: auto; padding: 20px 26px 26px; }
 .settings-panes > .settings-group { border-top: none; padding: 0; gap: 14px; }
@@ -3306,7 +3320,7 @@ html:is([data-timer-mode="short"], [data-timer-mode="long"]) #view-focus .focus-
 }
 .quick-link:hover { transform: translateY(-2px) scale(1.06); background: var(--lg-fill-hover); }
 .quick-link:active { transform: scale(0.94); }
-.quick-link:focus-visible { outline: 3px solid rgba(191, 90, 242, 0.7); outline-offset: 3px; }
+.quick-link:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 3px; }
 .quick-link-mark {
   font-family: var(--font-display);
   font-size: 15px;
