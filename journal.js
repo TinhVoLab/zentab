@@ -363,13 +363,13 @@
     input.addEventListener('blur', () => { if (input.value.trim() || current) save(input.value.trim()); });
     box.replaceChildren(input);
     if (editingIntention) { input.focus(); return; }
-    getIntentionCarry(line => {
+    getIntentionCarry((line, when) => {
       if (!line || !input.isConnected) return;
       const carry = document.createElement('button');
       carry.type = 'button';
       carry.className = 'jb-carry';
       carry.addEventListener('pointerdown', e => e.preventDefault()); // a click here isn't "clicking away"
-      fillIntentionCarry(carry, line, () => save(line));
+      fillIntentionCarry(carry, line, when, () => save(line));
       box.append(carry);
     });
   }
@@ -942,6 +942,20 @@
     setMood(k, mood) {
       draft(k, { mood });
       flush().then(() => { if (loaded && key(selected) === k) renderMood(k); });
+    },
+    // First line of "Ngày mai ưu tiên gì?" from Khép ngày (dayend.js); lines below it stay.
+    // Resolves to whether it is stored.
+    async setPlan(k, line) {
+      await flush();
+      const ok = await update(map => {
+        const lines = (map[k]?.tomorrow || '').split('\n');
+        const at = lines.findIndex(s => s.replace(/^[\s\-–•*]+/, '').trim());
+        if (planOf(map[k]) === line) return false;
+        if (at >= 0) lines.splice(at, 1, ...(line ? [line] : [])); else lines.splice(0, lines.length, line);
+        mergeInto(map, k, { tomorrow: lines.join('\n') });
+      });
+      if (ok && loaded && key(selected) === k) renderDay();
+      return ok;
     }
   };
 })();

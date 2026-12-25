@@ -3504,7 +3504,7 @@ html[data-wp-tone="light"] .rest-nudge { text-shadow: none; }
 .rest-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .rest-actions button { padding: 9px 18px; border: none; border-radius: 999px; font: 510 14px var(--font); color: var(--text-dim); background: none; cursor: pointer; transition: background 0.15s, color 0.15s; }
 .rest-actions button[hidden] { display: none; }
-.rest-actions #restClose { color: var(--text); background: rgba(255, 255, 255, 0.12); }
+.rest-actions :is(#restClose, .is-main) { color: var(--text); background: rgba(255, 255, 255, 0.12); }
 .rest-actions button:hover { color: var(--text); background: rgba(255, 255, 255, 0.2); }
 .rest-actions button:focus-visible { outline: 2px solid #f2a0b7; outline-offset: 2px; }
 
@@ -3521,3 +3521,21 @@ html[data-wp-tone="light"] .rest-nudge { text-shadow: none; }
   .rest-head { transition: none; }
   [data-move] :is(.rest-shoulders, .rest-hand) { animation: none; }
 }
+
+/* Khép ngày (dayend.js): same line on Home, same dim room */
+.rest-nudge[data-phase="after"]:not([hidden]) ~ #restNudge, html[data-day-closed] #restNudge { display: none; }
+.center-header:has(#restNudge:not([hidden])) #endNudge[data-phase="before"] { display: none; } /* one line at a time */
+.end-form, .end-bye { width: min(620px, 100%); display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.end-dialog:not(.is-over) .end-bye, .end-dialog.is-over .end-form { display: none; }
+.end-sum { margin: 0; font-size: 15px; color: var(--text-dim); }
+.end-form h2 { margin: 0; font: 400 italic clamp(26px, 4vh, 34px)/1.25 var(--font-serif); }
+#endInput { width: 100%; padding: 8px 4px 10px; border: none; border-bottom: 1px solid rgba(255, 255, 255, 0.3); border-radius: 0; outline: none; box-shadow: none; background: none; font: 20px/1.4 var(--font); color: var(--text); text-align: center; caret-color: #f2a0b7; transition: border-color 0.2s; }
+#endInput:focus { border-color: #f2a0b7; }
+.end-ideas { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.end-ideas:empty, .end-error[hidden], .end-set[hidden] { display: none; }
+.end-ideas button { max-width: 260px; padding: 7px 14px; border: none; border-radius: 999px; font: 500 14px var(--font); color: var(--text); background: rgba(255, 255, 255, 0.1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; transition: background 0.15s; }
+.end-ideas button:hover { background: rgba(255, 255, 255, 0.2); }
+.end-error { margin: 0; font-size: 14px; color: #ffb4ab; }
+.end-set { padding: 6px 10px; border: none; border-radius: 8px; background: none; font: 14px var(--font); color: var(--text-dim); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.end-set:hover { color: var(--text); }
+:is(.end-ideas button, .end-set):focus-visible { outline: 2px solid #f2a0b7; outline-offset: 2px; }

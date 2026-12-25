@@ -368,20 +368,28 @@ function setIntentionHonored(date, honored) {
   });
 }
 
-// Last night's "Ngày mai ưu tiên gì?", offered as this morning's intention
-function getIntentionCarry(cb) {
-  const y = new Date(); y.setDate(y.getDate() - 1);
-  chrome.storage.local.get('journalPages', ({ journalPages }) => {
-    const page = (journalPages || {})[getDateStr(y)];
-    const line = ((page && page.tomorrow) || '').split('\n').map(s => s.replace(/^[\s\-–•*]+/, '').trim()).find(Boolean);
-    cb(line ? line.slice(0, INTENTION_MAX) : '');
-  });
+// The first line of a notebook page's "Ngày mai ưu tiên gì?"
+const planOf = page => (((page && page.tomorrow) || '').split('\n').map(s => s.replace(/^[\s\-–•*]+/, '').trim()).find(Boolean) || '').slice(0, INTENTION_MAX);
+const readPlan = async k => planOf(((await chrome.storage.local.get('journalPages')).journalPages || {})[k]);
+
+// The latest plan, offered as this morning's intention: last night's, or Friday's on a
+// Monday. A day that already had its own intention means anything older has been used.
+async function getIntentionCarry(cb) {
+  const [{ journalPages = {} }, { journal = [] }] = await Promise.all([chrome.storage.local.get('journalPages'), chrome.storage.sync.get('journal')]);
+  const d = new Date();
+  for (let back = 1; back <= 3; back++) {
+    d.setDate(d.getDate() - 1);
+    const k = getDateStr(d), line = planOf(journalPages[k]);
+    if (line) return cb(line, back === 1 ? t('Tối qua bạn hẹn:') : t('Lần trước bạn hẹn:'));
+    if (journal.some(e => e.date === k)) break;
+  }
+  cb('');
 }
 
-function fillIntentionCarry(btn, line, onUse) {
+function fillIntentionCarry(btn, line, when, onUse) {
   const lead = document.createElement('span');
   lead.className = 'carry-lead';
-  lead.textContent = t('Tối qua bạn hẹn:');
+  lead.textContent = when;
   const words = document.createElement('span');
   words.className = 'carry-words';
   words.dataset.noI18n = ''; // the person's own words
@@ -399,9 +407,9 @@ function renderIntentionCarry(asking) {
   if (!btn) return;
   btn.hidden = true;
   if (!asking) return;
-  getIntentionCarry(line => {
+  getIntentionCarry((line, when) => {
     if (!line || !journalIntention.classList.contains('is-asking')) return;
-    fillIntentionCarry(btn, line, () => saveJournalEntry(line));
+    fillIntentionCarry(btn, line, when, () => saveJournalEntry(line));
     btn.hidden = false;
   });
 }
@@ -2044,7 +2052,7 @@ const patchTask = (id, patch) => changeTasks(list => {
   const task = list.find(x => x.id === id);
   if (task) Object.assign(task, patch);
 });
-const setTaskStatus = (id, status) => patchTask(id, { status, done: status === 'completed' });
+const setTaskStatus = (id, status) => patchTask(id, { status, done: status === 'completed', doneAt: status === 'completed' ? Date.now() : undefined });
 
 function addTask(text) {
   text = text.trim().slice(0, TASK_MAX);

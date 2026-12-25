@@ -251,5 +251,29 @@ ZenI18n.add({
   'Xong rồi': 'All done',
   'Chớp mắt vài cái rồi làm tiếp nhé.': 'Blink a few times, then carry on.',
   'Người nhẹ hơn rồi, làm tiếp nhé.': 'That should feel lighter. Carry on.',
-  'Làm tiếp': 'Carry on'
+  'Làm tiếp': 'Carry on',
+
+  // ---- Khép ngày (dayend.js)
+  'Khép ngày': 'Wrap up the day',
+  'Lần trước bạn hẹn:': 'Last time you planned:',
+  'Giờ tan làm': 'End of workday',
+  'Ngày làm việc': 'Workdays',
+  'Không nhắc': 'No reminder',
+  'Thứ Hai đến thứ Sáu': 'Monday to Friday',
+  'Thứ Hai đến thứ Bảy': 'Monday to Saturday',
+  'Mỗi ngày': 'Every day',
+  'Trang chủ báo trước một tiếng, rồi giúp bạn khép ngày và chọn việc đầu tiên cho hôm sau.': 'Home lets you know an hour ahead, then helps you wrap up and pick the first thing for next time.',
+  'Còn {n} phút là tan làm.': '{n} min until you finish.',
+  'Đến giờ nghỉ rồi.': 'Time to stop for today.',
+  'Làm thêm một phiên': 'Fit in one more session',
+  '{n} việc xong': '{n} done',
+  'Hôm nay: {list}': 'Today: {list}',
+  'Hôm nay thế là đủ rồi.': 'That’s enough for today.',
+  'Việc đầu tiên sáng mai?': 'First thing tomorrow?',
+  'Việc đầu tiên khi quay lại?': 'First thing when you’re back?',
+  'Xong, nghỉ thôi': 'Done for today',
+  'Đặt giờ tan làm để được nhắc': 'Set when your workday ends to get a reminder',
+  'Hẹn gặp lại': 'See you',
+  'Việc này sẽ đợi bạn ở Trang chủ. Giờ thì nghỉ thôi.': 'This will be waiting on Home. Now go and rest.',
+  'Giờ thì nghỉ thôi.': 'Now go and rest.'
 });
