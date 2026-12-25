@@ -280,23 +280,54 @@ html.timer-is-running .nav-tip b { display: inline; }
 /* ---------- Home header ---------- */
 #view-home.dashboard-view { padding: 20px 28px 22px; }
 
-.weather-widget-minimal {
-  height: 38px;
-  padding: 0 16px;
-  gap: 2px;
-  font-size: 14px;
-  font-weight: 510;
-  opacity: 1;
-  border: none;
-  border-radius: 999px;
-  background: var(--lg-fill);
-  backdrop-filter: var(--lg-blur);
-  -webkit-backdrop-filter: var(--lg-blur);
-  box-shadow: var(--lg-edge), 0 4px 16px rgba(0, 0, 0, 0.12);
-  transition: background 0.25s ease, transform 0.35s var(--ease-bounce);
+/* Weather, tools and sound sit straight on the wallpaper: a glyph each, no capsule. Their
+   surface appears when you point at them; the rest opens in a popover. */
+.home-ghost, .weather-widget-minimal {
+  display: flex; align-items: center; justify-content: center;
+  min-width: 38px; height: 38px; padding: 0; border: none; border-radius: 999px;
+  color: var(--text); background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none;
+  opacity: 1; cursor: pointer; transition: background 0.2s ease;
 }
-.weather-widget-minimal:hover { background: var(--lg-fill-hover); }
-.weather-widget-minimal:active { transform: scale(0.97); }
+:is(.home-ghost, .weather-widget-minimal):is(:hover, [aria-expanded="true"]) { background: color-mix(in srgb, var(--text) 13%, transparent); }
+:is(.home-ghost, .weather-widget-minimal):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.home-ghost svg { width: 22px; height: 22px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4)); }
+.weather-widget-minimal { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 10px rgba(0, 0, 0, 0.35); }
+html[data-wp-tone="light"] .home-ghost svg { filter: none; }
+html[data-wp-tone="light"] .weather-widget-minimal { text-shadow: none; }
+.weather-widget-minimal { gap: 6px; padding: 0 12px 0 10px; margin-left: -10px; font: 560 16px var(--font); font-variant-numeric: tabular-nums; }
+.weather-widget-minimal :is(.weather-icon, .weather-temp) { margin: 0; font-size: 16px; line-height: 20px; letter-spacing: 0; transform: none; }
+.home-pop { position: relative; }
+/* An open popover goes over a drawer sharing its corner */
+#view-home :is(.dashboard-header, .bottom-dock):has([aria-expanded="true"]) { position: relative; z-index: 120; }
+.header-right .home-ghost, .home-sound .home-ghost { margin-right: -8px; }
+
+.home-pop .focus-popover { left: auto; right: -8px; }
+.header-right .focus-popover { top: calc(100% + 8px); bottom: auto; transform-origin: top right; }
+.home-pop hr { width: auto; height: 1px; margin: 4px 8px; border: none; background: var(--separator); }
+.home-menu { display: flex; flex-direction: column; gap: 2px; min-width: 214px; }
+.home-menu-item, .focus-popover.focus-sounds .home-add-music {
+  display: flex; align-items: center; gap: 11px; width: 100%; padding: 9px 12px; border: none; border-radius: 12px;
+  font: 510 14px var(--font); color: var(--text); background: transparent; text-align: left; white-space: nowrap; cursor: pointer; transition: background 0.15s;
+}
+.home-menu-item:hover { background: var(--wash-2); }
+.home-menu-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.home-menu-item svg { flex: none; width: 18px; height: 18px; color: var(--text-dim); }
+/* what is open right now */
+.home-menu-item.active::after { content: ''; width: 6px; height: 10px; margin: -3px 3px 0 auto; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(42deg); }
+#homeSounds.focus-popover { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 0; min-width: 190px; }
+.home-sound-list { display: flex; flex-direction: column; gap: 2px; }
+#homeSounds button { border-radius: 12px; padding: 0 12px; }
+
+/* While something plays, the note turns into three moving bars */
+.sound-bars { display: none; align-items: center; gap: 3px; height: 18px; }
+.sound-bars i { width: 3px; height: 100%; border-radius: 2px; background: var(--accent); transform: scaleY(0.4); animation: sound-bar 1.5s ease-in-out infinite alternate; }
+.sound-bars i:nth-child(2) { animation-duration: 1.1s; animation-delay: -0.6s; }
+.sound-bars i:nth-child(3) { animation-duration: 1.8s; animation-delay: -0.9s; }
+@keyframes sound-bar { from { transform: scaleY(0.3); } to { transform: scaleY(0.95); } }
+.is-playing .sound-bars { display: flex; }
+.is-playing .sound-note { display: none; }
+@media (prefers-reduced-motion: reduce) { .sound-bars i { animation: none; } .sound-bars i:nth-child(2) { transform: scaleY(0.8); } }
+
 .weather-icon { animation: none; }
 
 .weather-detailed-card {
@@ -312,6 +343,9 @@ html.timer-is-running .nav-tip b { display: inline; }
   transform-origin: top left;
   animation: lgPopIn 0.42s var(--ease-spring) both;
 }
+.weather-detailed-card[hidden] { display: none; }
+.wd-place { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; font-size: 13px; color: var(--text-dim); }
+.wd-place strong { font-size: 16px; font-weight: 600; color: var(--text); }
 .weather-detail-item {
   border: none;
   border-radius: 14px;
@@ -332,41 +366,6 @@ html.timer-is-running .nav-tip b { display: inline; }
 .weather-forecast-3day { border-top: 0.5px solid var(--separator); }
 .forecast-day-row { font-size: 13px; padding: 4px; }
 .forecast-day-temp { font-variant-numeric: tabular-nums; font-weight: 600; }
-
-/* Toolbar group — one glass capsule, like macOS Tahoe toolbars */
-.zen-controls-bar {
-  gap: 2px;
-  padding: 4px;
-  border-radius: 999px;
-  background: var(--lg-fill);
-  backdrop-filter: var(--lg-blur);
-  -webkit-backdrop-filter: var(--lg-blur);
-  box-shadow: var(--lg-edge), 0 4px 16px rgba(0, 0, 0, 0.12);
-}
-.zen-control-btn {
-  width: 34px;
-  height: 34px;
-  border: none;
-  background: transparent;
-  color: var(--text-dim);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  transition: background 0.25s var(--ease-spring), color 0.2s ease, transform 0.35s var(--ease-bounce);
-}
-.zen-control-btn svg { width: 18px; height: 18px; }
-.zen-control-btn:hover {
-  background: var(--wash-2);
-  border-color: transparent;
-  color: var(--text);
-  transform: none;
-  box-shadow: none;
-}
-.zen-control-btn:active { transform: scale(0.9); }
-.zen-control-btn.active {
-  background: var(--prominent-bg);
-  color: var(--prominent-fg);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
-}
 
 /* ---------- Center: Lock-Screen-style clock ---------- */
 .main-focus-center { gap: 32px; }
@@ -497,53 +496,6 @@ html.timer-is-running .nav-tip b { display: inline; }
 }
 #expandQuoteBtn:hover { opacity: 1 !important; }
 
-.dock-player-controls {
-  gap: 4px;
-  height: 52px;
-  padding: 6px 8px 6px 6px;
-  border: none;
-  border-radius: 999px;
-  background: var(--sheet-1);
-  backdrop-filter: var(--lg-blur-heavy);
-  -webkit-backdrop-filter: var(--lg-blur-heavy);
-  box-shadow: var(--lg-edge), var(--lg-shadow);
-}
-.dock-player-controls .player-btn {
-  width: 38px;
-  height: 38px;
-  color: var(--text);
-  transition: background 0.2s ease, transform 0.35s var(--ease-bounce);
-}
-.dock-player-controls .player-btn:hover { background: var(--wash-2); }
-.dock-player-controls .player-btn:active { transform: scale(0.88); }
-.dock-player-controls .play-pause-btn {
-  width: 40px;
-  height: 40px;
-  background: var(--prominent-bg);
-  color: var(--prominent-fg);
-  border: none;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-}
-/* keep the theme's colours on hover: a white background hid the white icon */
-.dock-player-controls .play-pause-btn:hover { background: var(--prominent-bg); color: var(--prominent-fg); box-shadow: 0 3px 12px rgba(0, 0, 0, 0.3); }
-.dock-player-controls .play-pause-btn svg { width: 20px; height: 20px; }
-.dock-player-controls .ambient-sound-select {
-  height: 38px;
-  margin-left: 4px;
-  padding: 0 30px 0 14px;
-  border-radius: 999px;
-  background-color: var(--wash-2);
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 510;
-  appearance: none;
-  -webkit-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='rgba(255,255,255,0.7)' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 12px center;
-}
-.dock-player-controls .ambient-sound-select:hover { background-color: var(--wash-3); }
-.dock-player-controls .ambient-sound-select option,
 select option { background: var(--menu-bg); color: var(--text); }
 
 /* ---------- Drawers → floating glass sheets ---------- */
@@ -1071,9 +1023,7 @@ input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.12); }
 .clock { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.18), 0 4px 40px rgba(0, 0, 0, 0.3); }
 
 /* ---------- Components extracted from inline styles ---------- */
-.weather-widget-minimal { color: var(--text); font-family: inherit; cursor: pointer; }
-.weather-widget-minimal .weather-icon { margin-right: 6px; font-size: 15px; }
-.weather-widget-minimal .weather-desc { margin-left: 6px; color: var(--text-dim); font-weight: 450; font-size: 13px; }
+
 
 .quote-meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .quote-expand-btn {
@@ -1382,6 +1332,7 @@ input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.12); }
 .center-header,
 .dock-quote-section,
 .intention-container :is(.journal-label, .journal-prompt, .journal-entry, .journal-input-row),
+.home-ghost, .weather-widget-minimal, .intention-carry,
 #view-focus,
 .view-header,
 .mindmap-card {
@@ -1481,7 +1432,7 @@ html[data-custom-bg] body { background-size: cover !important; background-positi
 
 /* Light-toned wallpapers: dark text on the wallpaper, softer vignette */
 html[data-wp-tone="light"] :is(.center-header, .dock-quote-section, #view-focus, .view-header,
-  .intention-container :is(.journal-label, .journal-prompt, .journal-entry, .journal-input-row), .weather-widget-minimal, .zen-controls-bar, .quick-links) {
+  .intention-container :is(.journal-label, .journal-prompt, .journal-entry, .journal-input-row), .weather-widget-minimal, .home-ghost, .intention-carry, .quick-links) {
   --text: rgba(0, 0, 0, 0.86);
   --text-dim: rgba(30, 30, 40, 0.8);
   --text-muted: rgba(30, 30, 40, 0.62);
@@ -1505,7 +1456,6 @@ html[data-wp-tone="light"] :is(.clock, .greeting, .date, .dock-quote-section .qu
 html[data-wp-tone="light"] .main-focus-center::before {
   background: radial-gradient(closest-side, rgba(255, 255, 255, calc(var(--scrim-a) * 0.9)), rgba(255, 255, 255, calc(var(--scrim-a) * 0.3)) 55%, transparent);
 }
-html[data-wp-tone="light"] :is(.weather-widget-minimal, .zen-controls-bar) { background: rgba(255, 255, 255, 0.42); }
 /* On a dark-toned photo, bright patches can sit right under the text: a tight dark halo
    keeps each glyph's edge readable without a visible box */
 html:is([data-wallpaper="lotus"], [data-custom-bg]):not([data-wp-tone="light"]) :is(.greeting, .date, .focus-now-date, .focus-mode-label, .focus-endtime, .focus-session-text, .view-subtitle, .weather-widget-minimal) {
@@ -1522,7 +1472,6 @@ html:is([data-wallpaper="lotus"], [data-custom-bg]):not([data-wp-tone="light"]) 
 html:is([data-wallpaper="lotus"], [data-custom-bg]):not([data-wp-tone="light"]) :is(.clock, .focus-timer-display) {
   text-shadow: 0 0 3px rgba(0, 0, 0, 0.35), 0 2px 30px rgba(0, 0, 0, 0.35);
 }
-html[data-wp-tone="light"] .weather-widget-minimal:hover { background: rgba(255, 255, 255, 0.6); }
 html[data-wp-tone="light"] .overlay {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, transparent 25%, transparent 75%, rgba(0, 0, 0, 0.06) 100%);
@@ -1978,7 +1927,7 @@ html.is-fullscreen .app-layout:has(#view-focus.active) .sidebar-left { display: 
 
 /* ---------- Zen: chrome fades out while the mouse rests ---------- */
 #view-home :is(.dashboard-header, .bottom-dock) { transition: opacity 0.6s ease; }
-.app-layout.zen-active.zen-idle #view-home :is(.dashboard-header, .bottom-dock):not(:focus-within):not(:has(.weather-detailed-card[style*="flex"])) {
+.app-layout.zen-active.zen-idle #view-home :is(.dashboard-header, .bottom-dock):not(:focus-within):not(:has([aria-expanded="true"])) {
   opacity: 0;
   pointer-events: none;
 }
@@ -2139,23 +2088,6 @@ html[data-wp-tone="light"] .intention-carry { text-shadow: none; }
 .week-dot.today { box-shadow: 0 0 0 2px color-mix(in srgb, var(--on-wallpaper) 85%, transparent); background-clip: content-box; padding: 1px; width: 8px; height: 8px; }
 .week-dot.today:not(.set):not(.kept) { background-color: transparent; }
 
-/* Toolbar tooltips, like the sidebar's, below the buttons */
-.zen-control-btn { position: relative; }
-.ctl-tip {
-  position: absolute; top: calc(100% + 12px); left: 50%;
-  padding: 5px 10px; border-radius: 8px;
-  background: var(--menu-bg); color: var(--text);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
-  font-size: 12px; font-weight: 560; white-space: nowrap; text-shadow: none;
-  opacity: 0; transform: translate(-50%, -4px); pointer-events: none;
-  transition: opacity 0.15s ease, transform 0.2s var(--ease-spring);
-  z-index: 30;
-}
-.zen-control-btn:last-child .ctl-tip { left: auto; right: 0; transform: translate(0, -4px); }
-.zen-control-btn:hover .ctl-tip, .zen-control-btn:focus-visible .ctl-tip { opacity: 1; transform: translate(-50%, 0); transition-delay: 0.35s; }
-.zen-control-btn:last-child:hover .ctl-tip, .zen-control-btn:last-child:focus-visible .ctl-tip { transform: translate(0, 0); }
-html[data-wp-tone="light"] .zen-controls-bar .ctl-tip { color: rgba(0, 0, 0, 0.86); background: #fff; }
-
 /* ---------- Setup states: say what's missing and offer the one fix ---------- */
 .ai-status.offline { color: var(--text-muted); }
 .ai-setup-btn,
@@ -2301,8 +2233,7 @@ select[aria-invalid] { box-shadow: 0 0 0 2px var(--red, #ff453a); }
   animation: lgToolIn 0.4s var(--ease-spring);
 }
 .relax-invite[hidden] { display: none; }
-.weather-widget-minimal.is-error { width: 38px; padding: 0; justify-content: center; }
-.weather-widget-minimal.is-error :is(.weather-temp, .weather-desc) { display: none; }
+.weather-widget-minimal.is-error .weather-temp { display: none; }
 .relax-invite-text { font-size: 14px; color: var(--text); }
 .relax-invite-actions { display: flex; align-items: center; gap: 8px; }
 .relax-chip {
@@ -2799,8 +2730,7 @@ select[aria-invalid] { box-shadow: 0 0 0 2px var(--red, #ff453a); }
 
 /* ---------- Accessibility: Reduce Transparency / Motion ---------- */
 @media (prefers-reduced-transparency: reduce) {
-  .glass-card, .sidebar-left, .side-drawer, .modal-card, .dock-player-controls,
-  .zen-controls-bar, .weather-widget-minimal, .intention-container .journal-input-row, .weather-detailed-card {
+  .glass-card, .sidebar-left, .side-drawer, .modal-card, .intention-container .journal-input-row, .weather-detailed-card {
     background: color-mix(in srgb, var(--menu-bg) 96%, transparent) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -3305,13 +3235,13 @@ html:is([data-timer-mode="short"], [data-timer-mode="long"]) #view-focus .focus-
 
 /* ---------- First visit: point at the way out of Zen ---------- */
 .zen-hint { white-space: normal; text-align: center; max-width: min(520px, calc(100vw - 32px)); }
-.zen-control-btn.is-hinted { animation: zen-hint-ring 1.8s ease-out 4; } /* a few pulses, not a forever repaint */
+.home-ghost.is-hinted { animation: zen-hint-ring 1.8s ease-out 4; } /* a few pulses, not a forever repaint */
 @keyframes zen-hint-ring {
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent); }
   100% { box-shadow: 0 0 0 12px transparent; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .zen-control-btn.is-hinted { animation: none; box-shadow: 0 0 0 2px var(--accent); }
+  .home-ghost.is-hinted { animation: none; box-shadow: 0 0 0 2px var(--accent); }
 }
 
 /* ---------- Settings: a list of sections on the left, one section on the right ---------- */

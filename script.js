@@ -2405,25 +2405,8 @@ showChosenQuote();
 
 if (playBtn) {
   playBtn.addEventListener('click', () => {
-    const playIcon = document.getElementById('playIcon');
-    if (!ambientPlayer.isPlaying()) {
-      ambientPlayer.play().then(() => {
-        if (playIcon) {
-          playIcon.innerHTML = `
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6" />
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          `;
-        }
-      }).catch(e => console.warn("Audio play blocked", e));
-    } else {
-      ambientPlayer.pause();
-      if (playIcon) {
-        playIcon.innerHTML = `
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        `;
-      }
-    }
+    if (ambientPlayer.isPlaying()) ambientPlayer.pause();
+    else ambientPlayer.play().catch(e => console.warn("Audio play blocked", e));
   });
 }
 
@@ -3534,6 +3517,10 @@ function getRecentChatHistory() {
 // ---- Ambient Sound Selector Controller ----
 function updateCustomAudioOption(url) {
   const customOpt = document.getElementById('customAudioOpt');
+  const has = !!(url && url.trim());
+  document.querySelectorAll('[data-sound="custom"]').forEach(b => { b.hidden = !has; });
+  const add = document.getElementById('addMusicBtn');
+  if (add) add.textContent = has ? t('Đổi link nhạc…') : t('Thêm nhạc của bạn…');
   if (customOpt) {
     if (url && url.trim() !== '') {
       customOpt.style.display = 'block';
@@ -3594,9 +3581,9 @@ initAmbientSoundSelector();
   const sw = document.getElementById('musicEnabled');
   const selectEl = document.getElementById('ambientSoundSelect');
   const opt = document.getElementById('musicOpt');
-  const pill = document.querySelector('#focusSounds [data-sound="music"]');
+  const pills = document.querySelectorAll('[data-sound="music"]');
   if (!sw || !selectEl || !opt) return;
-  const show = on => { opt.hidden = !on; opt.disabled = !on; if (pill) pill.hidden = !on; };
+  const show = on => { opt.hidden = !on; opt.disabled = !on; pills.forEach(p => { p.hidden = !on; }); };
   chrome.storage.sync.get('musicEnabled', ({ musicEnabled }) => { sw.checked = !!musicEnabled; show(!!musicEnabled); });
   sw.addEventListener('change', () => {
     const on = sw.checked;
@@ -3690,6 +3677,7 @@ function openMindmap(idx) {
   const toggleTasksBtn = document.getElementById('toggleTasksBtn');
   const toggleRightBtn = document.getElementById('toggleRightBtn');
   const toggleZenBtn = document.getElementById('toggleZenBtn');
+  const homeMenuBtn = document.getElementById('homeMenuBtn');
 
   const closeLeftDrawerBtn = document.getElementById('closeLeftDrawerBtn');
   const closeRightDrawerBtn = document.getElementById('closeRightDrawerBtn');
@@ -3721,16 +3709,16 @@ function openMindmap(idx) {
     const hint = document.getElementById('zenHint');
     if (!hint) return;
     hint.hidden = false;
-    toggleZenBtn.classList.add('is-hinted');
+    homeMenuBtn.classList.add('is-hinted');
     requestAnimationFrame(() => hint.classList.add('visible'));
     const dismiss = () => {
       hint.classList.remove('visible');
-      toggleZenBtn.classList.remove('is-hinted');
+      homeMenuBtn.classList.remove('is-hinted');
       setTimeout(() => { hint.hidden = true; }, 400);
       chrome.storage.local.set({ zenHintSeen: true });
     };
     setTimeout(dismiss, 9000);
-    toggleZenBtn.addEventListener('click', dismiss, { once: true });
+    homeMenuBtn.addEventListener('click', dismiss, { once: true });
   }
 
   // Load saved state on start. New users (no saved choice) start in Zen.
@@ -4124,22 +4112,7 @@ function getWeatherZenInfo(code) {
 
 function initWeather(forceRefresh = false) {
   const weatherWidget = document.getElementById('weatherWidget');
-  const weatherDetailedCard = document.getElementById('weatherDetailedCard');
   if (!weatherWidget) return;
-
-  // Click to toggle detailed card
-  weatherWidget.onclick = (e) => {
-    e.stopPropagation();
-    const isHidden = weatherDetailedCard.style.display === 'none';
-    weatherDetailedCard.style.display = isHidden ? 'flex' : 'none';
-  };
-
-  // Close when clicking outside
-  document.addEventListener('click', (e) => {
-    if (weatherDetailedCard && !weatherDetailedCard.contains(e.target) && e.target !== weatherWidget) {
-      weatherDetailedCard.style.display = 'none';
-    }
-  });
 
   chrome.storage.sync.get(['weatherLocation'], (syncData) => {
     const customCity = syncData.weatherLocation ? syncData.weatherLocation.trim() : '';
@@ -4290,11 +4263,14 @@ function renderWeather(cache) {
   const widget = document.getElementById('weatherWidget');
   if (widget) {
     widget.classList.remove('is-error');
-    widget.title = t('Xem chi tiết thời tiết');
-    widget.removeAttribute('aria-label');
+    widget.setAttribute('aria-label', `${cache.cityName}, ${cache.temp}°C, ${info.desc}`);
+    widget.title = `${cache.cityName} · ${info.desc}`;
   }
-  if (tempDisplay) tempDisplay.textContent = `${cache.cityName}, ${cache.temp}°C`;
-  if (descDisplay) descDisplay.textContent = `· ${info.desc}`;
+  // On the wallpaper: only the sky and the number. Place and words open with the card.
+  if (tempDisplay) tempDisplay.textContent = `${cache.temp}°`;
+  const place = document.getElementById('wdPlace');
+  if (place) place.textContent = cache.cityName;
+  if (descDisplay) descDisplay.textContent = info.desc;
   if (iconEmoji) iconEmoji.textContent = info.emoji;
 
   // Update detailed card
@@ -4620,21 +4596,27 @@ function renderFocusSuggestions(current, intention) {
 // ---- Ambient sound pills: drive the existing dock player so both stay in sync ----
 function syncFocusSounds() {
   const active = ambientPlayer.isPlaying() ? ambientPlayer.kind : 'off';
-  document.querySelectorAll('#focusSounds [data-sound]').forEach(btn => {
+  document.querySelectorAll('[data-sound]').forEach(btn => {
     const on = btn.dataset.sound === active;
     btn.classList.toggle('active', on);
     btn.setAttribute('aria-checked', on);
-    if (on) {
-      const label = document.getElementById('soundPickerLabel');
-      if (label) label.textContent = btn.textContent.trim();
+    if (!on) return;
+    const name = btn.textContent.trim();
+    const label = document.getElementById('soundPickerLabel');
+    if (label) label.textContent = name;
+    const home = document.getElementById('homeSoundBtn');
+    if (home && btn.closest('#homeSounds')) {
+      home.classList.toggle('is-playing', active !== 'off');
+      home.title = active === 'off' ? t('Âm thanh nền') : t('Đang phát: {name}', { name });
+      home.setAttribute('aria-label', home.title);
     }
   });
 }
 
-// Focus footer popovers (sound picker, keyboard shortcuts): one open at a time,
+// Popovers on Home (weather, tools, sound) and in the Focus footer: one open at a time,
 // closed by a second click, a click outside or Esc
 (function initFocusPopovers() {
-  const pairs = [['soundPickerBtn', 'focusSounds'], ['kbdHelpBtn', 'focusKbdHint']]
+  const pairs = [['weatherWidget', 'weatherDetailedCard'], ['homeMenuBtn', 'homeMenu'], ['homeSoundBtn', 'homeSounds'], ['soundPickerBtn', 'focusSounds'], ['kbdHelpBtn', 'focusKbdHint']]
     .map(([b, p]) => [document.getElementById(b), document.getElementById(p)])
     .filter(([b, p]) => b && p);
   const closeAll = except => pairs.forEach(([b, p]) => {
@@ -4653,14 +4635,32 @@ function syncFocusSounds() {
     pop.addEventListener('click', e => e.stopPropagation());
   });
   document.addEventListener('click', () => closeAll());
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+  // Esc closes the popover first (and only it), and hands focus back to its button
+  document.addEventListener('keydown', e => {
+    const open = pairs.find(([, p]) => !p.hidden);
+    if (e.key !== 'Escape' || !open) return;
+    e.stopImmediatePropagation();
+    closeAll();
+    open[0].focus();
+  }, true);
+  // ↑ ↓ walk through a menu
+  pairs.forEach(([btn, pop]) => pop.addEventListener('keydown', e => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    const items = [...pop.querySelectorAll('button:not([hidden])')];
+    if (!items.length) return;
+    e.preventDefault();
+    items[(items.indexOf(document.activeElement) + step + items.length) % items.length].focus();
+  }));
+  document.querySelectorAll('#homeMenu button').forEach(b => b.addEventListener('click', () => closeAll()));
+  document.getElementById('addMusicBtn')?.addEventListener('click', () => { closeAll(); openSettingsAt('customAudioUrl'); });
   // Picking a sound closes the picker
-  document.querySelectorAll('#focusSounds [data-sound]').forEach(b => b.addEventListener('click', () => setTimeout(() => closeAll(), 150)));
+  document.querySelectorAll('[data-sound]').forEach(b => b.addEventListener('click', () => setTimeout(() => closeAll(), 150)));
 })();
 
 (function initFocusSounds() {
   const selectEl = document.getElementById('ambientSoundSelect');
-  document.querySelectorAll('#focusSounds [data-sound]').forEach(btn => {
+  document.querySelectorAll('[data-sound]').forEach(btn => {
     btn.addEventListener('click', () => {
       const sound = btn.dataset.sound;
       if (sound === 'off') {
@@ -4677,6 +4677,9 @@ function syncFocusSounds() {
   });
   if (playBtn) playBtn.addEventListener('click', () => setTimeout(syncFocusSounds, 120));
   if (selectEl) selectEl.addEventListener('change', () => setTimeout(syncFocusSounds, 120));
+  // A linked track can take a while to start, or stop by itself
+  ['playing', 'pause'].forEach(ev => relaxingAudio?.addEventListener(ev, syncFocusSounds));
+  syncFocusSounds();
 })();
 
 // ---- Modes, fullscreen, keyboard shortcuts ----
