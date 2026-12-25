@@ -119,6 +119,10 @@
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>
                   <span>Tiện ích</span>
                 </button>
+                <button type="button" id="restMenuBtn" class="home-menu-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3.4-6 9-6 9 6 9 6-3.4 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/></svg>
+                  <span>Nghỉ một phút</span>
+                </button>
                 <hr>
                 <button type="button" id="toggleZenBtn" class="home-menu-item" aria-pressed="false">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M17.6 5.4A8 8 0 1 0 20 11.2"/><path d="M20 11.2c.1-1 .1-1.9-.2-2.8" opacity=".55"/></svg>
@@ -140,6 +144,12 @@
               <div id="clock" class="clock">00:00</div>
               <div id="date" class="date"></div>
               <div id="sparkline" class="sparkline week-dots" role="img" hidden></div>
+              <!-- After a long stretch at the computer (rest.js) -->
+              <div class="rest-nudge" id="restNudge" role="status" hidden>
+                <span id="restSince"></span>
+                <button type="button" class="rest-go" id="restGo"></button>
+                <button type="button" class="rest-skip" id="restSkip" aria-label="Để sau" title="Để sau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+              </div>
 
             </header>
 
@@ -875,6 +885,13 @@
           </span>
           <input type="checkbox" id="focusLotus" class="switch" role="switch">
         </label>
+        <label class="switch-row" for="restEnabled">
+          <span class="switch-text">
+            <span class="switch-title">Nhắc nghỉ mắt và giãn người</span>
+            <span class="field-hint">Một dòng nhỏ ở Trang chủ sau khoảng 45 phút ở máy. Không nhắc khi đang trong phiên tập trung.</span>
+          </span>
+          <input type="checkbox" id="restEnabled" class="switch" role="switch">
+        </label>
       </section>
 
       <section class="settings-group" data-nav="Giao diện">
@@ -1268,5 +1285,20 @@ Chợ online thực phẩm
   <script src="shortcuts.js" defer></script>
   <script src="english.js" defer></script>
   <script src="lotus.js" defer></script>
+
+  <!-- Nghỉ một phút: eyes, or neck, shoulders and wrists (rest.js) -->
+  <dialog class="rest-dialog" id="restDialog" aria-labelledby="restTitle">
+    <div class="rest-stage" id="restStage"></div>
+    <div class="rest-words" aria-live="polite">
+      <h2 id="restTitle"></h2>
+      <p id="restSay"></p>
+    </div>
+    <div class="rest-track" aria-hidden="true"><i id="restBar"></i></div>
+    <div class="rest-actions">
+      <button type="button" id="restClose" autofocus></button>
+      <button type="button" id="restSwap"></button>
+    </div>
+  </dialog>
+  <script src="rest.js" defer></script>
 </body>
 </html>

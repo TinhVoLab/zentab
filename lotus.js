@@ -27,48 +27,51 @@
   const smooth = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
   const mix = (a, b, q) => a + (b - a) * q;
 
-  let svg = null, petals = [], pod = null, halo = null, core = null, fx = null, shown = null, glideTimer = 0;
+  let flower = null, svg = null, fx = null, shown = null, glideTimer = 0;
 
-  function build() {
-    svg = node('svg', { class: 'lotus', viewBox: '0 0 240 156', 'aria-hidden': 'true' });
+  // Draw one flower. `uid` keeps its gradients apart from another flower's on the same page.
+  function grow(uid) {
+    const petals = [];
+    let pod, core;
+    const svg = node('svg', { class: 'lotus', viewBox: '0 0 240 156', 'aria-hidden': 'true' });
     const defs = node('defs', {}, svg);
     // root → tip
     const TONES = { back: ['#f7d3dc', '#eba3b8', '#d97a98'], mid: ['#fde8ea', '#f3b9c8', '#e38aa5'], front: ['#fff6f3', '#f9d3dc', '#ee9fb5'] };
     for (const id in TONES) {
-      const g = node('linearGradient', { id: 'lotus-' + id, x1: 0, y1: 1, x2: 0, y2: 0 }, defs);
+      const g = node('linearGradient', { id: `${uid}-${id}`, x1: 0, y1: 1, x2: 0, y2: 0 }, defs);
       TONES[id].forEach((c, i) => node('stop', { offset: [0, 0.55, 1][i], 'stop-color': c }, g));
     }
     const glow = (id, stops) => {
       const g = node('radialGradient', { id }, defs);
       stops.forEach(([o, c, a]) => node('stop', { offset: o, 'stop-color': c, 'stop-opacity': a }, g));
     };
-    glow('lotus-halo', [[0, '#ffe3c2', 0.75], [0.35, '#f7b3c4', 0.36], [1, '#f2a0b7', 0]]);
-    glow('lotus-core', [[0, '#fff0b8', 0.95], [0.4, '#ffd977', 0.4], [1, '#ffd977', 0]]);
-    glow('lotus-leaf', [[0, '#6fae8f', 1], [0.6, '#3f7a63', 1], [1, '#24513f', 1]]);
-    const fade = node('linearGradient', { id: 'lotus-fade', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+    glow(uid + '-halo', [[0, '#ffe3c2', 0.75], [0.35, '#f7b3c4', 0.36], [1, '#f2a0b7', 0]]);
+    glow(uid + '-core', [[0, '#fff0b8', 0.95], [0.4, '#ffd977', 0.4], [1, '#ffd977', 0]]);
+    glow(uid + '-leaf', [[0, '#6fae8f', 1], [0.6, '#3f7a63', 1], [1, '#24513f', 1]]);
+    const fade = node('linearGradient', { id: uid + '-fade', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
     [[0, 0.42], [1, 0]].forEach(([o, a]) => node('stop', { offset: o, 'stop-color': '#fff', 'stop-opacity': a }, fade));
-    node('rect', { x: -10, y: 138, width: 260, height: 52, fill: 'url(#lotus-fade)' }, node('mask', { id: 'lotus-mirror', maskUnits: 'userSpaceOnUse', x: -10, y: 138, width: 260, height: 52 }, defs));
+    node('rect', { x: -10, y: 138, width: 260, height: 52, fill: `url(#${uid}-fade)` }, node('mask', { id: uid + '-mirror', maskUnits: 'userSpaceOnUse', x: -10, y: 138, width: 260, height: 52 }, defs));
 
-    halo = node('circle', { cx: 120, cy: 90, r: 98, fill: 'url(#lotus-halo)' }, svg);
+    const halo = node('circle', { cx: 120, cy: 90, r: 98, fill: `url(#${uid}-halo)` }, svg);
     // the flower's own image in the water: squashed, upside down, fading out
-    node('use', { href: '#lotus-flower', transform: 'translate(0 218) scale(1 -0.62)' }, node('g', { mask: 'url(#lotus-mirror)' }, svg));
+    node('use', { href: `#${uid}-flower`, transform: 'translate(0 218) scale(1 -0.62)' }, node('g', { mask: `url(#${uid}-mirror)` }, svg));
     node('ellipse', { class: 'lotus-water', cx: 120, cy: 138, rx: 112, ry: 14 }, svg);
     node('ellipse', { class: 'lotus-water faint', cx: 120, cy: 139, rx: 136, ry: 19 }, svg);
-    fx = node('g', { class: 'lotus-fx' }, svg);
+    const fx = node('g', { class: 'lotus-fx' }, svg);
     // leaf with a notch and veins
     const leaf = node('g', { class: 'lotus-pad' }, svg);
-    node('path', { d: 'M120 134L170 143.6A80 12 0 1 1 187 140.6Z', fill: 'url(#lotus-leaf)' }, leaf);
+    node('path', { d: 'M120 134L170 143.6A80 12 0 1 1 187 140.6Z', fill: `url(#${uid}-leaf)` }, leaf);
     for (let a = 20; a < 360; a += 24) {
       const t = a * Math.PI / 180;
       if (a > 20 && a < 50) continue;
       node('line', { x1: 120, y1: 134, x2: 120 + Math.cos(t) * 74, y2: 134 + Math.sin(t) * 11 }, leaf);
     }
 
-    const flower = node('g', { id: 'lotus-flower' }, svg);
+    const flower = node('g', { id: uid + '-flower' }, svg);
     for (const [angle, openLen, w, tone] of PETALS) {
       if (angle === 'pod') {
         pod = node('g', { class: 'lotus-pod' }, flower);
-        core = node('circle', { cx: 120, cy: 78, r: 44, fill: 'url(#lotus-core)' }, pod);
+        core = node('circle', { cx: 120, cy: 78, r: 44, fill: `url(#${uid}-core)` }, pod);
         for (let i = -7; i <= 7; i++) {
           const x = 120 + i * 4.3, y = 67 + Math.abs(i) * 1.5 + (i % 2 ? 3 : 0);
           node('path', { d: `M${120 + i * 1.8} 112Q${120 + i * 3.6} 92 ${x} ${y}` }, pod);
@@ -82,7 +85,7 @@
       const h = w / 2, L = LEN, el = node('g', { class: 'lotus-petal' }, flower);
       // rounded root, widest near the middle, a small pointed tip
       node('path', {
-        fill: `url(#lotus-${tone})`,
+        fill: `url(#${uid}-${tone})`,
         d: `M0 0C${-h * 0.95} ${-L * 0.05} ${-h * 1.3} ${-L * 0.46} ${-h * 0.8} ${-L * 0.74}C${-h * 0.5} ${-L * 0.9} ${-h * 0.14} ${-L * 0.94} 0 ${-L}C${h * 0.14} ${-L * 0.94} ${h * 0.5} ${-L * 0.9} ${h * 0.8} ${-L * 0.74}C${h * 1.3} ${-L * 0.46} ${h * 0.95} ${-L * 0.05} 0 0Z`,
       }, el);
       const veins = [-0.62, -0.32, 0, 0.32, 0.62].map(k => `M0 ${-L * 0.06}Q${h * k * 1.5} ${-L * 0.45} ${h * k * 0.62} ${-L * (0.9 - Math.abs(k) * 0.18)}`).join('');
@@ -90,7 +93,16 @@
       const reach = Math.abs(angle) / 80; // 0 = heart of the flower, 1 = outermost
       petals.push({ el, angle, openLen, delay: 0.5 * (1 - reach), budLen: 0.94 - 0.2 * reach, budWidth: tone === 'front' ? 0.8 : 0.72, budAngle: angle * (tone === 'front' ? 0.23 : 0.1) });
     }
-    box.prepend(svg);
+    // 0 = bud, 1 = full bloom
+    const pose = p => {
+      for (const { el, angle, openLen, delay, budLen, budWidth, budAngle } of petals) {
+        const q = smooth((p - delay) / 0.5);
+        el.style.transform = `translate(${BASE[0]}px, ${BASE[1]}px) rotate(${mix(budAngle, angle, q).toFixed(2)}deg) scale(${mix(budWidth, 1, q).toFixed(3)}, ${mix(budLen, openLen, q).toFixed(3)})`;
+      }
+      pod.style.opacity = smooth((p - 0.5) / 0.35).toFixed(2);
+      halo.style.opacity = mix(0.22, 0.85, p).toFixed(2);
+    };
+    return { svg, fx, pose };
   }
 
   // 0 = bud, 1 = full bloom
@@ -110,12 +122,7 @@
       glideTimer = setTimeout(() => svg.classList.remove('is-gliding'), 1700);
     }
     shown = p;
-    for (const { el, angle, openLen, delay, budLen, budWidth, budAngle } of petals) {
-      const q = smooth((p - delay) / 0.5);
-      el.style.transform = `translate(${BASE[0]}px, ${BASE[1]}px) rotate(${mix(budAngle, angle, q).toFixed(2)}deg) scale(${mix(budWidth, 1, q).toFixed(3)}, ${mix(budLen, openLen, q).toFixed(3)})`;
-    }
-    pod.style.opacity = smooth((p - 0.5) / 0.35).toFixed(2);
-    halo.style.opacity = mix(0.22, 0.85, p).toFixed(2);
+    flower.pose(p);
   }
 
   // The last second of a session: rings run out over the water and golden pollen rises.
@@ -141,13 +148,17 @@
   document.addEventListener('visibilitychange', () => { if (waiting) celebrate(); });
 
   function apply(on) {
-    if (on && !svg) build();
+    if (on && !svg) {
+      flower = grow('lotus');
+      ({ svg, fx } = flower);
+      box.prepend(svg);
+    }
     box.classList.toggle('is-lotus', on);
     shown = null;
     render();
   }
 
-  window.ZenLotus = { render, celebrate };
+  window.ZenLotus = { render, celebrate, grow };
   chrome.storage.sync.get('focusLotus', ({ focusLotus }) => {
     const on = focusLotus !== false; // the default; the ring is for those who turn it off
     if (toggle) toggle.checked = on;

@@ -225,5 +225,31 @@ ZenI18n.add({
   '{n} năm trước': '{n} years ago',
   'Tháng trước': 'A month ago',
   'Bạn thấy {mood}.': 'You felt {mood}.',
-  'Mở trang {date}': 'Open {date}'
+  'Mở trang {date}': 'Open {date}',
+
+  // ---- Nghỉ một phút (rest.js)
+  'Nghỉ một phút': 'Take a minute',
+  'Nhắc nghỉ mắt và giãn người': 'Remind me to rest my eyes and stretch',
+  'Một dòng nhỏ ở Trang chủ sau khoảng 45 phút ở máy. Không nhắc khi đang trong phiên tập trung.': 'One small line on Home after about 45 minutes at the computer. Never during a focus session.',
+  'Bạn ở máy khoảng {time} rồi.': 'About {time} at the computer.',
+  '{h} giờ': '{h} hr',
+  '{h} giờ {m} phút': '{h} hr {m} min',
+  'Nhìn xa 20 giây': 'Look away for 20 seconds',
+  'Giãn người 1 phút': 'Stretch for a minute',
+  'Đổi sang giãn người 1 phút': 'Stretch for a minute instead',
+  'Đổi sang nhìn xa 20 giây': 'Look away for 20 seconds instead',
+  'Nhìn ra xa': 'Look into the distance',
+  'Chọn một điểm cách chừng 6 mét, ngoài cửa sổ càng tốt. Có chuông khi hết 20 giây.': 'Pick something about 20 feet away, out of a window if you can. A bell rings after 20 seconds.',
+  'Nghiêng đầu sang trái': 'Tilt your head to the left',
+  'Thả lỏng vai, để tai gần về phía vai.': 'Let your shoulders drop and bring your ear towards one.',
+  'Rồi sang phải': 'Now to the right',
+  'Chậm thôi, thở đều.': 'Slowly, and keep breathing.',
+  'Nhún vai lên, rồi thả': 'Lift your shoulders, then let go',
+  'Hít vào khi nâng, thở ra khi thả.': 'Breathe in as they rise, out as they fall.',
+  'Gập cổ tay lên xuống': 'Bend your wrist up and down',
+  'Duỗi thẳng tay ra trước, lần lượt từng bên. Dừng nếu thấy đau.': 'Arm straight out in front, one side at a time. Stop if it hurts.',
+  'Xong rồi': 'All done',
+  'Chớp mắt vài cái rồi làm tiếp nhé.': 'Blink a few times, then carry on.',
+  'Người nhẹ hơn rồi, làm tiếp nhé.': 'That should feel lighter. Carry on.',
+  'Làm tiếp': 'Carry on'
 });
