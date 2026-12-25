@@ -1,6 +1,6 @@
-# Chrome Web Store — hồ sơ đăng ZenTab 1.5.0
+# Chrome Web Store — hồ sơ đăng ZenTab 1.6.0
 
-Gói tải lên: chạy `./scripts/package.sh` → `dist/zentab-1.5.0.zip`.
+Gói tải lên: chạy `./scripts/package.sh` → `dist/zentab-1.6.0.zip`.
 
 ## Thông tin cửa hàng (Store listing)
 
@@ -16,13 +16,13 @@ Biến tab mới thành góc tĩnh lặng: ý định mỗi ngày, Pomodoro, nh�
 **Mô tả chi tiết (vi):** — bản chữ thường để copy: `store/description-vi.txt`
 
 ```
-🆕 MỚI TRONG 1.5
-• Bông sen nở theo phiên: hoa mở dần từng cánh khi bạn tập trung, nở trọn khi xong phiên, rồi khép lại lúc nghỉ. Thích vòng tròn cũ? Đổi lại trong Cài đặt → Tập trung
-• Mỗi phiên hoàn thành trong ngày là một bông sen nhỏ
-• Bảng màu mới lấy từ hồ sen: hồng sen, xanh ngọc, vàng nhụy
-• Chữ có chân mới, hiển thị dấu tiếng Việt rõ và đẹp hơn trong nhật ký, ý định và câu nói mỗi ngày
-• Chế độ màu "Tự động" nay theo hình nền: nền tối dùng kính tối, nền sáng dùng kính sáng
-• Câu tiếng Anh văn phòng gọn trong một dòng, chọn theo thời điểm; bấm để chép
+🆕 MỚI TRONG 1.6
+• Nghỉ một phút: sau khoảng 45 phút ở máy, Trang chủ nhắc bạn nhìn xa 20 giây hoặc giãn cổ, vai, cổ tay trong một phút
+• Giờ tan làm: báo trước khi hết giờ, giúp bạn khép ngày và chọn việc đầu tiên cho sáng mai. Sáng hôm sau, việc đó đã đợi sẵn
+• Nhiệm vụ thành một danh sách gọn: tick, sửa tại chỗ, kéo để xếp thứ tự, bấm Tập trung để bắt đầu ngay
+• Trang chủ, AI Mentor và Thống kê thoáng hơn, nhường chỗ cho hình nền
+• Nhật ký tự lưu chắc chắn hơn, kể cả khi mở nhiều tab
+• Chín hình nền vẽ mới
 
 ZenTab biến tab mới thành một góc tĩnh lặng giúp bạn tập trung vào điều quan trọng nhất trong ngày.
 
@@ -36,16 +36,19 @@ Một bông sen nở dần theo phiên. Chọn độ dài phiên, nghỉ ngắn,
 Cuốn sổ lật trang thật, hai kiểu giấy, chấm tâm trạng, câu hỏi cuối ngày, tìm kiếm, #thẻ, xuất Markdown, in theo tháng và sao lưu. Câu nói của ngày hiện ngay trong sổ.
 
 ✅ NHIỆM VỤ, GHI CHÚ, THÓI QUEN, SƠ ĐỒ Ý TƯỞNG
-Xoá nhầm? Bấm hoàn tác.
+Danh sách việc gọn, một dòng một việc. Xoá nhầm? Bấm hoàn tác.
 
 💬 LỜI NHẮN & LỜI HỎI THĂM
 Câu nói đổi theo thời điểm trong ngày; giữ câu bạn thích, ẩn câu không hợp, tự thêm câu của riêng mình. Mỗi ngày một lời hỏi thăm nhẹ nhàng.
+
+👀 NGHỈ MẮT & GIÃN NGƯỜI
+Một lời nhắc nhỏ khi bạn đã ngồi lâu: nhìn xa 20 giây, hoặc một phút giãn cổ, vai, cổ tay. Tắt được trong Cài đặt.
 
 🌿 GÓC THƯ GIÃN
 Hít thở, bóp bóng xốp, vườn cát thiền, thả đèn hoa đăng, xếp đá cân bằng — mở rộng toàn khung khi cần. Âm thanh nền mưa, sóng, gió rừng tạo ngay trong trình duyệt, cùng một bản nhạc nền ZenTab bật trong Cài đặt.
 
 🪷 ẢNH NỀN
-Ảnh nền vẽ tay: trăng, sương, ba cảnh hồ sen (Sen sớm, Sen chiều, Sen ngọc), hoặc ảnh của riêng bạn. Chữ tự đổi độ tương phản theo ảnh.
+Mười lăm cảnh vẽ sẵn, hoặc ảnh của riêng bạn. Chữ tự đổi độ tương phản theo ảnh.
 
 ☯ LÁ SỐ TỬ VI & GIỜ HOÀNG ĐẠO
 Bát Tự, lá số Tử Vi, đại hạn, giờ hoàng đạo, âm lịch. Tính ngay trên máy.
@@ -106,13 +109,13 @@ A calm new tab for deep focus: daily intention, Pomodoro timer, journal, tasks a
 **Detailed description:** — plain text to copy: `store/description-en.txt`
 
 ```
-🆕 NEW IN 1.5
-• A lotus that blooms with your focus: it opens petal by petal as you work, reaches full bloom when the session ends, and folds again on your break. Prefer the ring? Switch back in Settings → Focus
-• Every session you finish today becomes a small lotus
-• A new palette taken from the pond: lotus pink, jade and stamen gold
-• A new serif typeface for the journal, your intention and the daily quote, with clear Vietnamese accents
-• "Automatic" appearance now follows the wallpaper: dark glass on dark scenes, light glass on light ones
-• Daily office English fits on one line and suits the moment; click it to copy
+🆕 NEW IN 1.6
+• Take a minute: after about 45 minutes at the computer, Home suggests looking away for 20 seconds or a one-minute stretch for neck, shoulders and wrists
+• End of workday: a heads-up before you finish, then a short wrap-up where you pick the first thing for tomorrow. It’s waiting for you in the morning
+• Tasks are now one light list: tick, edit in place, drag to reorder, press Focus to begin
+• Home, AI Mentor and Stats are calmer and leave more room for the wallpaper
+• The journal saves more reliably, even with several tabs open
+• Nine newly drawn wallpapers
 
 ZenTab turns every new tab into a quiet place to focus on what matters most today.
 
@@ -126,16 +129,19 @@ A lotus opens as you focus. Choose your session length, short and long breaks, f
 A notebook with real page turning, two paper styles, mood dots, an evening question, search, #tags, Markdown export, monthly printing and backup.
 
 ✅ TASKS, NOTES, HABITS, MIND MAP
-Deleted something by mistake? Undo it.
+A light list, one line per task. Deleted something by mistake? Undo it.
 
 💬 DAILY WORDS
 A quote that follows the time of day: keep the ones you love, hide the rest, add your own. Once a day, a gentle check-in asks how you are.
+
+👀 REST YOUR EYES & STRETCH
+A small reminder when you’ve been sitting for a while: look away for 20 seconds, or stretch your neck, shoulders and wrists for a minute. You can turn it off in Settings.
 
 🌿 A CORNER TO BREATHE
 Guided breathing, a squishy stress ball, a zen sand garden, floating lanterns and stone balancing, each able to fill the screen. Rain, waves and forest wind generated in the browser, plus an optional ZenTab music track.
 
 🪷 WALLPAPERS
-Hand-drawn scenes (moon, mist, three lotus ponds) or your own photo. Text adjusts its contrast to the image.
+Fifteen drawn scenes, or your own photo. Text adjusts its contrast to the image.
 
 ☯ ZI WEI ASTROLOGY & LUNAR CALENDAR
 Zi Wei (Tử Vi) chart, Four Pillars (BaZi), auspicious hours and the lunar date, calculated on your device.

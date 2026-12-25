@@ -1,10 +1,10 @@
-🆕 MỚI TRONG 1.5
-• Bông sen nở theo phiên: hoa mở dần từng cánh khi bạn tập trung, nở trọn khi xong phiên, rồi khép lại lúc nghỉ. Thích vòng tròn cũ? Đổi lại trong Cài đặt → Tập trung
-• Mỗi phiên hoàn thành trong ngày là một bông sen nhỏ
-• Bảng màu mới lấy từ hồ sen: hồng sen, xanh ngọc, vàng nhụy
-• Chữ có chân mới, hiển thị dấu tiếng Việt rõ và đẹp hơn trong nhật ký, ý định và câu nói mỗi ngày
-• Chế độ màu "Tự động" nay theo hình nền: nền tối dùng kính tối, nền sáng dùng kính sáng
-• Câu tiếng Anh văn phòng gọn trong một dòng, chọn theo thời điểm; bấm để chép
+🆕 MỚI TRONG 1.6
+• Nghỉ một phút: sau khoảng 45 phút ở máy, Trang chủ nhắc bạn nhìn xa 20 giây hoặc giãn cổ, vai, cổ tay trong một phút
+• Giờ tan làm: báo trước khi hết giờ, giúp bạn khép ngày và chọn việc đầu tiên cho sáng mai. Sáng hôm sau, việc đó đã đợi sẵn
+• Nhiệm vụ thành một danh sách gọn: tick, sửa tại chỗ, kéo để xếp thứ tự, bấm Tập trung để bắt đầu ngay
+• Trang chủ, AI Mentor và Thống kê thoáng hơn, nhường chỗ cho hình nền
+• Nhật ký tự lưu chắc chắn hơn, kể cả khi mở nhiều tab
+• Chín hình nền vẽ mới
 
 ZenTab biến tab mới thành một góc tĩnh lặng giúp bạn tập trung vào điều quan trọng nhất trong ngày.
 
@@ -18,16 +18,19 @@ Một bông sen nở dần theo phiên. Chọn độ dài phiên, nghỉ ngắn,
 Cuốn sổ lật trang thật, hai kiểu giấy, chấm tâm trạng, câu hỏi cuối ngày, tìm kiếm, #thẻ, xuất Markdown, in theo tháng và sao lưu. Câu nói của ngày hiện ngay trong sổ.
 
 ✅ NHIỆM VỤ, GHI CHÚ, THÓI QUEN, SƠ ĐỒ Ý TƯỞNG
-Xoá nhầm? Bấm hoàn tác.
+Danh sách việc gọn, một dòng một việc. Xoá nhầm? Bấm hoàn tác.
 
 💬 LỜI NHẮN & LỜI HỎI THĂM
 Câu nói đổi theo thời điểm trong ngày; giữ câu bạn thích, ẩn câu không hợp, tự thêm câu của riêng mình. Mỗi ngày một lời hỏi thăm nhẹ nhàng.
+
+👀 NGHỈ MẮT & GIÃN NGƯỜI
+Một lời nhắc nhỏ khi bạn đã ngồi lâu: nhìn xa 20 giây, hoặc một phút giãn cổ, vai, cổ tay. Tắt được trong Cài đặt.
 
 🌿 GÓC THƯ GIÃN
 Hít thở, bóp bóng xốp, vườn cát thiền, thả đèn hoa đăng, xếp đá cân bằng — mở rộng toàn khung khi cần. Âm thanh nền mưa, sóng, gió rừng tạo ngay trong trình duyệt, cùng một bản nhạc nền ZenTab bật trong Cài đặt.
 
 🪷 ẢNH NỀN
-Ảnh nền vẽ tay: trăng, sương, ba cảnh hồ sen (Sen sớm, Sen chiều, Sen ngọc), hoặc ảnh của riêng bạn. Chữ tự đổi độ tương phản theo ảnh.
+Mười lăm cảnh vẽ sẵn, hoặc ảnh của riêng bạn. Chữ tự đổi độ tương phản theo ảnh.
 
 ☯ LÁ SỐ TỬ VI & GIỜ HOÀNG ĐẠO
 Bát Tự, lá số Tử Vi, đại hạn, giờ hoàng đạo, âm lịch. Tính ngay trên máy.

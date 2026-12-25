@@ -6,11 +6,11 @@ fs.mkdirSync(OUT, { recursive: true });
 const only = process.argv.slice(2);
 const d = (off) => { const t = new Date(); t.setDate(t.getDate() + off); return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`; };
 (async () => {
-  fs.rmSync(S + '/profile', { recursive: true, force: true });
-  const ctx = await chromium.launchPersistentContext(S + '/profile', {
+  fs.rmSync(S + '/profile-' + LANG, { recursive: true, force: true });
+  const ctx = await chromium.launchPersistentContext(S + '/profile-' + LANG, {
     executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium-1223/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing',
-    headless: false, viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, locale: EN ? 'en-US' : 'vi-VN',
-    args: [`--disable-extensions-except=${S}/ext`, `--load-extension=${S}/ext`, '--window-position=-2400,0', EN ? '--lang=en-US' : '--lang=vi'],
+    headless: false, /* --headless=new below: extensions load, no window */ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, locale: EN ? 'en-US' : 'vi-VN',
+    args: [`--disable-extensions-except=${S}/ext`, `--load-extension=${S}/ext`, '--headless=new', EN ? '--lang=en-US' : '--lang=vi'],
   });
   const p = await ctx.newPage();
   await p.goto('chrome://newtab').catch(()=>{});
@@ -26,18 +26,17 @@ const d = (off) => { const t = new Date(); t.setDate(t.getDate() + off); return 
   await p.evaluate(({history, journal, pages, today, EN}) => new Promise(r => {
     chrome.storage.sync.set({ userName: EN ? 'Alex' : 'Minh',
       birth: { year: 1995, month: 8, day: 21, hour: 9, gender: 'male' },
-      // categories are stored ids (Vietnamese); the interface translates them
       tasks: EN ? [
-        { text: 'Finish the quarterly slides', done: false, createdAt: Date.now(), category: 'Công việc', time: '09:00' },
-        { text: 'Reply to client emails', done: true, createdAt: Date.now(), category: 'Công việc', time: '10:30' },
-        { text: 'Read 30 pages of "Deep Work"', done: false, createdAt: Date.now(), category: 'Phát triển bản thân', time: '20:00' },
-        { text: 'Walk for 20 minutes', done: true, createdAt: Date.now(), category: 'Phát triển bản thân', time: '12:30' } ] : [
-        { text: 'Hoàn thiện slide trình bày quý', done: false, createdAt: Date.now(), category: 'Công việc', time: '09:00' },
-        { text: 'Trả lời email khách hàng', done: true, createdAt: Date.now(), category: 'Công việc', time: '10:30' },
-        { text: 'Đọc 30 trang "Đắc nhân tâm"', done: false, createdAt: Date.now(), category: 'Phát triển bản thân', time: '20:00' },
-        { text: 'Đi bộ 20 phút', done: true, createdAt: Date.now(), category: 'Phát triển bản thân', time: '12:30' } ],
+        { text: 'Finish the quarterly slides', done: false, createdAt: Date.now() },
+        { text: 'Reply to client emails', done: true, createdAt: Date.now() },
+        { text: 'Read 30 pages of "Deep Work"', done: false, createdAt: Date.now() },
+        { text: 'Walk for 20 minutes', done: true, createdAt: Date.now() } ] : [
+        { text: 'Hoàn thiện slide trình bày quý', done: false, createdAt: Date.now() },
+        { text: 'Trả lời email khách hàng', done: true, createdAt: Date.now() },
+        { text: 'Đọc 30 trang "Đắc nhân tâm"', done: false, createdAt: Date.now() },
+        { text: 'Đi bộ 20 phút', done: true, createdAt: Date.now() } ],
       habits: EN ? [ { text: 'Drink enough water', done: true, date: today }, { text: 'Meditate 10 minutes', done: true, date: today }, { text: 'No scrolling after 10 pm', done: false, date: today } ] : [ { text: 'Uống đủ nước', done: true, date: today }, { text: 'Thiền 10 phút', done: true, date: today }, { text: 'Không lướt mạng sau 22h', done: false, date: today } ],
-      journal }, () => chrome.storage.local.set({ zenHintSeen: true, focusHistory: history, focusStats: { date: today, sessions: 2, minutes: 50 }, journalPages: pages }, r));
+      journal }, () => chrome.storage.local.set({ zenHintSeen: true, greetState: { date: today, milestones: [] }, focusHistory: history, focusStats: { date: today, sessions: 2, minutes: 50 }, journalPages: pages }, r));
   }), { history, journal, pages, today: d(0), EN });
 
   const shot = async (name, fn) => {
@@ -49,18 +48,31 @@ const d = (off) => { const t = new Date(); t.setDate(t.getDate() + off); return 
   const zen = (on) => p.evaluate(on => new Promise(r => chrome.storage.local.set({ zenActive: on }, r)), on);
   const tab = (t) => p.evaluate(t => document.querySelector(`.nav-item[data-tab="${t}"]`).click(), t);
 
-  await shot('home', async () => { await zen(true); await p.goto(p.url()); await p.waitForTimeout(1800); });
+  // 9:15 in the morning, after a while at the computer: the reminder to rest shows under the date
+  if (!only.length || only.includes('home')) {
+    await zen(true);
+    const at = new Date(); at.setHours(9, 15, 0, 0);
+    await p.evaluate(now => chrome.storage.local.set({ activeTab: 'home', restState: { date: '', start: now - 50 * 60000, last: now - 60000, asked: 0, skips: 0, next: 'eyes' } }), at.getTime());
+    const h = await ctx.newPage();
+    await h.clock.setFixedTime(at);
+    await h.goto(p.url()); await h.waitForTimeout(2500);
+    await h.screenshot({ path: `${OUT}/home.png` }); console.log('home');
+    await h.close();
+  }
   await shot('dashboard', async () => { await zen(false); await p.goto(p.url()); await p.waitForTimeout(1800); });
   await shot('focus', async () => { await zen(false); await p.goto(p.url()); await p.waitForTimeout(1500); await tab('focus'); });
   // The end of a session: full bloom, ripples and pollen, caught in the act
   await shot('bloom', async () => { await zen(false); await p.goto(p.url()); await p.waitForTimeout(1500); await tab('focus'); await p.waitForTimeout(600);
     await p.evaluate('timeLeft = 2; toggleTimer()'); await p.waitForTimeout(3200); });
   await shot('journal', async () => { await zen(false); await p.goto(p.url()); await p.waitForTimeout(1500); await tab('journal'); });
-  for (const act of ['lantern','stones','garden','breath']) await shot('relax-'+act, async () => {
+  for (const act of ['lantern-big','lantern','stones','garden','breath']) await shot('relax-'+act, async () => {
+    const big = act.endsWith('-big'); if (big) return scene('lantern', true); return scene(act, false);
+  });
+  async function scene(act, big) {
     await zen(false); await p.goto(p.url()); await p.waitForTimeout(1500); await tab('focus'); await p.waitForTimeout(500);
     await p.click('[data-mode="short"]'); await p.waitForTimeout(500);
     await p.evaluate(a => document.querySelector(`[data-relax-open="${a}"]`).click(), act); await p.waitForTimeout(1200);
-    if (process.env.BIG) { await p.click('#relaxSizeBtn'); await p.waitForTimeout(800); }
+    if (big) { await p.click('#relaxSizeBtn'); await p.waitForTimeout(800); }
     const box = await p.locator('.relax-pane:not([hidden]) .relax-stage').boundingBox().catch(()=>null);
     if (act === 'lantern') for (const w of (EN ? ['Deadline pressure', 'Words said in haste', 'Worry about tomorrow'] : ['Áp lực deadline', 'Một lời nói vội', 'Nỗi lo ngày mai'])) {
       await p.fill('.relax-pane:not([hidden]) input', w); await p.keyboard.press('Enter'); await p.waitForTimeout(1600);
@@ -74,7 +86,7 @@ const d = (off) => { const t = new Date(); t.setDate(t.getDate() + off); return 
       for (let t = 0; t <= 60; t++) await p.mouse.move(box.x+box.width*(0.15+0.7*t/60), box.y+box.height*(0.5+0.25*Math.sin(t/6)), { steps: 2 });
       await p.mouse.up(); }
     await p.waitForTimeout(2500);
-  });
+  }
   await shot('tuvi', async () => { await zen(false); await p.goto(p.url()); await p.waitForTimeout(1500); await tab('home'); await p.waitForTimeout(800); await p.evaluate(() => document.getElementById('openAstroDetailsBtn').click()); await p.waitForTimeout(1500); });
   await ctx.close();
 })();

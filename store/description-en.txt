@@ -1,10 +1,10 @@
-🆕 NEW IN 1.5
-• A lotus that blooms with your focus: it opens petal by petal as you work, reaches full bloom when the session ends, and folds again on your break. Prefer the ring? Switch back in Settings → Focus
-• Every session you finish today becomes a small lotus
-• A new palette taken from the pond: lotus pink, jade and stamen gold
-• A new serif typeface for the journal, your intention and the daily quote, with clear Vietnamese accents
-• "Automatic" appearance now follows the wallpaper: dark glass on dark scenes, light glass on light ones
-• Daily office English fits on one line and suits the moment; click it to copy
+🆕 NEW IN 1.6
+• Take a minute: after about 45 minutes at the computer, Home suggests looking away for 20 seconds or a one-minute stretch for neck, shoulders and wrists
+• End of workday: a heads-up before you finish, then a short wrap-up where you pick the first thing for tomorrow. It’s waiting for you in the morning
+• Tasks are now one light list: tick, edit in place, drag to reorder, press Focus to begin
+• Home, AI Mentor and Stats are calmer and leave more room for the wallpaper
+• The journal saves more reliably, even with several tabs open
+• Nine newly drawn wallpapers
 
 ZenTab turns every new tab into a quiet place to focus on what matters most today.
 
@@ -18,16 +18,19 @@ A lotus opens as you focus. Choose your session length, short and long breaks, f
 A notebook with real page turning, two paper styles, mood dots, an evening question, search, #tags, Markdown export, monthly printing and backup.
 
 ✅ TASKS, NOTES, HABITS, MIND MAP
-Deleted something by mistake? Undo it.
+A light list, one line per task. Deleted something by mistake? Undo it.
 
 💬 DAILY WORDS
 A quote that follows the time of day: keep the ones you love, hide the rest, add your own. Once a day, a gentle check-in asks how you are.
+
+👀 REST YOUR EYES & STRETCH
+A small reminder when you’ve been sitting for a while: look away for 20 seconds, or stretch your neck, shoulders and wrists for a minute. You can turn it off in Settings.
 
 🌿 A CORNER TO BREATHE
 Guided breathing, a squishy stress ball, a zen sand garden, floating lanterns and stone balancing, each able to fill the screen. Rain, waves and forest wind generated in the browser, plus an optional ZenTab music track.
 
 🪷 WALLPAPERS
-Hand-drawn scenes (moon, mist, three lotus ponds) or your own photo. Text adjusts its contrast to the image.
+Fifteen drawn scenes, or your own photo. Text adjusts its contrast to the image.
 
 ☯ ZI WEI ASTROLOGY & LUNAR CALENDAR
 Zi Wei (Tử Vi) chart, Four Pillars (BaZi), auspicious hours and the lunar date, calculated on your device.

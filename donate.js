@@ -2,8 +2,8 @@
 // The QR payload (NAPAS/EMVCo) is built here and drawn locally with qrcode.js, so
 // nothing is fetched and nobody is tracked. Any banking app can scan it.
 (function () {
-  // The section stays hidden if account is empty.
   const DONATE = {
+    enabled: false,           // hidden for now; set to true to bring the section back to Settings
     bankBin: '970436',        // NAPAS BIN of Vietcombank
     bankName: 'Vietcombank',
     account: '0071000815935',
@@ -18,7 +18,7 @@
   ];
 
   const section = document.getElementById('donateSection');
-  if (!section || !DONATE.bankBin || !DONATE.account) return;
+  if (!section || !DONATE.enabled || !DONATE.bankBin || !DONATE.account) return;
   section.hidden = false;
 
   const $ = id => document.getElementById(id);
