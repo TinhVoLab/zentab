@@ -1043,8 +1043,7 @@ function saveSettingsGroup(group) {
     forgetGeminiModels();
     chrome.storage.sync.set({ geminiKey: document.getElementById('geminiKey').value.trim() }, () => {
       renderAll(true);
-      refreshAiStatus();
-      loadAiChatHistory();
+      initAiView();
       flashSettingsSaved();
     });
   } else if (group === 'avatar') {
@@ -1071,7 +1070,7 @@ function saveSettingsGroup(group) {
     const { state, birth } = readBirthFields();
     birthDateFields.forEach(el => el.removeAttribute('aria-invalid'));
     if (state === 'partial') return;
-    const done = () => { renderAll(true); loadAiChatHistory(); initQuickActionChips(); flashSettingsSaved(); };
+    const done = () => { renderAll(true); initAiView(); flashSettingsSaved(); };
     if (state === 'complete') chrome.storage.sync.set({ birth }, done);
     else chrome.storage.sync.remove(['birth', 'dailyInsightCache'], () => chrome.storage.local.remove('dailyInsightCache', done));
   }
@@ -2244,7 +2243,6 @@ function applyTimerDurations(next) {
   updateTimerDisplay();
   const startLabel = document.querySelector('#startFocusFromIntention span');
   if (startLabel) startLabel.textContent = t('Bắt đầu {n} phút tập trung', { n: timerDurations.pomodoro });
-  if (typeof initQuickActionChips === 'function' && document.getElementById('chatQuickChips')?.children.length) initQuickActionChips();
 }
 
 function updateTimerDisplay() {
@@ -2304,8 +2302,6 @@ function toggleTimerUIEffects(isPlaying) {
   
   // CSS dims the surrounding chrome while a focus session runs
   document.documentElement.classList.toggle('timer-is-running', isPlaying);
-  const drawerBtn = document.getElementById('drawerFocusBtn');
-  if (drawerBtn) drawerBtn.textContent = isPlaying ? t('Mở màn Tập trung') : t('▶ Bắt đầu phiên');
   document.documentElement.dataset.timerMode = timerMode;
   if (!isPlaying) document.title = 'ZenTab';
   updateFocusMeta();
@@ -2402,11 +2398,6 @@ updateTimerDisplay(); // first paint: the reset button starts out disabled
 chrome.storage.sync.get('timerDurations', ({ timerDurations: saved }) => { if (saved) applyTimerDurations(saved); });
 
 // Drawer launcher: start a session (or return to the running one) in the Focus view
-document.getElementById('drawerFocusBtn')?.addEventListener('click', () => {
-  document.getElementById('closeRightDrawerBtn')?.click();
-  if (isTimerRunning) switchTab('focus');
-  else startFocusSession();
-});
 
 // ---- Quotes Carousel & Audio Player ----
 let currentQuoteId = null;
@@ -3017,79 +3008,6 @@ function setupTaskPage() {
 }
 
 // ---------------- VIEW 4: AI MENTOR CONTROLLER ----------------
-function initAiView() {
-  const contextBody = document.getElementById('aiContextInfo');
-  if (contextBody) {
-    const zodiacSource = document.getElementById('zodiacInfo');
-    const astroDateTitle = document.getElementById('astroDateTitle');
-    const astroDateSub = document.getElementById('astroDateSub');
-    const tuviInfo = document.getElementById('tuviInfo');
-    
-    let html = '';
-    
-    html += `<div class="context-section">
-      <div class="context-section-title">${t('Ngày hiện tại')}</div>
-      <div style="font-weight:500;font-size:13px">${astroDateTitle ? astroDateTitle.textContent : 'Bính Tý'}</div>
-      <div style="font-size:11px;color:var(--text-muted);margin-top:2px">${astroDateSub ? astroDateSub.textContent : ''}</div>
-    </div>`;
-    
-    if (zodiacSource && zodiacSource.innerHTML.trim() !== '') {
-      html += `<div class="context-section">
-        <div class="context-section-title">${t('Bản mệnh chiêm tinh')}</div>
-        <div class="context-astro-content" style="font-size:11px;display:flex;flex-direction:column;gap:6px;color:var(--text-dim)">
-          ${zodiacSource.innerHTML}
-        </div>
-      </div>`;
-    }
-
-    if (tuviInfo && tuviInfo.innerHTML.trim() !== '') {
-      html += `<div class="context-section">
-        <div class="context-section-title">${t('Cung mệnh & lá số')}</div>
-        <div class="context-astro-content" style="font-size:11px;display:flex;flex-direction:column;gap:6px;color:var(--text-dim)">
-          ${tuviInfo.innerHTML}
-        </div>
-      </div>`;
-    }
-    
-    const todoTasks = tasks.filter(t => !t.done);
-    const completedTasks = tasks.filter(t => t.done);
-    html += `<div class="context-section">
-      <div class="context-section-title">${t('Nhiệm vụ hôm nay')}</div>
-      <div style="font-size:11px;display:flex;flex-direction:column;gap:6px">
-        <div style="font-weight:400;margin-bottom:2px">${t('Cần làm ({n}):', { n: todoTasks.length })}</div>
-        ${todoTasks.length === 0 ? `<div style="font-style:italic;color:var(--text-muted)">${t('Không có việc chưa hoàn thành.')}</div>` : 
-          todoTasks.map((task, idx) => `
-            <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.02);padding:4px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04)">
-              <span style="flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;" title="${escapeHtml(task.text)}">${escapeHtml(task.text)}</span>
-              <button class="task-astro-btn" data-task="${escapeHtml(task.text)}" title="${t('Tư vấn Giờ Hoàng Đạo')}">☯</button>
-            </div>
-          `).join('')
-        }
-        <div style="margin-top:4px;color:var(--text-muted)">${t('Đã xong:')} <strong style="color:var(--text)">${completedTasks.length}</strong></div>
-      </div>
-    </div>`;
-    
-    contextBody.innerHTML = html;
-    
-    // Bind listeners to task-astro-btn
-    setTimeout(() => {
-      const decomBtns = contextBody.querySelectorAll('.task-astro-btn');
-      decomBtns.forEach(btn => {
-        btn.onclick = () => {
-          const taskName = btn.dataset.task;
-          const prompt = t('Dựa trên lá số Tử Vi của tôi và ngày hôm nay, hãy tư vấn chọn Giờ Hoàng Đạo cát lành nhất để thực hiện công việc này: "{task}". Hãy chỉ ra cách làm việc hanh thông theo chiêm tinh và tránh các hạn xấu.', { task: taskName });
-          sendUserMessage(prompt);
-        };
-      });
-    }, 100);
-  }
-  
-  refreshAiStatus();
-  loadAiChatHistory();
-  setupChatInputField();
-  initQuickActionChips();
-}
-
 function parseMarkdownToHtml(text) {
   if (!text) return '';
   let escaped = escapeHtml(text);
@@ -3127,209 +3045,171 @@ function parseMarkdownToHtml(text) {
   return finalHtml;
 }
 
-function initQuickActionChips() {
-  const chipsContainer = document.getElementById('chatQuickChips');
-  if (!chipsContainer) return;
-  
-  chrome.storage.sync.get('birth', ({ birth }) => {
+// The talk is kept in chatLog and drawn from it, so leaving the page while an answer is on
+// its way loses nothing: the answer is stored, and shown on return.
+const CHAT_KEEP = 30; // messages
+let chatLog = [], chatPending = false, chatError = null, mentorReady = false, mentorHasChart = false;
+
+async function initAiView() {
+  const [{ geminiKey, birth }, { aiChatHistory }] = await Promise.all([
+    chrome.storage.sync.get(['geminiKey', 'birth']), chrome.storage.local.get('aiChatHistory')
+  ]);
+  mentorReady = !!geminiKey;
+  mentorHasChart = !!birth;
+  if (!chatPending) chatLog = aiChatHistory || [];
+  renderMentor();
+}
+
+function renderMentor() {
+  const $ = id => document.getElementById(id);
+  const open = tasks.filter(x => !x.done).length;
+  // Only what it can really see
+  $('mentorSees').textContent = [
+    ...(mentorHasChart ? [$('astroDateTitle').textContent, $('nhPill').textContent] : []),
+    open ? t('Còn {n} việc', { n: open }) : t('Chưa có việc nào')
+  ].join(' · ');
+
+  const empty = !chatLog.length;
+  $('mentor').classList.toggle('is-empty', empty);
+  $('mentorHello').hidden = !empty;
+  $('mentorSetup').hidden = mentorReady;
+  $('mentorAsk').hidden = !mentorReady;
+  $('mentorIdeas').hidden = !mentorReady || !empty;
+  $('mentorNew').hidden = empty || chatPending;
+  $('mentorSend').disabled = chatPending;
+
+  const thread = $('mentorThread');
+  thread.hidden = empty;
+  const bubbles = chatLog.map(({ role, text }) => {
+    const el = document.createElement('div');
+    el.className = `mentor-msg ${role === 'user' ? 'is-mine' : 'is-ai'}`;
+    el.dataset.noI18n = '';
+    if (role === 'user') el.textContent = text;
+    else el.innerHTML = parseMarkdownToHtml(text);
+    return el;
+  });
+  if (chatPending) {
+    const el = document.createElement('div');
+    el.className = 'mentor-msg is-ai is-waiting';
+    el.setAttribute('aria-label', t('Đang suy nghĩ...'));
+    el.innerHTML = '<span class="dot-typing"><span></span><span></span><span></span></span>';
+    bubbles.push(el);
+  } else if (mentorReady && chatLog.at(-1)?.role === 'user') {
+    const el = document.createElement('div');
+    el.className = 'mentor-msg is-ai is-error';
+    el.textContent = chatError?.message || t('Câu này chưa được trả lời.');
+    const again = document.createElement('button');
+    again.type = 'button';
+    again.className = 'mentor-key';
+    again.textContent = chatError?.badKey ? t('Kiểm tra API key') : t('Thử lại');
+    again.onclick = chatError?.badKey ? () => { chatError = null; renderMentor(); openSettingsAt('geminiKey'); } : answerChat;
+    el.append(again);
+    bubbles.push(el);
+  }
+  thread.replaceChildren(...bubbles);
+  // A long answer is read from its first line, so stop there and not at its end
+  const last = thread.lastElementChild;
+  if (last) thread.scrollTop = Math.min(thread.scrollHeight, last.offsetTop - thread.offsetTop - 60);
+  renderMentorIdeas();
+}
+
+function renderMentorIdeas() {
+  const n = timerDurations.pomodoro;
   // Work first; the astrology prompt only appears once there is a chart to read
-  const chipsData = [
-    { text: t('Dựa trên danh sách nhiệm vụ của tôi, hãy sắp xếp thứ tự ưu tiên cho hôm nay và chia thành các phiên Pomodoro {n} phút.', { n: timerDurations.pomodoro }), label: t('🗂 Lên kế hoạch hôm nay') },
-    { text: t('Việc nào trong danh sách của tôi đang lớn hoặc khó bắt đầu nhất? Hãy chia nó thành các bước nhỏ, mỗi bước làm được trong một phiên {n} phút.', { n: timerDurations.pomodoro }), label: t('✂️ Chia nhỏ việc khó') },
-    { text: t('Nếu hôm nay tôi chỉ làm được một việc, đó nên là việc gì và vì sao?'), label: t('🎯 Việc quan trọng nhất') },
-    birth
-      ? { text: t('Theo lá số của tôi, hôm nay cát hung thế nào và giờ nào hợp để làm việc cần tập trung cao?'), label: t('🔮 Cát hung hôm nay') }
-      : { text: t('Tôi đang trì hoãn và khó tập trung. Gợi ý cho tôi một cách bắt đầu ngay trong 2 phút.'), label: t('🌱 Vượt trì hoãn') }
+  const ideas = [
+    [t('Lên kế hoạch hôm nay'), t('Dựa trên danh sách nhiệm vụ của tôi, hãy sắp xếp thứ tự ưu tiên cho hôm nay và chia thành các phiên Pomodoro {n} phút.', { n })],
+    [t('Chia nhỏ việc khó'), t('Việc nào trong danh sách của tôi đang lớn hoặc khó bắt đầu nhất? Hãy chia nó thành các bước nhỏ, mỗi bước làm được trong một phiên {n} phút.', { n })],
+    [t('Chọn việc quan trọng nhất'), t('Nếu hôm nay tôi chỉ làm được một việc, đó nên là việc gì và vì sao?')],
+    mentorHasChart
+      ? [t('Xem giờ tốt hôm nay'), t('Theo lá số của tôi, hôm nay cát hung thế nào và giờ nào hợp để làm việc cần tập trung cao?')]
+      : [t('Vượt trì hoãn'), t('Tôi đang trì hoãn và khó tập trung. Gợi ý cho tôi một cách bắt đầu ngay trong 2 phút.')]
   ];
-  
-  chipsContainer.innerHTML = chipsData.map(chip => `
-    <div class="quick-chip" data-prompt="${escapeHtml(chip.text)}">
-      ${chip.label}
-    </div>
-  `).join('');
-  
-  chipsContainer.querySelectorAll('.quick-chip').forEach(chipEl => {
-    chipEl.onclick = () => {
-      // Without a key there is nobody to answer: go straight to where the key goes
-      if (document.querySelector('.ai-chat-board')?.classList.contains('needs-key')) return openSettingsAt('geminiKey');
-      sendUserMessage(chipEl.dataset.prompt);
+  document.getElementById('mentorIdeas').replaceChildren(...ideas.map(([label, prompt]) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = label;
+    btn.onclick = () => sendUserMessage(prompt);
+    return btn;
+  }));
+}
+
+function saveChat() {
+  chatLog = chatLog.slice(-CHAT_KEEP);
+  return chrome.storage.local.set({ aiChatHistory: chatLog }).catch(e => console.warn('ZenTab: chat not saved,', e.message));
+}
+
+function sendUserMessage(text) {
+  text = text.trim();
+  if (!text || chatPending || !mentorReady) return false;
+  chatLog.push({ role: 'user', text });
+  saveChat();
+  answerChat();
+  return true;
+}
+
+// Answer the last question in the log
+async function answerChat() {
+  chatPending = true;
+  chatError = null;
+  renderMentor();
+  try {
+    chatLog.push({ role: 'model', text: await askGemini(chatLog) });
+    await saveChat();
+  } catch (e) {
+    console.warn('ZenTab: AI Mentor,', e.message);
+    chatError = {
+      badKey: [400, 401, 403].includes(e.status),
+      message: [400, 401, 403].includes(e.status) ? t('Gemini không nhận API key này.')
+        : e.status === 429 ? t('Đã hết lượt hỏi miễn phí lúc này. Chờ một chút rồi thử lại nhé.')
+        : !e.status && !navigator.onLine ? t('Bạn đang ngoại tuyến.')
+        : t('Chưa kết nối được với Gemini.')
     };
-  });
-  });
+  }
+  chatPending = false;
+  renderMentor();
 }
 
-// Status + greeting only claim what the mentor actually has access to
-function refreshAiStatus() {
-  const statusEl = document.querySelector('.ai-status');
-  if (!statusEl) return;
-  chrome.storage.sync.get('geminiKey', (data) => {
-    const ready = !!data.geminiKey;
-    statusEl.textContent = ready ? t('Sẵn sàng') : t('Chưa kết nối');
-    statusEl.classList.toggle('offline', !ready);
-    document.querySelector('.ai-chat-board')?.classList.toggle('needs-key', !ready);
-    const field = document.getElementById('chatInputField');
-    if (field) field.placeholder = ready ? t('Hỏi AI Mentor về công việc hôm nay...') : t('Thêm API key để bắt đầu trò chuyện…');
-  });
+async function askGemini(log) {
+  const { geminiKey } = await chrome.storage.sync.get('geminiKey');
+  const contents = [
+    { role: 'user', parts: [{ text: buildAiPromptContext() }] },
+    { role: 'model', parts: [{ text: 'Đã hiểu bối cảnh và danh sách công việc. Sẵn sàng hỗ trợ bạn.' }] },
+    ...log.map(({ role, text }) => ({ role: role === 'user' ? 'user' : 'model', parts: [{ text }] }))
+  ];
+  let res;
+  for (const model of await getGeminiModels(geminiKey)) {
+    res = await fetch(`${GEMINI_API}/models/${model}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': geminiKey },
+      body: JSON.stringify({ contents, generationConfig: { temperature: 0.7, maxOutputTokens: 4096 } })
+    });
+    if (res.status !== 404) break; // only a missing model is worth trying the next one
+    forgetGeminiModels();
+  }
+  if (!res?.ok) throw Object.assign(new Error(`Gemini ${res?.status || 'no model'}`), { status: res?.status });
+  const parts = (await res.json()).candidates?.[0]?.content?.parts || [];
+  const reply = parts.filter(p => !p.thought).map(p => p.text || '').join('').trim();
+  if (!reply) throw new Error('Empty answer');
+  return reply;
 }
 
-function renderAiGreeting(thread) {
-  chrome.storage.sync.get(['geminiKey', 'birth'], (data) => {
-    const bubble = document.createElement('div');
-    bubble.className = 'chat-bubble ai';
-    if (!data.geminiKey) {
-      bubble.innerHTML = parseMarkdownToHtml(t('Xin chào! Để trò chuyện, AI Mentor cần một **Gemini API key** (miễn phí, lấy trong 1 phút).')) +
-        `<button type="button" class="glass-btn ai-setup-btn">${t('Thêm API key')}</button>`;
-      bubble.querySelector('.ai-setup-btn').onclick = () => openSettingsAt('geminiKey');
-    } else {
-      const sources = data.birth ? t('danh sách nhiệm vụ hôm nay và lá số Tử Vi của bạn') : t('danh sách nhiệm vụ hôm nay của bạn');
-      bubble.innerHTML = parseMarkdownToHtml(t('Xin chào! Tôi là **AI Mentor**. Tôi có thể xem {sources} để giúp bạn lên kế hoạch và giữ tập trung. Bạn cần gì nào?', { sources }));
-    }
-    thread.innerHTML = '';
-    thread.appendChild(bubble);
+(function setupMentor() {
+  const input = document.getElementById('mentorInput');
+  const send = () => { if (sendUserMessage(input.value)) input.value = ''; };
+  document.getElementById('mentorAsk').addEventListener('submit', e => { e.preventDefault(); send(); });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
   });
-}
-
-function loadAiChatHistory() {
-  const thread = document.getElementById('chatMessagesThread');
-  if (!thread) return;
-  
-  chrome.storage.local.get('aiChatHistory', (data) => {
-    const history = data.aiChatHistory || [];
-    if (history.length === 0) {
-      renderAiGreeting(thread);
-      return;
-    }
-    
-    thread.innerHTML = history.map(msg => `
-      <div class="chat-bubble ${msg.role === 'user' ? 'user' : 'ai'}">${msg.role === 'user' ? escapeHtml(msg.text) : parseMarkdownToHtml(msg.text)}</div>
-    `).join('');
-    
-    thread.scrollTop = thread.scrollHeight;
+  document.getElementById('mentorKey').addEventListener('click', () => openSettingsAt('geminiKey'));
+  document.getElementById('mentorNew').addEventListener('click', () => {
+    const before = chatLog;
+    const show = log => { chatLog = log; chatError = null; saveChat(); renderMentor(); };
+    show([]);
+    input.focus();
+    // Anything said since stays, after what is brought back
+    zenToast(t('Đã xoá cuộc trò chuyện cũ'), { actionLabel: t('Hoàn tác'), onAction: () => { if (!chatPending) show([...before, ...chatLog]); } });
   });
-}
-
-function setupChatInputField() {
-  const inputEl = document.getElementById('chatInputField');
-  const sendBtn = document.getElementById('chatSendBtn');
-  
-  if (!inputEl || !sendBtn) return;
-  
-  const newInput = inputEl.cloneNode(true);
-  inputEl.parentNode.replaceChild(newInput, inputEl);
-  
-  const handleSend = () => {
-    const text = newInput.value.trim();
-    if (!text) return;
-    
-    sendUserMessage(text);
-    newInput.value = '';
-  };
-  
-  newInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') handleSend();
-  });
-  
-  sendBtn.onclick = handleSend;
-}
-
-async function sendUserMessage(text) {
-  const thread = document.getElementById('chatMessagesThread');
-  if (!thread) return;
-  
-  const userBubble = document.createElement('div');
-  userBubble.className = 'chat-bubble user';
-  userBubble.textContent = text;
-  thread.appendChild(userBubble);
-  thread.scrollTop = thread.scrollHeight;
-  
-  const loadingId = 'ai-loading-' + Date.now();
-  const loadingBubble = document.createElement('div');
-  loadingBubble.className = 'chat-bubble ai loading';
-  loadingBubble.id = loadingId;
-  loadingBubble.innerHTML = `${t('Đang suy nghĩ...')} <div class="dot-typing"><span></span><span></span><span></span></div>`;
-  thread.appendChild(loadingBubble);
-  thread.scrollTop = thread.scrollHeight;
-  
-  saveChatBubble('user', text);
-  
-  chrome.storage.sync.get('geminiKey', async (data) => {
-    const apiKey = data.geminiKey;
-    const loadingEl = document.getElementById(loadingId);
-    
-    if (!apiKey) {
-      if (loadingEl) {
-        loadingEl.className = 'chat-bubble ai';
-        loadingEl.innerHTML = parseMarkdownToHtml(t('Cần **Gemini API key** để trả lời. Thêm key trong Cài đặt rồi gửi lại câu hỏi nhé.')) +
-          `<button type="button" class="glass-btn ai-setup-btn">${t('Thêm API key')}</button>`;
-        loadingEl.querySelector('.ai-setup-btn').onclick = () => openSettingsAt('geminiKey');
-      }
-      return;
-    }
-    
-    try {
-      const chatHistory = await getRecentChatHistory();
-      
-      // Prevent race condition: ensure the current user message is always present in the history payload
-      if (chatHistory.length === 0 || chatHistory[chatHistory.length - 1].text !== text) {
-        chatHistory.push({ role: 'user', text: text });
-      }
-
-      const promptContext = buildAiPromptContext();
-      
-      const contents = [];
-      contents.push({ role: 'user', parts: [{ text: promptContext }] });
-      contents.push({ role: 'model', parts: [{ text: 'Đã hiểu bối cảnh lá số và danh sách công việc. Sẵn sàng hỗ trợ gia chủ hành sự.' }] });
-      
-      chatHistory.forEach(msg => {
-        contents.push({
-          role: msg.role === 'user' ? 'user' : 'model',
-          parts: [{ text: msg.text }]
-        });
-      });
-      
-      let res = null;
-      for (const model of await getGeminiModels(apiKey)) {
-        res = await fetch(`${GEMINI_API}/models/${model}:generateContent`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-          body: JSON.stringify({
-            contents,
-            generationConfig: { temperature: 0.7, maxOutputTokens: 4096 }
-          })
-        });
-        if (res.ok) break;
-        if (res.status === 404) forgetGeminiModels();
-        else break; // only a missing model is worth trying the next one
-      }
-      
-      if (!res || !res.ok) {
-        throw new Error(`API error: ${res ? res.status : 'no model'}`);
-      }
-      
-      const resData = await res.json();
-      const reply = resData?.candidates?.[0]?.content?.parts?.[0]?.text || t('Tôi chưa hội tụ đủ tinh tú để trả lời lúc này, bạn vui lòng hỏi lại nhé.');
-      
-      if (loadingEl) {
-        loadingEl.parentNode.removeChild(loadingEl);
-      }
-      
-      const aiBubble = document.createElement('div');
-      aiBubble.className = 'chat-bubble ai';
-      aiBubble.innerHTML = parseMarkdownToHtml(reply);
-      thread.appendChild(aiBubble);
-      thread.scrollTop = thread.scrollHeight;
-      
-      saveChatBubble('model', reply);
-      
-    } catch (err) {
-      console.error('ZenTab AI Chat error:', err);
-      if (loadingEl) {
-        loadingEl.className = 'chat-bubble ai';
-        loadingEl.innerHTML = parseMarkdownToHtml(t('Gặp lỗi trong quá trình kết nối với máy chủ chiêm tinh. Vui lòng kiểm tra lại **API Key** hoặc mạng internet của bạn.'));
-      }
-    }
-  });
-}
+})();
 
 function buildAiPromptContext() {
   const hasChart = !!document.getElementById('zodiacInfo')?.innerHTML.trim();
@@ -3362,27 +3242,11 @@ ${ZenI18n.lang === 'en'
   : 'Xưng "mình", gọi người dùng là "bạn". Trả lời bằng tiếng Việt, dưới 250 từ, dùng gạch đầu dòng khi liệt kê, kết thúc bằng một bước cụ thể có thể làm ngay.'}${ZenI18n.aiLang()}`;
 }
 
-function saveChatBubble(role, text) {
-  chrome.storage.local.get('aiChatHistory', (data) => {
-    const history = data.aiChatHistory || [];
-    history.push({ role, text });
-    if (history.length > 30) history.shift();
-    chrome.storage.local.set({ aiChatHistory: history });
-  });
-}
-
 // ---------------- VIEW 5: STATS CONTROLLER ----------------
 function initStatsView() {
   const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   const today = new Date();
   const todayStr = getDateStr(today);
-
-  // Tasks
-  const completedCount = tasks.filter(t => t.done).length;
-  setText('statsTasksDone', completedCount);
-  setText('statsTasksTotal', ` / ${tasks.length}`);
-  setText('statsTasksSub', tasks.length === 0 ? t('Chưa có nhiệm vụ')
-    : completedCount === tasks.length ? t('Xong hết rồi, tuyệt!') : t('Còn {n} việc', { n: tasks.length - completedCount }));
 
   // Focus: today, streak, last 7 days
   getFocusHistory((history) => {
@@ -3391,7 +3255,7 @@ function initStatsView() {
     setText('statsFocusToday', todayFocus.minutes);
     chrome.storage.local.get('relaxStats', ({ relaxStats }) => {
       const relaxed = relaxStats && relaxStats.date === todayStr ? relaxStats.count : 0;
-      setText('statsFocusSessions', (todayFocus.sessions ? t('{n} phiên Pomodoro', { n: todayFocus.sessions }) : t('Chưa có phiên nào')) +
+      setText('statsSub', (todayFocus.sessions ? t('Hôm nay {n} phiên', { n: todayFocus.sessions }) : t('Hôm nay chưa có phiên nào')) +
         (relaxed ? ' · ' + t('{n} lần nghỉ thư giãn', { n: relaxed }) : ''));
     });
 
@@ -3401,8 +3265,6 @@ function initStatsView() {
     if (!minutesOn(d)) d.setDate(d.getDate() - 1);
     while (minutesOn(d) > 0) { streak++; d.setDate(d.getDate() - 1); }
     setText('statsStreak', streak);
-    setText('statsStreakSub', streak === 0 ? t('Hoàn thành 1 phiên để bắt đầu chuỗi')
-      : todayFocus.minutes ? t('Giữ vững nhé!') : t('Tập trung hôm nay để giữ chuỗi'));
 
     const days = [];
     for (let i = 6; i >= 0; i--) {
@@ -3410,7 +3272,7 @@ function initStatsView() {
       days.push({ date: day, minutes: minutesOn(day), isToday: i === 0 });
     }
     const weekTotal = days.reduce((sum, x) => sum + x.minutes, 0);
-    setText('statsWeekTotal', weekTotal ? t('Tổng {n} phút', { n: weekTotal }) : '');
+    setText('statsWeekTotal', weekTotal ? t('7 ngày qua: {n} phút', { n: weekTotal }) : '');
     renderWeekChart(days);
   });
 
@@ -3419,13 +3281,11 @@ function initStatsView() {
     const el = document.getElementById('statsIntentions');
     if (!el) return;
     const answered = (data.journal || []).filter(e => e.honored === true || e.honored === false);
-    if (answered.length === 0) {
-      el.innerHTML = `<p class="stats-empty">${t('Đặt ý định ở Trang chủ mỗi sáng. Hôm sau ZenTab sẽ hỏi bạn đã làm được chưa.')}</p>`;
-      return;
-    }
+    el.hidden = !answered.length;
+    if (el.hidden) return;
     const kept = answered.filter(e => e.honored).length;
     const pct = Math.round(kept / answered.length * 100);
-    const recent = answered.slice(0, 7).map(e => `
+    const recent = answered.slice(0, 5).map(e => `
       <li class="intent-row">
         <span class="intent-mark ${e.honored ? 'kept' : ''}" aria-label="${e.honored ? t('Đã làm được') : t('Chưa làm được')}">${e.honored ? '✓' : '–'}</span>
         <span class="intent-text">${escapeHtml(e.entry)}</span>
@@ -3434,26 +3294,6 @@ function initStatsView() {
     el.innerHTML = `
       <div class="intent-summary">${t('<strong>{kept}/{total}</strong> ý định đã làm được <span>({pct}%)</span>', { kept, total: answered.length, pct })}</div>
       <ul class="intent-list">${recent}</ul>`;
-  });
-
-  // Habits today
-  const habitsListEl = document.getElementById('statsHabitsList');
-  chrome.storage.sync.get('habits', (data) => {
-    const currentHabits = data.habits || defaultHabits(todayStr);
-    if (!habitsListEl) return;
-    if (currentHabits.length === 0) {
-      habitsListEl.innerHTML = `<p class="stats-empty">${t('Chưa có thói quen. Thêm trong Tập trung &amp; Tiện ích → Thói quen.')}</p>`;
-      return;
-    }
-    const done = currentHabits.filter(h => h.done && h.date === todayStr).length;
-    habitsListEl.innerHTML = `<div class="intent-summary">${t('<strong>{done}/{total}</strong> thói quen hôm nay', { done, total: currentHabits.length })}</div>` +
-      currentHabits.map(h => {
-        const isDone = h.done && h.date === todayStr;
-        return `<div class="intent-row">
-          <span class="intent-mark ${isDone ? 'kept' : ''}" aria-label="${isDone ? t('Đã làm') : t('Chưa làm')}">${isDone ? '✓' : ''}</span>
-          <span class="intent-text">${escapeHtml(h.text)}</span>
-        </div>`;
-      }).join('');
   });
 }
 
@@ -3489,14 +3329,6 @@ function renderWeekChart(days) {
 }
 
 document.getElementById('statsWeekStart')?.addEventListener('click', () => switchTab('focus'));
-
-function getRecentChatHistory() {
-  return new Promise((resolve) => {
-    chrome.storage.local.get('aiChatHistory', (data) => {
-      resolve(data.aiChatHistory || []);
-    });
-  });
-}
 
 // ---- Ambient Sound Selector Controller ----
 function updateCustomAudioOption(url) {

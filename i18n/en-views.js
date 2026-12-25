@@ -5,7 +5,6 @@ ZenI18n.add({
   'Tập trung': 'Focus',
   'Nghỉ ngơi': 'Break',
   'Mở màn Tập trung': 'Open Focus',
-  '▶ Bắt đầu phiên': '▶ Start session',
   'Tạm dừng': 'Pause',
   'Bắt đầu': 'Start',
 
@@ -38,73 +37,50 @@ ZenI18n.add({
   'Tập trung vào việc này': 'Focus on this',
   'Xoá việc này': 'Delete this task',
 
-  // ---- AI Mentor: context panel
-  'Ngày hiện tại': 'Today',
-  'Bản mệnh chiêm tinh': 'Astrology profile',
-  'Cung mệnh & lá số': 'Life palace & Zi Wei chart',
-  'Nhiệm vụ hôm nay': 'Today’s tasks',
-  'Cần làm ({n}):': 'To do ({n}):',
-  'Không có việc chưa hoàn thành.': 'Nothing left to do.',
-  'Tư vấn Giờ Hoàng Đạo': 'Ask about auspicious hours',
-  'Đã xong:': 'Done:',
-  'Dựa trên lá số Tử Vi của tôi và ngày hôm nay, hãy tư vấn chọn Giờ Hoàng Đạo cát lành nhất để thực hiện công việc này: "{task}". Hãy chỉ ra cách làm việc hanh thông theo chiêm tinh và tránh các hạn xấu.':
-    'Based on my Zi Wei chart and today’s date, which auspicious hour is best for this task: "{task}"? Show me how to approach it smoothly according to the chart, and which times to avoid.',
-
   // ---- AI Mentor: suggested prompts
   'Dựa trên danh sách nhiệm vụ của tôi, hãy sắp xếp thứ tự ưu tiên cho hôm nay và chia thành các phiên Pomodoro {n} phút.':
     'Based on my task list, set my priorities for today and split the work into {n}-minute Pomodoro sessions.',
-  '🗂 Lên kế hoạch hôm nay': '🗂 Plan my day',
+  'Lên kế hoạch hôm nay': 'Plan my day',
   'Việc nào trong danh sách của tôi đang lớn hoặc khó bắt đầu nhất? Hãy chia nó thành các bước nhỏ, mỗi bước làm được trong một phiên {n} phút.':
     'Which task on my list is the biggest or the hardest to start? Break it into small steps, each one doable in a single {n}-minute session.',
-  '✂️ Chia nhỏ việc khó': '✂️ Break down a hard task',
+  'Chia nhỏ việc khó': 'Break down a hard task',
   'Nếu hôm nay tôi chỉ làm được một việc, đó nên là việc gì và vì sao?':
     'If I could do only one thing today, what should it be, and why?',
-  '🎯 Việc quan trọng nhất': '🎯 The one thing',
+  'Chọn việc quan trọng nhất': 'Pick the one thing',
   'Theo lá số của tôi, hôm nay cát hung thế nào và giờ nào hợp để làm việc cần tập trung cao?':
     'According to my chart, how favorable is today, and which hours suit deep, focused work?',
-  '🔮 Cát hung hôm nay': '🔮 Today’s outlook',
+  'Xem giờ tốt hôm nay': 'Find today’s good hours',
   'Tôi đang trì hoãn và khó tập trung. Gợi ý cho tôi một cách bắt đầu ngay trong 2 phút.':
     'I’m procrastinating and finding it hard to focus. Suggest one way to get started in the next 2 minutes.',
-  '🌱 Vượt trì hoãn': '🌱 Beat procrastination',
+  'Vượt trì hoãn': 'Beat procrastination',
 
   // ---- AI Mentor: chat
-  'Sẵn sàng': 'Ready',
-  'Chưa kết nối': 'Not connected',
-  'Hỏi AI Mentor về công việc hôm nay...': 'Ask AI Mentor about today’s work…',
-  'Thêm API key để bắt đầu trò chuyện…': 'Add an API key to start chatting…',
-  'Xin chào! Để trò chuyện, AI Mentor cần một **Gemini API key** (miễn phí, lấy trong 1 phút).':
-    'Hi! To chat, AI Mentor needs a **Gemini API key** (it’s free and takes a minute to get).',
+  'Chưa có việc nào': 'No tasks yet',
+  'Mình gỡ việc gì trước?': 'What shall we untangle first?',
+  'Cuộc trò chuyện mới': 'New chat',
+  'Đã xoá cuộc trò chuyện cũ': 'Previous chat deleted',
+  'AI Mentor đọc danh sách việc của bạn để lên kế hoạch, chia nhỏ việc khó và chọn việc đáng làm nhất. Cần một Gemini API key, miễn phí, lấy trong 1 phút.':
+    'AI Mentor reads your task list to plan your day, break down hard tasks and pick what matters most. It needs a Gemini API key, which is free and takes a minute to get.',
   'Thêm API key': 'Add API key',
-  'danh sách nhiệm vụ hôm nay và lá số Tử Vi của bạn': 'your tasks for today and your Zi Wei chart',
-  'danh sách nhiệm vụ hôm nay của bạn': 'your tasks for today',
-  'Xin chào! Tôi là **AI Mentor**. Tôi có thể xem {sources} để giúp bạn lên kế hoạch và giữ tập trung. Bạn cần gì nào?':
-    'Hi! I’m **AI Mentor**. I can see {sources}, so I can help you plan and stay focused. What do you need?',
+  'Kiểm tra API key': 'Check API key',
+  'Hỏi về công việc hôm nay…': 'Ask about today’s work…',
+  'Gửi': 'Send',
   'Đang suy nghĩ...': 'Thinking…',
-  'Cần **Gemini API key** để trả lời. Thêm key trong Cài đặt rồi gửi lại câu hỏi nhé.':
-    'A **Gemini API key** is needed to answer. Add one in Settings, then send your question again.',
-  'Tôi chưa hội tụ đủ tinh tú để trả lời lúc này, bạn vui lòng hỏi lại nhé.':
-    'I don’t have an answer just now. Please ask again.',
-  'Gặp lỗi trong quá trình kết nối với máy chủ chiêm tinh. Vui lòng kiểm tra lại **API Key** hoặc mạng internet của bạn.':
-    'Couldn’t reach Gemini. Check your **API key** or your internet connection.',
+  'Câu này chưa được trả lời.': 'This one wasn’t answered.',
+  'Gemini không nhận API key này.': 'Gemini didn’t accept this API key.',
+  'Đã hết lượt hỏi miễn phí lúc này. Chờ một chút rồi thử lại nhé.': 'The free quota is used up for now. Wait a moment, then try again.',
+  'Bạn đang ngoại tuyến.': 'You’re offline.',
+  'Chưa kết nối được với Gemini.': 'Couldn’t reach Gemini.',
 
   // ---- Stats
-  'Chưa có nhiệm vụ': 'No tasks yet',
+  'Hôm nay {n} phiên': 'Sessions today: {n}',
+  'Hôm nay chưa có phiên nào': 'No sessions yet today',
   'Xong hết rồi, tuyệt!': 'All done. Nice work!',
   'Còn {n} việc': '{n} left',
-  '{n} phiên Pomodoro': 'Pomodoro sessions: {n}',
-  'Chưa có phiên nào': 'No sessions yet',
   '{n} lần nghỉ thư giãn': 'Relax breaks: {n}',
-  'Hoàn thành 1 phiên để bắt đầu chuỗi': 'Finish a session to start a streak',
-  'Giữ vững nhé!': 'Keep it going!',
-  'Tập trung hôm nay để giữ chuỗi': 'Focus today to keep your streak',
-  'Tổng {n} phút': '{n} min total',
-  'Đặt ý định ở Trang chủ mỗi sáng. Hôm sau ZenTab sẽ hỏi bạn đã làm được chưa.':
-    'Set an intention on Home each morning. The next day, ZenTab will ask whether you kept it.',
   'Đã làm được': 'Kept',
   'Chưa làm được': 'Not kept',
   '<strong>{kept}/{total}</strong> ý định đã làm được <span>({pct}%)</span>': '<strong>{kept}/{total}</strong> intentions kept <span>({pct}%)</span>',
-  'Chưa có thói quen. Thêm trong Tập trung &amp; Tiện ích → Thói quen.': 'No habits yet. Add some in Focus &amp; Tools → Habits.',
-  '<strong>{done}/{total}</strong> thói quen hôm nay': '<strong>{done}/{total}</strong> habits today',
   'Đã làm': 'Done',
   'Chưa làm': 'Not done',
   'Phút tập trung 7 ngày qua: {list}': 'Focus minutes, last 7 days: {list}',

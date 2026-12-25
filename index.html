@@ -262,7 +262,7 @@
           </div>
           <div class="drawer-content">
             <!-- Astrology / Horoscope panel (Tử Vi) -->
-            <div class="astro-panel glass-card" id="astroPanel">
+            <div class="astro-panel" id="astroPanel">
               <div class="astro-header">
                 <svg class="astro-header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                   <path d="M12 3v18M3 12h18M12 12m-9 0a9 9 0 1 0 18 0 9 9 0 1 0 -18 0" stroke-linecap="round" stroke-linejoin="round"/>
@@ -317,37 +317,21 @@
           </div>
 
           <div class="drawer-content">
-            <!-- Pomodoro widget -->
-            <!-- The timer itself lives in the Focus view; the drawer only shows its state and opens it -->
-            <div class="focus-launch glass-card" id="pomodoro">
-              <div class="focus-launch-info">
-                <span class="pomodoro-title">Phiên tập trung</span>
-                <span class="focus-launch-state"><span class="timer-mode-label">Tập trung</span> · <span class="timer-display">25:00</span></span>
-              </div>
-              <button type="button" class="timer-main-btn" id="drawerFocusBtn">▶ Bắt đầu phiên</button>
-              <!-- Source of truth for the timer mode; the Focus view's mode tabs drive it -->
-              <select class="timer-mode-select" id="timerModeSelect" hidden aria-hidden="true" tabindex="-1">
-                <option value="pomodoro">Pomodoro</option>
-                <option value="short">Nghỉ ngắn</option>
-                <option value="long">Nghỉ dài</option>
-              </select>
-            </div>
-
             <!-- Quick tools grid -->
             <div class="quick-tools-grid">
-              <button class="tool-btn glass-card" data-tool="notes">
+              <button class="tool-btn" data-tool="notes">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                 </svg>
                 <span>Ghi chú</span>
               </button>
-              <button class="tool-btn glass-card" data-tool="habits">
+              <button class="tool-btn" data-tool="habits">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span>Thói quen</span>
               </button>
-              <button class="tool-btn glass-card" data-tool="ideas">
+              <button class="tool-btn" data-tool="ideas">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 113.536 0V21h2v-2.243a4.973 4.973 0 013.536 0V21h-2v-2a1 1 0 00-1-1h-2a1 1 0 00-1 1v2H9v-2.243z" />
                 </svg>
@@ -360,16 +344,12 @@
         <!-- Bottom Right Side Drawer (Today's Tasks) -->
         <div id="tasksDrawer" class="side-drawer tasks-drawer">
           <div class="drawer-header">
-            <span class="drawer-title">Nhiệm vụ hôm nay</span>
+            <span class="drawer-title">Nhiệm vụ <span class="tasks-count-badge" id="tasksCountBadge">0</span></span>
             <button class="drawer-close-btn" id="closeTasksDrawerBtn">✕</button>
           </div>
           <div class="drawer-content">
-            <div class="tasks-card glass-card">
+            <div class="tasks-card">
               <div class="tasks-header">
-                <div class="tasks-title-group">
-                  <span class="tasks-title">Danh sách công việc</span>
-                  <span class="tasks-count-badge" id="tasksCountBadge">0</span>
-                </div>
                 <div class="tasks-actions-top">
                   <div class="task-input-row">
                     <input type="text" id="taskInput" placeholder="Thêm một việc…" autocomplete="off" maxlength="300">
@@ -415,6 +395,12 @@
             </button>
           </header>
 
+          <!-- Source of truth for the timer mode; the mode tabs above drive it -->
+          <select class="timer-mode-select" id="timerModeSelect" hidden aria-hidden="true" tabindex="-1">
+            <option value="pomodoro">Pomodoro</option>
+            <option value="short">Nghỉ ngắn</option>
+            <option value="long">Nghỉ dài</option>
+          </select>
           <section class="focus-stage">
             <div class="focus-intention">
               <button type="button" class="focus-intention-display" id="focusIntentionDisplay" title="Bấm để đổi tiêu điểm"></button>
@@ -612,50 +598,26 @@
       </div>
 
       <div id="view-ai" class="dashboard-view">
-        <div class="ai-mentor-container">
-          <!-- Context Panel Left -->
-          <aside class="ai-context-panel glass-card">
-            <div class="context-header">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="context-icon" style="width:16px;height:16px;color:var(--accent)">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
-              </svg>
-              <span>Bối cảnh hôm nay</span>
+        <!-- One column on the wallpaper: what the mentor can see, the talk, the line you write on -->
+        <div class="mentor" id="mentor">
+          <header class="view-header mentor-head">
+            <div>
+              <h2 class="view-title">AI Mentor</h2>
+              <p class="view-subtitle" id="mentorSees"></p>
             </div>
-            <div class="context-body" id="aiContextInfo">
-              <p class="context-empty">Vui lòng thiết lập ngày sinh trong Cài đặt để AI Mentor nạp dữ liệu chiêm tinh học của bạn.</p>
-            </div>
-          </aside>
-          
-          <!-- Chat Panel Right -->
-          <div class="ai-chat-board glass-card">
-            <div class="chat-header">
-              <div class="chat-avatar-status">
-                <div class="ai-avatar-glow">☯</div>
-                <div class="ai-status-info">
-                  <span class="ai-name">AI Mentor</span>
-                  <span class="ai-status offline">Chưa kết nối</span>
-                </div>
-              </div>
-            </div>
-            
-            <div class="chat-messages-thread" id="chatMessagesThread">
-              <div class="chat-bubble ai">
-                Xin chào! Tôi là AI Mentor của bạn. Tôi đã đọc qua lá số Tử Vi, Bát Tự cũng như danh sách nhiệm vụ của bạn hôm nay. Hãy hỏi tôi bất cứ điều gì bạn cần tư vấn để làm việc hiệu quả và cân bằng cuộc sống nhé!
-              </div>
-            </div>
-
-            <!-- Quick Action Suggestion Chips -->
-            <div class="chat-quick-chips" id="chatQuickChips"></div>
-            
-            <div class="chat-input-bar">
-              <input type="text" id="chatInputField" placeholder="Hỏi AI Mentor về công việc hôm nay..." autocomplete="off">
-              <button id="chatSendBtn">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:16px;height:16px">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-                </svg>
-              </button>
-            </div>
+            <button type="button" class="mentor-new" id="mentorNew" hidden>Cuộc trò chuyện mới</button>
+          </header>
+          <div class="mentor-thread" id="mentorThread" role="log" hidden></div>
+          <p class="mentor-hello" id="mentorHello">Mình gỡ việc gì trước?</p>
+          <div class="mentor-setup" id="mentorSetup" hidden>
+            <p>AI Mentor đọc danh sách việc của bạn để lên kế hoạch, chia nhỏ việc khó và chọn việc đáng làm nhất. Cần một Gemini API key, miễn phí, lấy trong 1 phút.</p>
+            <button type="button" class="mentor-key" id="mentorKey">Thêm API key</button>
           </div>
+          <form class="mentor-ask" id="mentorAsk">
+            <textarea id="mentorInput" rows="1" maxlength="4000" placeholder="Hỏi về công việc hôm nay…" aria-label="Hỏi về công việc hôm nay…"></textarea>
+            <button type="submit" id="mentorSend" aria-label="Gửi" title="Gửi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+          </form>
+          <div class="mentor-ideas" id="mentorIdeas"></div>
         </div>
       </div>
       
@@ -663,33 +625,15 @@
       <div id="view-stats" class="dashboard-view">
         <div class="stats-dashboard-container">
           <header class="view-header">
-            <h2 class="view-title">Thống kê năng suất</h2>
-            <p class="view-subtitle">Thời gian tập trung, ý định và thói quen của bạn</p>
+            <h2 class="view-title">Thống kê</h2>
+            <p class="view-subtitle" id="statsSub"></p>
           </header>
           
-          <!-- Headline numbers -->
-          <div class="stats-tiles">
-            <div class="stat-tile glass-card">
-              <span class="stat-tile-label">Tập trung hôm nay</span>
-              <span class="stat-tile-value"><span id="statsFocusToday">0</span><small> phút</small></span>
-              <span class="stat-tile-sub" id="statsFocusSessions">Chưa có phiên nào</span>
-            </div>
-            <div class="stat-tile glass-card">
-              <span class="stat-tile-label">Chuỗi ngày tập trung</span>
-              <span class="stat-tile-value"><span id="statsStreak">0</span><small> ngày</small></span>
-              <span class="stat-tile-sub" id="statsStreakSub">Hoàn thành 1 phiên để bắt đầu chuỗi</span>
-            </div>
-            <div class="stat-tile glass-card">
-              <span class="stat-tile-label">Việc đã xong</span>
-              <span class="stat-tile-value"><span id="statsTasksDone">0</span><small id="statsTasksTotal"> / 0</small></span>
-              <span class="stat-tile-sub" id="statsTasksSub">Chưa có nhiệm vụ</span>
-            </div>
-          </div>
-
-          <!-- Focus minutes, last 7 days -->
-          <div class="stats-card-large glass-card stats-week-card">
-            <div class="stats-week-head">
-              <h3 class="card-large-title">Phút tập trung · 7 ngày qua</h3>
+          <!-- One sheet: the week, with today and the streak above it -->
+          <section class="stats-sheet">
+            <div class="stats-head">
+              <p><strong id="statsFocusToday">0</strong> <span>phút hôm nay</span></p>
+              <p><strong id="statsStreak">0</strong> <span>ngày liên tiếp</span></p>
               <span class="stats-week-total" id="statsWeekTotal"></span>
             </div>
             <div class="week-chart-wrap">
@@ -699,23 +643,9 @@
                 <button type="button" class="glass-btn" id="statsWeekStart">Mở Tập trung</button>
               </div>
             </div>
-          </div>
-
-          <div class="stats-main-grid">
-            <!-- Daily intentions kept -->
-            <div class="stats-card-large glass-card">
-              <h3 class="card-large-title">Ý định mỗi ngày</h3>
-              <div id="statsIntentions"></div>
-            </div>
-
-            <!-- Habits today -->
-            <div class="stats-card-large glass-card">
-              <h3 class="card-large-title">Thói quen hôm nay</h3>
-              <div class="habits-analytics-list" id="statsHabitsList">
-                <!-- Injected dynamically via JS -->
-              </div>
-            </div>
-          </div>
+            <!-- Daily intentions kept; absent until there is an answer to show -->
+            <div class="stats-intentions" id="statsIntentions" hidden></div>
+          </section>
         </div>
       </div>
 

@@ -75,13 +75,10 @@ ZenI18n.add({
   'Quay lại (Esc)': 'Back (Esc)',
   'Quay lại': 'Back',
   'Ghi chú': 'Notes',
-  'Phiên tập trung': 'Focus session',
-  '▶ Bắt đầu phiên': '▶ Start session',
   'Nghỉ ngắn': 'Short break',
   'Nghỉ dài': 'Long break',
   'Thói quen': 'Habits',
   'Ý tưởng': 'Ideas',
-  'Danh sách công việc': 'To-do list',
   'Thêm': 'Add',
   'Hoàn thành 0/0 nhiệm vụ': '0/0 tasks done',
 
@@ -159,29 +156,17 @@ ZenI18n.add({
   'Lật sang ngày sau': 'Turn to the next day',
   'Lật về ngày trước': 'Turn back to the previous day',
 
-  // ---- AI Mentor ----
-  'Bối cảnh hôm nay': 'Today’s context',
-  'Vui lòng thiết lập ngày sinh trong Cài đặt để AI Mentor nạp dữ liệu chiêm tinh học của bạn.': 'Add your birth date in Settings so AI Mentor can load your astrology data.',
-  'Chưa kết nối': 'Not connected',
-  'Xin chào! Tôi là AI Mentor của bạn. Tôi đã đọc qua lá số Tử Vi, Bát Tự cũng như danh sách nhiệm vụ của bạn hôm nay. Hãy hỏi tôi bất cứ điều gì bạn cần tư vấn để làm việc hiệu quả và cân bằng cuộc sống nhé!': 'Hello, I’m your AI Mentor. I’ve read your Zi Wei chart, your Four Pillars (BaZi) and today’s tasks. Ask me anything about working well and keeping your life in balance.',
-  'Hỏi AI Mentor về công việc hôm nay...': 'Ask AI Mentor about today’s work…',
-
   // ---- Stats ----
-  'Thống kê năng suất': 'Stats',
-  'Thời gian tập trung, ý định và thói quen của bạn': 'Your focus time, intentions and habits',
-  'Tập trung hôm nay': 'Focus today',
+  'phút hôm nay': 'minutes today',
+  'ngày liên tiếp': 'days in a row',
+  '7 ngày qua: {n} phút': 'Last 7 days: {n} min',
   'phút': 'min',
   'Chưa có phiên nào': 'No sessions yet',
-  'Chuỗi ngày tập trung': 'Focus streak',
   'ngày': 'days',
-  'Hoàn thành 1 phiên để bắt đầu chuỗi': 'Finish a session to start a streak',
-  'Việc đã xong': 'Tasks done',
   'Chưa có nhiệm vụ': 'No tasks yet',
   'Phút tập trung · 7 ngày qua': 'Focus minutes · last 7 days',
   'Chưa có phiên tập trung nào trong 7 ngày qua.': 'No focus sessions in the last 7 days.',
   'Mở Tập trung': 'Open Focus',
-  'Ý định mỗi ngày': 'Daily intentions',
-  'Thói quen hôm nay': 'Today’s habits',
 
   // ---- Zi Wei chart modal ----
   'Lá số và luận giải': 'Chart and reading',
