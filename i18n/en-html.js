@@ -22,6 +22,17 @@ ZenI18n.add({
   'Chế độ tối giản': 'Minimal mode',
   'Đang ở chế độ tối giản · mở nút hai gạch ở góc trên phải và tắt chế độ này để thấy Tập trung, Nhật ký và các công cụ khác': 'Minimal mode · open the two-line button at the top right and turn it off to see Focus, Journal and other tools',
   'Công cụ': 'Tools menu',
+  'Thêm một việc…': 'Add a task…',
+  'Thêm một việc': 'Add a task',
+  'Viết việc đầu tiên rồi nhấn Enter. Rê chuột vào một việc để bắt đầu phiên tập trung.': 'Write your first task and press Enter. Point at a task to start a focus session.',
+  'Dọn các việc đã xong': 'Clear done tasks',
+  'Đã xong {n} việc': '{n} done',
+  'Đã dọn {n} việc đã xong': 'Cleared {n} done tasks',
+  'Hôm nay còn trống': 'Nothing planned yet',
+  'Để sau': 'Not now',
+  'Sửa việc': 'Edit task',
+  'Chưa có việc nào. Gõ ở ô trên rồi nhấn Enter.': 'No tasks yet. Type above and press Enter.',
+  'Chưa lưu được danh sách việc': 'Your tasks weren’t saved',
   'Thêm nhạc của bạn…': 'Add your own music…',
   'Đổi link nhạc…': 'Change music link…',
   'Đang phát: {name}': 'Playing: {name}',
@@ -71,7 +82,6 @@ ZenI18n.add({
   'Thói quen': 'Habits',
   'Ý tưởng': 'Ideas',
   'Danh sách công việc': 'To-do list',
-  'Thêm nhiệm vụ mới...': 'Add a new task...',
   'Thêm': 'Add',
   'Hoàn thành 0/0 nhiệm vụ': '0/0 tasks done',
 
@@ -108,10 +118,7 @@ ZenI18n.add({
   'toàn màn hình': 'full screen',
 
   // ---- Board (tasks) ----
-  'Quản lý công việc': 'Board',
-  'Bấm ▶ Tập trung để bắt đầu một phiên với việc đó · kéo thả thẻ để đổi trạng thái': 'Click ▶ Focus to start a session on a task · drag cards to change their status',
   'Cần làm': 'To do',
-  'Thêm việc cần làm...': 'Add a task...',
   'Đang làm': 'In progress',
   'Đã xong': 'Done',
 

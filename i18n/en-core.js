@@ -333,7 +333,6 @@ ZenI18n.add({
   'Xem đầy đủ': 'Show more',
 
   // ---- Tasks on Home ----
-  'Chưa có nhiệm vụ nào. Hãy thêm nhiệm vụ mới ở trên!': 'No tasks yet. Add one above.',
   'Công việc': 'Work',
   'Phát triển bản thân': 'Personal growth',
   'Hoàn thành {done}/{total} nhiệm vụ': '{done} of {total} tasks done',

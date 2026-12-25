@@ -36,10 +36,6 @@ ZenI18n.add({
 
   // ---- Board
   'Tập trung vào việc này': 'Focus on this',
-  'Chuyển về Đang làm': 'Move back to In progress',
-  'Chuyển về Cần làm': 'Move back to To do',
-  'Chuyển sang Đang làm': 'Move to In progress',
-  'Chuyển sang Đã xong': 'Move to Done',
   'Xoá việc này': 'Delete this task',
 
   // ---- AI Mentor: context panel

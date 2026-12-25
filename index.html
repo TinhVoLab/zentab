@@ -372,7 +372,7 @@
                 </div>
                 <div class="tasks-actions-top">
                   <div class="task-input-row">
-                    <input type="text" id="taskInput" placeholder="Thêm nhiệm vụ mới..." autocomplete="off">
+                    <input type="text" id="taskInput" placeholder="Thêm một việc…" autocomplete="off" maxlength="300">
                     <button id="taskAddBtn" class="task-add-btn" title="Thêm">
                       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -381,7 +381,7 @@
                   </div>
                 </div>
               </div>
-              <div id="taskList" class="task-list"></div>
+              <ul id="taskList" class="task-list tk-list"></ul>
               <div class="tasks-progress-container" id="tasksProgressContainer" style="display:none">
                 <div class="tasks-progress-info">
                   <span id="tasksProgressText">Hoàn thành 0/0 nhiệm vụ</span>
@@ -486,46 +486,25 @@
       
       <!-- VIEW 3: KANBAN BOARD TASK MANAGER -->
       <div id="view-tasks" class="dashboard-view">
-        <div class="tasks-manager-container">
+        <div class="tk-page">
           <header class="view-header">
-            <h2 class="view-title">Quản lý công việc</h2>
-            <p class="view-subtitle">Bấm ▶ Tập trung để bắt đầu một phiên với việc đó · kéo thả thẻ để đổi trạng thái</p>
+            <h2 class="view-title">Nhiệm vụ</h2>
+            <p class="view-subtitle" id="tkSub" aria-live="polite"></p>
           </header>
-          
-          <div class="kanban-board">
-            <!-- Column 1: To Do -->
-            <div class="kanban-column glass-card" data-status="todo">
-              <div class="kanban-column-header">
-                <span class="column-dot dot-todo"></span>
-                <span class="column-title">Cần làm</span>
-                <span class="column-count" id="kanbanTodoCount">0</span>
-              </div>
-              <div class="kanban-input-row">
-                <input type="text" class="kanban-task-input" id="kanbanTodoInput" placeholder="Thêm việc cần làm..." autocomplete="off">
-                <button class="kanban-add-btn" data-column="todo">+</button>
-              </div>
-              <div class="kanban-cards-container" id="kanbanTodoContainer"></div>
+          <!-- One sheet, one line per task: what you're on, what's left, what's done (folded) -->
+          <div class="tk-sheet" id="tkSheet">
+            <div class="tk-add">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>
+              <input type="text" id="tkInput" placeholder="Thêm một việc…" aria-label="Thêm một việc" autocomplete="off" maxlength="300">
             </div>
-            
-            <!-- Column 2: In Progress -->
-            <div class="kanban-column glass-card" data-status="progress">
-              <div class="kanban-column-header">
-                <span class="column-dot dot-progress"></span>
-                <span class="column-title">Đang làm</span>
-                <span class="column-count" id="kanbanProgressCount">0</span>
-              </div>
-              <div class="kanban-cards-container" id="kanbanProgressContainer"></div>
-            </div>
-            
-            <!-- Column 3: Completed -->
-            <div class="kanban-column glass-card" data-status="completed">
-              <div class="kanban-column-header">
-                <span class="column-dot dot-completed"></span>
-                <span class="column-title">Đã xong</span>
-                <span class="column-count" id="kanbanCompletedCount">0</span>
-              </div>
-              <div class="kanban-cards-container" id="kanbanCompletedContainer"></div>
-            </div>
+            <ul class="tk-list" id="tkNow" aria-label="Đang làm" hidden></ul>
+            <ul class="tk-list" id="tkTodo" aria-label="Cần làm" hidden></ul>
+            <p class="tk-empty" id="tkEmpty" hidden>Viết việc đầu tiên rồi nhấn Enter. Rê chuột vào một việc để bắt đầu phiên tập trung.</p>
+            <details class="tk-done" id="tkDoneBox" hidden>
+              <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 8 4 4-4 4"/></svg><span id="tkDoneLabel"></span></summary>
+              <ul class="tk-list" id="tkDone" aria-label="Đã xong"></ul>
+              <button type="button" class="tk-clear" id="tkClear">Dọn các việc đã xong</button>
+            </details>
           </div>
         </div>
       </div>

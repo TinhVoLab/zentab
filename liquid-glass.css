@@ -536,19 +536,6 @@ select option { background: var(--menu-bg); color: var(--text); }
   transform: translateX(16px) scale(0.97);
   transform-origin: top right;
 }
-/* Narrow drawer: title gets the full width, category + time sit on a second line */
-.tasks-drawer .task-item {
-  display: grid;
-  grid-template-columns: auto auto 1fr auto;
-  column-gap: 12px;
-  row-gap: 3px;
-  align-items: center;
-}
-.tasks-drawer .task-check { grid-row: 1 / 3; }
-.tasks-drawer .task-text { grid-column: 2 / 4; min-width: 0; }
-.tasks-drawer .task-del { grid-column: 4; grid-row: 1 / 3; }
-.tasks-drawer .task-category-pill { grid-row: 2; grid-column: 2; justify-self: start; padding: 1px 6px; }
-.tasks-drawer .task-time-val { grid-row: 2; grid-column: 3; justify-self: start; }
 .app-layout.zen-active .side-drawer.left-drawer { left: 28px; }
 
 .drawer-header {
@@ -728,8 +715,7 @@ select option { background: var(--menu-bg); color: var(--text); }
 .top-quote-text { font-family: var(--font-serif); }
 
 /* ---------- Tasks (Reminders-style) ---------- */
-.tasks-count-badge,
-.column-count {
+.tasks-count-badge {
   border: none;
   background: var(--wash-2);
   color: var(--text-dim);
@@ -752,7 +738,6 @@ select option { background: var(--menu-bg); color: var(--text); }
   border-radius: 50%;
 }
 .task-list { max-height: none; gap: 0; }
-.task-item,
 .tool-item {
   border: none;
   border-radius: 0;
@@ -760,9 +745,8 @@ select option { background: var(--menu-bg); color: var(--text); }
   padding: 11px 4px;
   box-shadow: inset 0 -0.5px 0 var(--separator);
 }
-.task-item:hover, .tool-item:hover { background: var(--wash-1); border-color: transparent; }
-.task-text, .tool-item-text { font-size: 15px; font-weight: 400; }
-.task-check,
+.tool-item:hover { background: var(--wash-1); border-color: transparent; }
+.tool-item-text { font-size: 15px; font-weight: 400; }
 .tool-check-btn {
   width: 22px;
   height: 22px;
@@ -770,16 +754,13 @@ select option { background: var(--menu-bg); color: var(--text); }
   font-size: 11px;
   transition: background 0.2s ease, border-color 0.2s ease, transform 0.35s var(--ease-bounce);
 }
-.task-check:active, .tool-check-btn:active { transform: scale(0.85); }
-.task-item.done .task-check,
+.tool-check-btn:active { transform: scale(0.85); }
 .tool-item.done .tool-check-btn {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
   box-shadow: none;
 }
-.task-category-pill { border: none !important; border-radius: 6px; font-size: 11px; font-weight: 590; }
-.task-category-pill.cat-life { color: var(--green); }
 .tasks-progress-container { border-top: none; }
 .tasks-progress-bar-bg { background: var(--wash-2) !important; border-radius: 999px; height: 6px; }
 .tasks-progress-bar-fill { background: var(--accent) !important; border-radius: 999px; box-shadow: none !important; }
@@ -800,15 +781,6 @@ select option { background: var(--menu-bg); color: var(--text); }
 .view-subtitle { font-size: 15px; font-weight: 400; color: var(--text-dim); letter-spacing: -0.01em; }
 
 
-/* Kanban */
-.kanban-board { gap: 16px; }
-.kanban-column { background: var(--lg-fill-strong); border-radius: 28px; padding: 16px; }
-.kanban-column-header { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
-.column-dot { width: 10px; height: 10px; box-shadow: none !important; }
-.dot-todo { background: var(--accent); }
-.dot-progress { background: var(--orange); }
-.dot-completed { background: var(--green); }
-.kanban-task-input,
 .chat-input-bar input,
 .modal-field input[type="text"],
 .modal-field input[type="password"],
@@ -823,7 +795,6 @@ select option { background: var(--menu-bg); color: var(--text); }
   font-size: 15px;
   transition: box-shadow 0.2s ease, background 0.2s ease;
 }
-.kanban-task-input:focus,
 .chat-input-bar input:focus,
 .modal-field input:focus,
 .mi-score input:focus,
@@ -831,19 +802,6 @@ select option { background: var(--menu-bg); color: var(--text); }
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
   outline: none;
 }
-.kanban-add-btn { border: none; background: var(--wash-2); border-radius: 50%; }
-.kanban-add-btn:hover { background: var(--accent); color: var(--on-accent); box-shadow: none; }
-.kanban-card {
-  border: none;
-  border-radius: 16px;
-  background: var(--platter);
-  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.12);
-  transition: transform 0.35s var(--ease-bounce), background 0.2s ease, box-shadow 0.3s ease;
-}
-.kanban-card:hover { background: var(--platter-hover); transform: translateY(-1px); border-color: transparent; }
-.kanban-card.dragging { opacity: 0.6; border: none; transform: scale(1.03) rotate(-1deg); box-shadow: var(--lg-shadow-lg); }
-.kanban-card-text { font-size: 15px; font-weight: 400; }
-
 /* AI Mentor — Messages style */
 .ai-context-panel,
 .ai-chat-board { background: var(--lg-fill-strong); border-radius: 28px; }
@@ -1384,13 +1342,12 @@ input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.12); }
 }
 
 /* Text previously hard-coded to white inside surfaces */
-.wd-val, .forecast-day-temp, .forecast-day-name, .ai-name,
-.kanban-task-input, .kanban-add-btn, .chat-input-bar input,
+.wd-val, .forecast-day-temp, .forecast-day-name, .ai-name, .chat-input-bar input,
 .modal-field input[type="text"], .modal-field input[type="password"], .modal-field select,
 .timer-mode-select, .mi-field select, .mi-score input, #mmEvidence, #mmFastText, #notesArea,
-.panel-close-btn:hover, .modal-close-btn:hover, .kanban-action-btn:hover,
+.panel-close-btn:hover, .modal-close-btn:hover,
 .quick-chip:hover, .ambient-sound-select:hover { color: var(--text); }
-.chat-bubble.user, .kanban-add-btn:hover, .task-add-btn, .tool-add-btn { color: var(--on-accent); }
+.chat-bubble.user, .task-add-btn, .tool-add-btn { color: var(--on-accent); }
 .astro-body .row-sep { color: var(--separator); }
 .quote-icon-small { color: var(--wash-3); }
 .modal-field select { color-scheme: inherit; }
@@ -2575,23 +2532,6 @@ select[aria-invalid] { box-shadow: 0 0 0 2px var(--red, #ff453a); }
 .switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .idea-open-hint { flex-shrink: 0; margin: 0 8px; font-size: 12px; color: var(--text-muted); }
 
-/* ---------- Kanban: readable columns, guided empty states ---------- */
-.kanban-column {
-  background: var(--sheet-2);
-  backdrop-filter: var(--lg-blur-heavy);
-  -webkit-backdrop-filter: var(--lg-blur-heavy);
-}
-.kanban-cards-container:empty::before {
-  display: block;
-  padding: 18px 8px;
-  text-align: center;
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--text-muted);
-}
-#kanbanTodoContainer:empty::before { content: 'Chưa có việc nào. Gõ ở ô trên rồi nhấn Enter.'; }
-#kanbanProgressContainer:empty::before { content: 'Kéo thẻ vào đây, hoặc bấm ▶ Tập trung trên một việc.'; }
-#kanbanCompletedContainer:empty::before { content: 'Việc xong sẽ nằm ở đây.'; }
 
 /* ---------- Tiện ích drawer: focus launcher (the timer itself lives in the Focus view) ---------- */
 .focus-launch { display: flex; flex-direction: column; gap: 12px; }
@@ -2601,26 +2541,69 @@ select[aria-invalid] { box-shadow: 0 0 0 2px var(--red, #ff453a); }
 .focus-launch-state .timer-display { font: inherit; font-weight: 600; color: var(--text); }
 .focus-launch .timer-main-btn { width: 100%; justify-content: center; }
 
-/* ---------- Kanban: start a focus session on a card ---------- */
-.kanban-focus-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 24px;
-  padding: 0 10px 0 8px;
-  border: none;
-  border-radius: 999px;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 590;
-  color: var(--prominent-fg);
-  background: var(--prominent-bg);
-  cursor: pointer;
-  transition: transform 0.3s var(--ease-bounce);
+
+/* ---------- Nhiệm vụ: one sheet, one line per task (rows are shared with Home's drawer) ---------- */
+.tk-page { width: min(680px, 100%); margin: 0 auto; padding: clamp(12px, 5vh, 56px) 0 24px; display: flex; flex-direction: column; gap: 14px; }
+.tk-sheet {
+  padding: 8px; border-radius: 22px; background: var(--sheet-2);
+  backdrop-filter: var(--lg-blur-heavy); -webkit-backdrop-filter: var(--lg-blur-heavy); box-shadow: var(--lg-edge), var(--lg-shadow);
 }
-.kanban-focus-btn:hover { transform: scale(1.04); }
-.kanban-focus-btn:active { transform: scale(0.94); }
-.kanban-focus-btn svg { width: 10px; height: 10px; }
+.tk-add { display: flex; align-items: center; gap: 12px; padding: 0 12px; }
+.tk-add svg { flex: none; width: 22px; height: 22px; color: var(--text-muted); transition: color 0.2s; }
+.tk-add:focus-within svg { color: var(--accent); }
+.tk-add input { flex: 1; min-width: 0; height: 48px; padding: 0; border: none; outline: none; background: none; font: 16px var(--font); color: var(--text); caret-color: var(--accent); }
+/* the plus lights up instead of a box around the line */
+:is(.tk-add input, .tk-edit):is(:focus, :focus-visible) { outline: none; box-shadow: none; }
+.tk-add input::placeholder { color: var(--text-muted); }
+.tk-list { margin: 0; padding: 0; list-style: none; }
+.tk-list[hidden], .tk-done[hidden], .tk-empty[hidden] { display: none; }
+.tk-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 8px 0 12px; border-radius: 14px; color: var(--text); transition: background 0.15s; }
+.tk-row:is(:hover, :focus-within) { background: var(--wash-1); }
+.tk-row.is-dragging { opacity: 0.4; }
+/* where a dragged row will land */
+.tk-row:is(.drop-before, .drop-after)::after { content: ''; position: absolute; left: 12px; right: 12px; height: 2px; border-radius: 1px; background: var(--accent); pointer-events: none; }
+.tk-row.drop-before::after { top: -1px; }
+.tk-row.drop-after::after { bottom: -1px; }
+
+.tk-check { position: relative; flex: none; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 1.6px solid var(--text-muted); border-radius: 50%; color: transparent; background: none; cursor: pointer; transition: background 0.2s, border-color 0.2s, color 0.2s; }
+.tk-check::before { content: ''; position: absolute; inset: -11px; } /* a finger-sized target */
+.tk-check svg { width: 18px; height: 18px; }
+.tk-check:hover { border-color: var(--accent); color: var(--accent); }
+.tk-row.is-done .tk-check { border-color: transparent; background: color-mix(in srgb, var(--accent) 24%, transparent); color: var(--accent); }
+.tk-name { flex: 1; min-width: 0; padding: 11px 0; border: none; background: none; font: 16px/1.45 var(--font); color: inherit; text-align: left; overflow-wrap: anywhere; cursor: text; }
+.tk-row.is-done .tk-name { color: var(--text-muted); text-decoration: line-through; text-decoration-thickness: 1px; cursor: default; }
+.tk-edit { flex: 1; min-width: 0; padding: 11px 0 10px; border: none; border-bottom: 1px solid var(--accent); outline: none; background: none; font: 16px/1.45 var(--font); color: var(--text); caret-color: var(--accent); }
+
+/* A row's tools wait until you point at it; the task you're on keeps its button */
+.tk-actions { flex: none; display: flex; align-items: center; gap: 2px; }
+.tk-actions button { opacity: 0; transition: opacity 0.15s, background 0.15s, color 0.15s; }
+.tk-row:is(:hover, :focus-within) .tk-actions button, .tk-row.is-now .tk-focus { opacity: 1; }
+@media (hover: none) { .tk-actions button { opacity: 1; } }
+.tk-focus { height: 30px; padding: 0 12px; border: none; border-radius: 999px; font: 590 13px var(--font); color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, transparent); cursor: pointer; }
+.tk-focus:hover { background: color-mix(in srgb, var(--accent) 26%, transparent); }
+.tk-act { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: none; border-radius: 50%; color: var(--text-dim); background: none; cursor: pointer; }
+.tk-act:hover { color: var(--text); background: var(--wash-2); }
+.tk-act svg { width: 17px; height: 17px; }
+.tk-page button:focus-visible, .tk-list button:focus-visible, .tk-done summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.tk-row.is-now { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.tk-row.is-now .tk-name { font-weight: 590; }
+#tkNow { margin-bottom: 4px; }
+
+.tk-empty { margin: 0; padding: 10px 12px 16px 46px; font-size: 14px; line-height: 1.5; color: var(--text-dim); list-style: none; }
+.task-list .tk-empty { padding-left: 12px; }
+.tk-done { margin-top: 4px; }
+.tk-done summary { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 12px; border-radius: 14px; font-size: 14px; color: var(--text-dim); cursor: pointer; list-style: none; transition: background 0.15s; }
+.tk-done summary::-webkit-details-marker { display: none; }
+.tk-done summary:hover { background: var(--wash-1); }
+.tk-done summary svg { flex: none; width: 22px; height: 22px; transition: transform 0.2s var(--ease-spring); }
+.tk-done[open] summary svg { transform: rotate(90deg); }
+.tk-clear { margin: 2px 0 6px 36px; padding: 7px 10px; border: none; border-radius: 9px; font: 510 13px var(--font); color: var(--text-dim); background: none; cursor: pointer; }
+.tk-clear:hover { color: var(--text); background: var(--wash-2); }
+/* In the drawer the column is narrow: the same row, a size down */
+.tasks-drawer .tk-row { padding: 0 4px 0 6px; gap: 10px; min-height: 42px; }
+.tasks-drawer .tk-name, .tasks-drawer .tk-edit { font-size: 15px; padding-block: 9px; }
+.tasks-drawer .tk-row:not(:hover, :focus-within) .tk-act, .tasks-drawer .tk-row:not(:hover, :focus-within, .is-now) .tk-focus { display: none; }
 
 /* ---------- Stats: headline tiles, week chart, intentions ---------- */
 .stats-dashboard-container { overflow-y: auto; padding-bottom: 8px; }

@@ -1807,7 +1807,8 @@ renderAll();
 // ---- Gemini Daily Personalized Insight ----
 function loadDailyPersonalizedInsight(birth, apiKey, forceRefresh) {
   const today = getDateStr(new Date());
-  chrome.storage.sync.get('tasks', (syncData) => {
+  readTasks().then(all => {
+    const syncData = { tasks: all };
    chrome.storage.local.get('dailyInsightCache', ({ dailyInsightCache }) => {
     const data = { ...syncData, dailyInsightCache };
     const cache = data.dailyInsightCache;
@@ -1975,119 +1976,215 @@ const taskInput = document.getElementById('taskInput');
 const taskList = document.getElementById('taskList');
 const taskAddBtn = document.getElementById('taskAddBtn');
 
-function loadTasks() {
-  chrome.storage.sync.get('tasks', (data) => {
-    tasks = data.tasks || [];
-    renderTasks();
-  });
+// ---- Task storage ----
+// Tasks sync between machines, and storage.sync refuses an item over 8 KB: a long list is
+// spread over 'tasks', 'tasks_1', 'tasks_2'…
+const TASK_KEYS = ['tasks', ...Array.from({ length: 11 }, (_, i) => `tasks_${i + 1}`)];
+const TASK_MAX = 300; // characters in one task
+
+// One truth for where a task stands. Older versions could tick a task done on Home while the
+// board still said "to do", and handed out a category and a time nobody had chosen.
+function normalizeTask({ category, time, ...task }, i) {
+  return { ...task, id: task.id || `${task.createdAt || 0}-${i}`, done: !!task.done, status: task.done ? 'completed' : task.status === 'progress' ? 'progress' : 'todo' };
 }
 
-function saveTasks() {
-  chrome.storage.sync.set({ tasks });
+async function readTasks() {
+  const data = await chrome.storage.sync.get(TASK_KEYS);
+  return TASK_KEYS.flatMap(k => data[k] || []).map(normalizeTask);
 }
 
-function renderTasks() {
-  const tasksCountBadge = document.getElementById('tasksCountBadge');
-  const tasksProgressContainer = document.getElementById('tasksProgressContainer');
-  
-  if (tasks.length === 0) {
-    taskList.innerHTML = `<div class="task-empty">${t('Chưa có nhiệm vụ nào. Hãy thêm nhiệm vụ mới ở trên!')}</div>`;
-    if (tasksCountBadge) tasksCountBadge.textContent = '0';
-    if (tasksProgressContainer) tasksProgressContainer.style.display = 'none';
-    return;
-  }
-  
-  if (tasksCountBadge) tasksCountBadge.textContent = tasks.length;
-  
-  taskList.innerHTML = tasks.map((task, i) => {
-    const categories = ['Công việc', 'Phát triển bản thân'];
-    const category = task.category || categories[i % 2]; // stored value; translated only for display
-    const timeVal = task.time || `${String(9 + (i * 2) % 12).padStart(2, '0')}:00`;
-    const catClass = category === 'Công việc' ? 'cat-work' : 'cat-life';
-    
-    return `
-      <div class="task-item ${task.done ? 'done' : ''}">
-        <button class="task-check" data-idx="${i}">${task.done ? '✓' : '○'}</button>
-        <span class="task-text" data-no-i18n>${escapeHtml(task.text)}</span>
-        <span class="task-category-pill ${catClass}">${t(category)}</span>
-        <span class="task-time-val">${timeVal}</span>
-        <button class="task-del" data-idx="${i}">✕</button>
-      </div>
-    `;
-  }).join('');
-  
-  const doneCount = tasks.filter(task => task.done).length;
-  const percent = Math.round((doneCount / tasks.length) * 100);
-  
-  if (tasksProgressContainer) {
-    tasksProgressContainer.style.display = 'flex';
-    const progressText = document.getElementById('tasksProgressText');
-    const progressPercent = document.getElementById('tasksProgressPercent');
-    const progressBarFill = document.getElementById('tasksProgressBarFill');
-    
-    if (progressText) progressText.textContent = t('Hoàn thành {done}/{total} nhiệm vụ', { done: doneCount, total: tasks.length });
-    if (progressPercent) progressPercent.textContent = `${percent}%`;
-    if (progressBarFill) progressBarFill.style.width = `${percent}%`;
-  }
-  
-  taskList.querySelectorAll('.task-check').forEach(btn => {
-    btn.onclick = () => {
-      const idx = parseInt(btn.dataset.idx);
-      tasks[idx].done = !tasks[idx].done;
-      saveTasks();
-      renderTasks();
-    };
+async function writeTasks(list) {
+  const size = v => new TextEncoder().encode(JSON.stringify(v)).length;
+  const chunks = [[]];
+  let used = 2;
+  list.forEach(task => {
+    const n = size(task) + 1;
+    if (used + n > 7900) { chunks.push([]); used = 2; }
+    chunks[chunks.length - 1].push(task);
+    used += n;
   });
+  if (chunks.length > TASK_KEYS.length) throw new Error('Too many tasks');
+  await chrome.storage.sync.set(Object.fromEntries(chunks.map((c, i) => [TASK_KEYS[i], c])));
+  await chrome.storage.sync.remove(TASK_KEYS.slice(chunks.length));
+}
 
-  taskList.querySelectorAll('.task-del').forEach(btn => {
-    btn.onclick = () => {
-      deleteTaskWithUndo(parseInt(btn.dataset.idx));
-    };
+// Every edit is a small function that finds its task by id. It runs on this tab's list at
+// once, then on a fresh copy of the stored one, so two open tabs never undo each other. One
+// that couldn't be stored stays queued and goes in with the next.
+const taskChanges = [];
+function changeTasks(change) {
+  change(tasks);
+  taskChanges.push(change);
+  renderTaskViews();
+  return storeTasks();
+}
+function storeTasks() {
+  return navigator.locks.request('zentab-tasks', async () => {
+    const batch = taskChanges.slice();
+    if (!batch.length) return;
+    const fresh = await readTasks();
+    batch.forEach(change => change(fresh));
+    await writeTasks(fresh);
+    taskChanges.splice(0, batch.length);
+  }).catch(e => {
+    console.warn('ZenTab: tasks not saved,', e.message);
+    zenToast(t('Chưa lưu được danh sách việc'), { actionLabel: t('Thử lại'), onAction: storeTasks, duration: 10000 });
   });
+}
+async function loadTasks() {
+  const fresh = await readTasks();
+  taskChanges.forEach(change => change(fresh));
+  tasks = fresh;
+  renderTaskViews();
+}
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'sync' && TASK_KEYS.some(k => changes[k])) loadTasks();
+});
+
+const patchTask = (id, patch) => changeTasks(list => {
+  const task = list.find(x => x.id === id);
+  if (task) Object.assign(task, patch);
+});
+const setTaskStatus = (id, status) => patchTask(id, { status, done: status === 'completed' });
+
+function addTask(text) {
+  text = text.trim().slice(0, TASK_MAX);
+  if (!text) return;
+  const task = { id: crypto.randomUUID().slice(0, 8), text, done: false, status: 'todo', createdAt: Date.now() };
+  changeTasks(list => { if (!list.some(x => x.id === task.id)) list.push({ ...task }); });
 }
 
 // Deleting is immediate, with a few seconds to take it back
-function deleteTaskWithUndo(idx) {
-  const [removed] = tasks.splice(idx, 1);
-  if (!removed) return;
-  const refresh = () => {
-    saveTasks();
-    renderTasks();
-    if (typeof renderKanban === 'function') renderKanban();
-  };
-  refresh();
-  zenToast(t('Đã xoá việc'), {
+function removeTasks(ids, message) {
+  const removed = tasks.map((task, at) => ({ task, at })).filter(({ task }) => ids.includes(task.id));
+  if (!removed.length) return;
+  changeTasks(list => { for (let i = list.length - 1; i >= 0; i--) if (ids.includes(list[i].id)) list.splice(i, 1); });
+  zenToast(message, {
     actionLabel: t('Hoàn tác'),
-    onAction: () => { tasks.splice(Math.min(idx, tasks.length), 0, removed); refresh(); }
+    onAction: () => changeTasks(list => removed.forEach(({ task, at }) => {
+      if (!list.some(x => x.id === task.id)) list.splice(Math.min(at, list.length), 0, { ...task });
+    }))
   });
 }
 
-function addTask(text) {
-  text = text.trim();
-  if (!text) return;
-  
-  const categories = ['Công việc', 'Phát triển bản thân'];
-  const category = categories[tasks.length % 2];
-  const now = new Date();
-  const timeVal = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  
-  tasks.push({ 
-    text, 
-    done: false, 
-    createdAt: Date.now(),
-    category,
-    time: timeVal
+// Put a task right before or after another; it takes on that one's section
+function moveTask(id, refId, after) {
+  if (id === refId) return;
+  changeTasks(list => {
+    const from = list.findIndex(x => x.id === id);
+    if (from < 0 || !list.some(x => x.id === refId)) return;
+    const [task] = list.splice(from, 1);
+    const at = list.findIndex(x => x.id === refId);
+    task.status = list[at].status;
+    task.done = list[at].done;
+    list.splice(at + (after ? 1 : 0), 0, task);
   });
-  
-  saveTasks();
-  renderTasks();
-  taskInput.value = '';
 }
 
+// ---- Task rows: the same line on the Tasks page and in Home's drawer ----
+const TASK_ICONS = {
+  check: '<path d="m7.5 12.4 3 3 6-6.6"/>',
+  later: '<path d="M8 6v12M16 6v12"/>',
+  del: '<path d="M7 7l10 10M17 7 7 17"/>'
+};
+const taskIcon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TASK_ICONS[name]}</svg>`;
+
+function taskRow(task) {
+  const row = document.createElement('li');
+  row.className = `tk-row${task.done ? ' is-done' : ''}${task.status === 'progress' ? ' is-now' : ''}`;
+  row.dataset.id = task.id;
+  row.innerHTML = `
+    <button type="button" class="tk-check" role="checkbox" aria-checked="${task.done}">${taskIcon('check')}</button>
+    <button type="button" class="tk-name" data-no-i18n></button>
+    <span class="tk-actions">
+      ${task.status === 'progress' ? `<button type="button" class="tk-act tk-later" title="${t('Để sau')}" aria-label="${t('Để sau')}">${taskIcon('later')}</button>` : ''}
+      <button type="button" class="tk-act tk-del" title="${t('Xoá việc này')}" aria-label="${t('Xoá việc này')}">${taskIcon('del')}</button>
+      ${task.done ? '' : `<button type="button" class="tk-focus" title="${t('Tập trung vào việc này')}">${t('Tập trung')}</button>`}
+    </span>`;
+  row.querySelector('.tk-name').textContent = task.text;
+  row.querySelector('.tk-check').setAttribute('aria-label', task.text);
+  if (!task.done) row.querySelector('.tk-name').title = t('Bấm để sửa');
+  return row;
+}
+
+function editTask(row, task) {
+  const name = row.querySelector('.tk-name');
+  const input = document.createElement('input');
+  Object.assign(input, { type: 'text', className: 'tk-edit', value: task.text, maxLength: TASK_MAX, autocomplete: 'off' });
+  input.setAttribute('aria-label', t('Sửa việc'));
+  row.draggable = false;
+  name.replaceWith(input);
+  input.focus();
+  let done = false;
+  const finish = save => {
+    if (done) return;
+    done = true;
+    const text = input.value.trim();
+    input.replaceWith(name);
+    if (save && text && text !== task.text) patchTask(task.id, { text });
+    else renderTaskViews();
+  };
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); }
+  });
+  input.addEventListener('blur', () => finish(true));
+}
+
+// Clicks on any row, from one listener per list
+function bindTaskList(root) {
+  root.addEventListener('click', e => {
+    const row = e.target.closest('.tk-row');
+    const btn = e.target.closest('button');
+    const task = row && tasks.find(x => x.id === row.dataset.id);
+    if (!task || !btn) return;
+    if (btn.matches('.tk-check')) {
+      // Let the tick be seen before the row leaves
+      const done = !row.classList.contains('is-done');
+      row.classList.toggle('is-done', done);
+      btn.setAttribute('aria-checked', done);
+      setTimeout(() => setTaskStatus(task.id, done ? 'completed' : 'todo'), 260);
+    } else if (btn.matches('.tk-name')) { if (!task.done) editTask(row, task); }
+    else if (btn.matches('.tk-del')) removeTasks([task.id], t('Đã xoá việc'));
+    else if (btn.matches('.tk-later')) setTaskStatus(task.id, 'todo');
+    else if (btn.matches('.tk-focus')) { setTaskStatus(task.id, 'progress'); startFocusOnTask(task.text); }
+  });
+}
+
+function renderTaskViews() {
+  // Someone is rewording a task: this runs again when they finish
+  if (document.querySelector('.tk-edit')) return;
+  const at = document.activeElement?.closest?.('.tk-row');
+  const focus = at && { list: at.parentElement.id, id: at.dataset.id, cls: document.activeElement.classList[0] };
+  renderTaskDrawer();
+  renderTaskPage();
+  if (focus) document.getElementById(focus.list)?.querySelector(`[data-id="${CSS.escape(focus.id)}"] .${focus.cls}`)?.focus();
+}
+
+function renderTaskDrawer() {
+  const open = [...tasks.filter(x => x.status === 'progress'), ...tasks.filter(x => x.status === 'todo')], done = tasks.filter(x => x.done);
+  document.getElementById('tasksCountBadge').textContent = open.length;
+  const progress = document.getElementById('tasksProgressContainer');
+  progress.style.display = tasks.length ? 'flex' : 'none';
+  if (!tasks.length) {
+    const empty = document.createElement('li');
+    empty.className = 'tk-empty';
+    empty.textContent = t('Chưa có việc nào. Gõ ở ô trên rồi nhấn Enter.');
+    taskList.replaceChildren(empty);
+    return;
+  }
+  taskList.replaceChildren(...[...open, ...done].map(taskRow));
+  const percent = Math.round((done.length / tasks.length) * 100);
+  document.getElementById('tasksProgressText').textContent = t('Hoàn thành {done}/{total} nhiệm vụ', { done: done.length, total: tasks.length });
+  document.getElementById('tasksProgressPercent').textContent = `${percent}%`;
+  document.getElementById('tasksProgressBarFill').style.width = `${percent}%`;
+}
+
+bindTaskList(taskList);
 taskInput.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') addTask(taskInput.value);
+  if (e.key === 'Enter') { addTask(taskInput.value); taskInput.value = ''; }
 });
-taskAddBtn.addEventListener('click', () => addTask(taskInput.value));
+taskAddBtn.addEventListener('click', () => { addTask(taskInput.value); taskInput.value = ''; taskInput.focus(); });
 
 function escapeHtml(str) {
   const div = document.createElement('div');
@@ -2096,6 +2193,7 @@ function escapeHtml(str) {
 }
 
 loadTasks();
+setupTaskPage();
 
 // ---- Pomodoro Timer ----
 let timerInterval;
@@ -2489,7 +2587,8 @@ function switchTab(tab) {
   if (tab === 'focus') {
     initFocusView();
   } else if (tab === 'tasks') {
-    initKanbanView();
+    renderTaskPage();
+    if (!tasks.length) document.getElementById('tkInput').focus();
   } else if (tab === 'ai') {
     initAiView();
   } else if (tab === 'stats') {
@@ -2841,195 +2940,80 @@ function loadToolContent(tool) {
 }
 
 // ---------------- VIEW 3: KANBAN BOARD CONTROLLER ----------------
-function initKanbanView() {
-  renderKanban();
-  setupKanbanInputs();
-}
-
-function renderKanban() {
-  const todoContainer = document.getElementById('kanbanTodoContainer');
-  const progressContainer = document.getElementById('kanbanProgressContainer');
-  const completedContainer = document.getElementById('kanbanCompletedContainer');
-  
-  if (!todoContainer || !progressContainer || !completedContainer) return;
-  
-  todoContainer.innerHTML = '';
-  progressContainer.innerHTML = '';
-  completedContainer.innerHTML = '';
-  
-  let todoCount = 0;
-  let progressCount = 0;
-  let completedCount = 0;
-  
-  tasks.forEach((task, i) => {
-    const status = task.status || (task.done ? 'completed' : 'todo');
-    
-    const card = document.createElement('div');
-    card.className = 'kanban-card';
-    card.draggable = true;
-    card.dataset.idx = i;
-    
-    const showLeft = status !== 'todo';
-    const showRight = status !== 'completed';
-    
-    card.innerHTML = `
-      <span class="kanban-card-text">${escapeHtml(task.text)}</span>
-      <div class="kanban-card-footer">
-        <div class="kanban-card-actions">
-          ${status !== 'completed' ? `<button class="kanban-focus-btn" data-idx="${i}" title="${t('Tập trung vào việc này')}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>${t('Tập trung')}</button>` : ''}
-          ${showLeft ? `<button class="kanban-action-btn move-left" data-idx="${i}" title="${status === 'completed' ? t('Chuyển về Đang làm') : t('Chuyển về Cần làm')}" aria-label="${status === 'completed' ? t('Chuyển về Đang làm') : t('Chuyển về Cần làm')}">←</button>` : ''}
-          ${showRight ? `<button class="kanban-action-btn move-right" data-idx="${i}" title="${status === 'todo' ? t('Chuyển sang Đang làm') : t('Chuyển sang Đã xong')}" aria-label="${status === 'todo' ? t('Chuyển sang Đang làm') : t('Chuyển sang Đã xong')}">→</button>` : ''}
-          <button class="kanban-action-btn del" data-idx="${i}" title="${t('Xoá việc này')}" aria-label="${t('Xoá việc này')}">✕</button>
-        </div>
-      </div>
-    `;
-    
-    card.addEventListener('dragstart', (e) => {
-      e.dataTransfer.setData('text/plain', i);
-      card.classList.add('dragging');
-    });
-    
-    card.addEventListener('dragend', () => {
-      card.classList.remove('dragging');
-    });
-    
-    if (status === 'todo') {
-      todoContainer.appendChild(card);
-      todoCount++;
-    } else if (status === 'progress') {
-      progressContainer.appendChild(card);
-      progressCount++;
-    } else if (status === 'completed') {
-      completedContainer.appendChild(card);
-      completedCount++;
-    }
-  });
-  
-  const todoCountEl = document.getElementById('kanbanTodoCount');
-  const progressCountEl = document.getElementById('kanbanProgressCount');
-  const completedCountEl = document.getElementById('kanbanCompletedCount');
-  if (todoCountEl) todoCountEl.textContent = todoCount;
-  if (progressCountEl) progressCountEl.textContent = progressCount;
-  if (completedCountEl) completedCountEl.textContent = completedCount;
-  
-  document.querySelectorAll('.kanban-focus-btn').forEach(btn => {
-    btn.onclick = () => {
-      const t = tasks[parseInt(btn.dataset.idx)];
-      t.status = 'progress';
-      t.done = false;
-      saveTasks();
-      renderTasks();
-      renderKanban();
-      startFocusOnTask(t.text);
-    };
-  });
-
-  document.querySelectorAll('.kanban-action-btn.del').forEach(btn => {
-    btn.onclick = () => {
-      deleteTaskWithUndo(parseInt(btn.dataset.idx));
-    };
-  });
-  
-  document.querySelectorAll('.kanban-action-btn.move-left').forEach(btn => {
-    btn.onclick = () => {
-      const idx = parseInt(btn.dataset.idx);
-      const currentStatus = tasks[idx].status || (tasks[idx].done ? 'completed' : 'todo');
-      let nextStatus = 'todo';
-      if (currentStatus === 'completed') nextStatus = 'progress';
-      
-      tasks[idx].status = nextStatus;
-      tasks[idx].done = (nextStatus === 'completed');
-      saveTasks();
-      renderTasks();
-      renderKanban();
-    };
-  });
-  
-  document.querySelectorAll('.kanban-action-btn.move-right').forEach(btn => {
-    btn.onclick = () => {
-      const idx = parseInt(btn.dataset.idx);
-      const currentStatus = tasks[idx].status || (tasks[idx].done ? 'completed' : 'todo');
-      let nextStatus = 'completed';
-      if (currentStatus === 'todo') nextStatus = 'progress';
-      
-      tasks[idx].status = nextStatus;
-      tasks[idx].done = (nextStatus === 'completed');
-      saveTasks();
-      renderTasks();
-      renderKanban();
-    };
-  });
-  
-  [
-    { el: todoContainer, status: 'todo' },
-    { el: progressContainer, status: 'progress' },
-    { el: completedContainer, status: 'completed' }
-  ].forEach(dest => {
-    dest.el.addEventListener('dragover', (e) => {
-      e.preventDefault();
-    });
-    
-    dest.el.addEventListener('drop', (e) => {
-      e.preventDefault();
-      const idxStr = e.dataTransfer.getData('text/plain');
-      if (idxStr === '') return;
-      const idx = parseInt(idxStr);
-      
-      tasks[idx].status = dest.status;
-      tasks[idx].done = (dest.status === 'completed');
-      
-      saveTasks();
-      renderTasks();
-      renderKanban();
-    });
-  });
-}
-
-function setupKanbanInputs() {
-  const todoInput = document.getElementById('kanbanTodoInput');
-  
-  const setupInput = (inputEl, status) => {
-    if (!inputEl) return;
-    
-    const newEl = inputEl.cloneNode(true);
-    inputEl.parentNode.replaceChild(newEl, inputEl);
-    
-    const addKanbanTask = () => {
-      const text = newEl.value.trim();
-      if (!text) return;
-      
-      const now = new Date();
-      const timeVal = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      const categories = ['Công việc', 'Phát triển bản thân'];
-      const category = categories[tasks.length % 2];
-      
-      tasks.push({
-        text,
-        done: status === 'completed',
-        status,
-        createdAt: Date.now(),
-        category,
-        time: timeVal
-      });
-      
-      saveTasks();
-      renderTasks();
-      renderKanban();
-      newEl.value = '';
-    };
-    
-    newEl.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') addKanbanTask();
-    });
-    
-    const parentColumn = newEl.closest('.kanban-column');
-    const addBtn = parentColumn?.querySelector('.kanban-add-btn');
-    if (addBtn) {
-      addBtn.onclick = addKanbanTask;
-    }
+function renderTaskPage() {
+  const now = tasks.filter(x => x.status === 'progress'), todo = tasks.filter(x => x.status === 'todo'), done = tasks.filter(x => x.done);
+  const fill = (id, list) => {
+    const el = document.getElementById(id);
+    el.replaceChildren(...list.map(task => { const row = taskRow(task); row.draggable = !task.done; return row; }));
+    el.hidden = !list.length;
   };
-  
-  setupInput(todoInput, 'todo');
+  fill('tkNow', now);
+  fill('tkTodo', todo);
+  fill('tkDone', done);
+  const left = now.length + todo.length;
+  document.getElementById('tkSub').textContent = left ? t('Còn {n} việc', { n: left }) : done.length ? t('Xong hết rồi, tuyệt!') : t('Hôm nay còn trống');
+  document.getElementById('tkEmpty').hidden = !!tasks.length;
+  document.getElementById('tkDoneBox').hidden = !done.length;
+  document.getElementById('tkDoneLabel').textContent = t('Đã xong {n} việc', { n: done.length });
+}
+
+function setupTaskPage() {
+  const page = document.getElementById('tkSheet');
+  const input = document.getElementById('tkInput');
+  bindTaskList(page);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { addTask(input.value); input.value = ''; }
+  });
+  document.getElementById('tkClear').addEventListener('click', () => {
+    const ids = tasks.filter(x => x.done).map(x => x.id);
+    removeTasks(ids, t('Đã dọn {n} việc đã xong', { n: ids.length }));
+  });
+
+  // Drag a row to set its place; a line shows where it will land
+  let dragged = null;
+  const mark = (row, after) => {
+    page.querySelectorAll('.drop-before, .drop-after').forEach(r => r.classList.remove('drop-before', 'drop-after'));
+    if (row) row.classList.add(after ? 'drop-after' : 'drop-before');
+  };
+  const target = e => {
+    const row = e.target.closest('.tk-row:not(.is-done)');
+    if (!dragged || !row) return null;
+    const box = row.getBoundingClientRect();
+    return { row, after: e.clientY > box.top + box.height / 2 };
+  };
+  page.addEventListener('dragstart', e => {
+    const row = e.target.closest?.('.tk-row');
+    if (!row) return;
+    dragged = row.dataset.id;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', row.querySelector('.tk-name').textContent);
+    row.classList.add('is-dragging');
+  });
+  page.addEventListener('dragover', e => {
+    const to = target(e);
+    mark(to && to.row.dataset.id !== dragged ? to.row : null, to && to.after);
+    if (to) e.preventDefault();
+  });
+  page.addEventListener('drop', e => {
+    const to = target(e);
+    if (!to) return;
+    e.preventDefault();
+    moveTask(dragged, to.row.dataset.id, to.after);
+  });
+  page.addEventListener('dragend', () => {
+    dragged = null;
+    mark(null);
+    page.querySelector('.is-dragging')?.classList.remove('is-dragging');
+  });
+  // The same from the keyboard: Alt + ↑ / ↓ on a row
+  page.addEventListener('keydown', e => {
+    if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || e.target.matches('input')) return;
+    const row = e.target.closest('.tk-row:not(.is-done)');
+    const next = row && (e.key === 'ArrowUp' ? row.previousElementSibling : row.nextElementSibling);
+    if (!next) return;
+    e.preventDefault();
+    moveTask(row.dataset.id, next.dataset.id, e.key === 'ArrowDown');
+  });
 }
 
 // ---------------- VIEW 4: AI MENTOR CONTROLLER ----------------
@@ -3351,7 +3335,7 @@ function buildAiPromptContext() {
   const hasChart = !!document.getElementById('zodiacInfo')?.innerHTML.trim();
   const intentionEl = document.getElementById('journalTodayEntry');
   const intention = intentionEl && intentionEl.style.display !== 'none' ? intentionEl.textContent.replace(/[“”]/g, '') : '';
-  const taskSummary = tasks.map(t => `- [${t.done ? 'x' : ' '}] ${t.text} (${t.category || 'Chung'})`).join('\n');
+  const taskSummary = tasks.map(t => `- [${t.done ? 'x' : ' '}] ${t.text}`).join('\n');
 
   let astro = '';
   if (hasChart) {
