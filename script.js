@@ -268,13 +268,16 @@ function loadJournal() {
       if (reflectionEntry) reflectionEntry.textContent = yesterdayEntry.entry;
       document.querySelectorAll('[data-honored]').forEach(btn => {
         btn.onclick = () => {
-          yesterdayEntry.honored = btn.dataset.honored === 'true';
-          chrome.storage.sync.set({ journal: entries });
+          setIntentionHonored(yesterdaySafe, btn.dataset.honored === 'true');
           if (journalReflection) journalReflection.style.display = 'none';
           if (journalIntention) journalIntention.style.display = '';
           if (!todayEntry && journalInput) journalInput.focus();
         };
       });
+    } else {
+      // answered meanwhile, on the notebook page
+      if (journalReflection) journalReflection.style.display = 'none';
+      if (journalIntention) journalIntention.style.display = '';
     }
 
     // Show today's intention or entry
@@ -296,32 +299,46 @@ function loadJournal() {
       if (journalIntention) journalIntention.classList.add('is-asking');
       if ((!yesterdayEntry || yesterdayEntry.honored !== null) && journalInput) journalInput.focus();
     }
+    renderIntentionCarry(!todayEntry);
 
     renderSparkline(entries);
   });
 }
 
-function saveJournalEntry(text) {
+const INTENTION_MAX = 200;
+
+// storage.sync refuses an item over 8 KB: drop the oldest intentions until it fits. The
+// notebook page of each day keeps its own copy (journal.js), so nothing is lost.
+function trimIntentions(entries) {
+  const trimmed = [...entries].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30);
+  const bytes = () => new TextEncoder().encode(JSON.stringify(trimmed)).length;
+  while (trimmed.length > 1 && bytes() > 7800) trimmed.pop();
+  return trimmed;
+}
+
+// Today's intention, from Home, Focus or the notebook. cb(ok) once it is stored.
+function saveJournalEntry(text, cb) {
+  const entryText = text.trim().slice(0, INTENTION_MAX);
+  if (!entryText) return;
   chrome.storage.sync.get('journal', (data) => {
     const entries = data.journal || [];
     const today = getDateStr(new Date());
     const existing = entries.findIndex(e => e.date === today);
-    const entry = { date: today, entry: text.trim(), honored: null, createdAt: Date.now() };
+    if (existing >= 0) entries[existing] = { ...entries[existing], entry: entryText };
+    else entries.push({ date: today, entry: entryText, honored: null, createdAt: Date.now() });
 
-    if (existing >= 0) {
-      entries[existing] = entry;
-    } else {
-      entries.push(entry);
-    }
-
-    entries.sort((a, b) => new Date(b.date) - new Date(a.date));
-    const trimmed = entries.slice(0, 30);
+    const trimmed = trimIntentions(entries);
     chrome.storage.sync.set({ journal: trimmed }, () => {
+      if (chrome.runtime.lastError) {
+        zenToast(t('Chưa lưu được ý định'), { actionLabel: t('Thử lại'), onAction: () => saveJournalEntry(text, cb), duration: 10000 });
+        cb && cb(false);
+        return;
+      }
       const jInputRow = document.getElementById('journalInputRow');
       if (jInputRow) jInputRow.style.display = 'none';
       if (journalTodayEntry) {
         journalTodayEntry.style.display = '';
-        journalTodayEntry.textContent = `\u201C${text.trim()}\u201D`;
+        journalTodayEntry.textContent = `\u201C${entryText}\u201D`;
       }
       if (intentionLabel) intentionLabel.textContent = t('Ý định hôm nay:');
       if (journalIntention) journalIntention.classList.remove('is-asking');
@@ -330,8 +347,62 @@ function saveJournalEntry(text) {
         // Pressing Enter again starts the session
         if (document.activeElement === journalInput) startFocusFromIntention.focus();
       }
+      renderIntentionCarry(false);
       renderSparkline(trimmed);
+      cb && cb(true);
     });
+  });
+}
+
+// "Did you do it?": answered on Home for yesterday, or on any day's notebook page
+function setIntentionHonored(date, honored) {
+  chrome.storage.sync.get('journal', ({ journal }) => {
+    const entries = journal || [];
+    const entry = entries.find(e => e.date === date);
+    if (!entry) return; // older than the synced month: only its notebook page has it
+    entry.honored = honored;
+    chrome.storage.sync.set({ journal: entries }, () => {
+      if (chrome.runtime.lastError) zenToast(t('Chưa lưu được, bạn thử lại nhé'));
+      else renderSparkline(entries);
+    });
+  });
+}
+
+// Last night's "Ngày mai ưu tiên gì?", offered as this morning's intention
+function getIntentionCarry(cb) {
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  chrome.storage.local.get('journalPages', ({ journalPages }) => {
+    const page = (journalPages || {})[getDateStr(y)];
+    const line = ((page && page.tomorrow) || '').split('\n').map(s => s.replace(/^[\s\-–•*]+/, '').trim()).find(Boolean);
+    cb(line ? line.slice(0, INTENTION_MAX) : '');
+  });
+}
+
+function fillIntentionCarry(btn, line, onUse) {
+  const lead = document.createElement('span');
+  lead.className = 'carry-lead';
+  lead.textContent = t('Tối qua bạn hẹn:');
+  const words = document.createElement('span');
+  words.className = 'carry-words';
+  words.dataset.noI18n = ''; // the person's own words
+  words.textContent = line;
+  const use = document.createElement('span');
+  use.className = 'carry-use';
+  use.textContent = t('Dùng');
+  btn.replaceChildren(lead, words, use);
+  btn.title = line;
+  btn.onclick = onUse;
+}
+
+function renderIntentionCarry(asking) {
+  const btn = document.getElementById('intentionCarry');
+  if (!btn) return;
+  btn.hidden = true;
+  if (!asking) return;
+  getIntentionCarry(line => {
+    if (!line || !journalIntention.classList.contains('is-asking')) return;
+    fillIntentionCarry(btn, line, () => saveJournalEntry(line));
+    btn.hidden = false;
   });
 }
 
