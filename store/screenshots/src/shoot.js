@@ -74,9 +74,18 @@ const local = {
     await p.close();
   }
 
-  // A session has just ended: full bloom, ripples, pollen, and the break offered underneath
-  await shot('bloom', { time: [9, 40], tab: 'focus', more: { focusStats: { date: day(0), sessions: 1, minutes: 25 } } }, async p => {
-    await p.evaluate('timeLeft = 2; toggleTimer()'); await p.waitForTimeout(3000);
+  // The last minute of a session, full screen: the lotus almost open. The bars the app dims while
+  // the timer runs, the intention and the day's count are hidden for the picture
+  await shot('bloom', { time: [9, 40], tab: 'focus' }, async p => {
+    await p.evaluate('timeLeft = 60; toggleTimer()');
+    await p.evaluate(() => document.documentElement.requestFullscreen()).catch(e => console.log('full screen:', e.message));
+    await p.addStyleTag({ content: '#view-focus :is(.focus-topbar, .focus-footer, .focus-sessions, .focus-intention-display, .focus-intention-input) { visibility: hidden !important; }' });
+    await p.mouse.move(560, 690); await p.waitForTimeout(4000);
+  });
+  // Minimal mode with the mouse at rest: the clock, the day's intention and the lake
+  await shot('home', { time: [17, 5], wallpaper: 'senchieu', more: { zenActive: true }, moreSync: { dailyEnglish: false, workEnd: { time: '', days: 'all' } } }, async p => {
+    await p.mouse.move(560, 400); await p.waitForTimeout(6000);
+    console.log('idle:', await p.evaluate(() => document.querySelector('.app-layout').className));
   });
   await shot('home-end', { time: [17, 32], wallpaper: 'senchieu' });
   await shot('wrap-up', { time: [17, 32], wallpaper: 'senchieu' }, async p => {
@@ -93,6 +102,14 @@ const local = {
     await p.reload(); await p.waitForTimeout(1500);
     await p.click('#navRelax'); await p.waitForTimeout(3500);
     await p.keyboard.press('Space'); await p.waitForTimeout(900); await p.keyboard.press('Space');
+  });
+  // The same veranda by moonlight, a string of beads in the hand
+  await shot('beads', { time: [21, 40], wallpaper: 'temple' }, async p => {
+    await p.evaluate(() => { localStorage.setItem('zt-woodfish', JSON.stringify({ day: new Date().toDateString(), n: 0, beads: 58 })); localStorage.setItem('zt-woodfish-prefs', JSON.stringify({ beads: true })); });
+    await p.reload(); await p.waitForTimeout(1500);
+    await p.click('#navRelax'); await p.waitForTimeout(1500);
+    if (await p.getAttribute('#woodfishNight', 'aria-pressed') !== 'true') await p.click('#woodfishNight');
+    await p.waitForTimeout(3000); await p.keyboard.press('Space'); await p.waitForTimeout(1300); await p.keyboard.press('Space');
   });
   await ctx.close();
 })();

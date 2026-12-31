@@ -2,16 +2,16 @@
 const { chromium } = require('playwright-core');
 const fs = require('fs'), S = __dirname, R = process.argv[2];
 const sets = {
-  vi: [['1-bong-sen', 'bloom', 'Tập trung, và nhìn hoa nở', 'Xong một phiên, sen nở trọn. Rồi nghỉ một chút trong góc thư giãn.'],
-       ['2-trang-chu', 'home-end', 'Mỗi tab mới, một khoảng lặng', 'Một ý định cho cả ngày, và lời nhắc khép ngày khi đến giờ nghỉ.'],
-       ['3-nhiem-vu', 'tasks', 'Việc hôm nay, gọn một danh sách', 'Thêm, tick, kéo để xếp lại. Bấm Tập trung là bắt đầu.'],
-       ['4-nhat-ky', 'journal', 'Cuốn nhật ký lật trang thật', 'Tâm trạng từng ngày, điều biết ơn, #thẻ và tìm kiếm.'],
-       ['5-go-mo', 'woodfish', 'Gõ một tiếng mõ, lòng nhẹ lại', 'Hiên chùa bên hồ sen. Mỗi tiếng mõ, sen nở thêm một chút.']],
-  en: [['1-lotus', 'bloom', 'Focus, and watch it bloom', 'Finish a session and the lotus opens. Then take a quiet break.'],
-       ['2-home', 'home-end', 'A quiet moment in every new tab', 'One intention for the day, and a gentle nudge when it’s time to stop.'],
-       ['3-tasks', 'tasks', 'Today, in one light list', 'Add, tick, drag to reorder. Press Focus to begin.'],
-       ['4-journal', 'journal', 'A journal with real page turns', 'Daily moods, gratitude, #tags and search.'],
-       ['5-woodfish', 'woodfish', 'One strike, and the mind settles', 'A temple veranda by a lotus pond. Each strike opens the flowers a little more.']],
+  vi: [['1-bong-sen', 'bloom', 'Tập trung, và nhìn hoa nở', 'Mỗi phiên, một bông sen nở dần.'],
+       ['2-trang-chu', 'home', 'Mỗi tab mới, một khoảng lặng', 'Một ý định cho cả ngày.'],
+       ['3-nhat-ky', 'journal', 'Cuốn nhật ký lật trang thật', 'Tâm trạng từng ngày, điều biết ơn, #thẻ và tìm kiếm.'],
+       ['4-go-mo', 'woodfish', 'Gõ một tiếng mõ, lòng nhẹ lại', 'Hiên chùa bên hồ sen. Mỗi tiếng mõ, sen nở thêm một chút.'],
+       ['5-lan-chuoi', 'beads', 'Lần từng hạt, thở từng hơi', 'Hiên chùa đêm trăng, với câu niệm có sẵn hoặc của riêng bạn.']],
+  en: [['1-lotus', 'bloom', 'Focus, and watch it bloom', 'One session, one lotus slowly opening.'],
+       ['2-home', 'home', 'A quiet moment in every new tab', 'One intention for the day.'],
+       ['3-journal', 'journal', 'A journal with real page turns', 'Daily moods, gratitude, #tags and search.'],
+       ['4-woodfish', 'woodfish', 'One strike, and the mind settles', 'A temple veranda by a lotus pond. Each strike opens the flowers a little more.'],
+       ['5-beads', 'beads', 'Bead by bead, breath by breath', 'The veranda by moonlight, with a ready-made verse or your own.']],
 };
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium-1223/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing', args: ['--allow-file-access-from-files'] });

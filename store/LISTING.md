@@ -62,8 +62,8 @@ Không máy chủ, không tài khoản, không quảng cáo, không theo dõi. C
 ```
 
 **Ảnh chụp màn hình đã bản địa hoá** (1280×800, mỗi ngôn ngữ 5 ảnh, có chú thích):
-- Tiếng Việt: `store/screenshots/vi/` — bông sen, trang chủ, nhiệm vụ, nhật ký, gõ mõ
-- English: `store/screenshots/en/` — lotus, home, tasks, journal, woodfish (giao diện tiếng Anh)
+- Tiếng Việt: `store/screenshots/vi/` — bông sen, trang chủ, nhật ký, gõ mõ, lần chuỗi
+- English: `store/screenshots/en/` — lotus, home, journal, woodfish, prayer beads (giao diện tiếng Anh)
 
 Cách chụp lại: `store/screenshots/src/README.md`.
 
