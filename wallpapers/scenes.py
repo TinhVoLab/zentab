@@ -1,5 +1,5 @@
-# Draws nine wallpaper scenes as small SVGs:  python3 wallpapers/scenes.py wallpapers
-# (sen/render.js draws the three lotus ponds.) The detail lives at the edges and in the lower third;
+# Draws seven wallpaper scenes as small SVGs:  python3 wallpapers/scenes.py wallpapers
+# (sen/ and canh/ draw the lotus ponds, the bay, the aurora and the terraces with shaders.) The detail lives at the edges and in the lower third;
 # the middle stays quiet for the clock.
 import math, random, sys
 W, H = 1600, 1000
@@ -63,40 +63,6 @@ def tahoe():
          f'<ellipse cx="800" cy="{hor}" rx="900" ry="10" fill="#f6b184" opacity=".3" filter="url(#b8)"/>', junk])
 
 # ---- Cực quang: curtains of light over a frozen lake ----
-def aurora():
-    r = random.Random(9); hor = 690
-    def curtain(f, grad, x0, x1, hh, op):
-        out = ''
-        x = x0
-        while x < x1:
-            y = f(x); h = hh * (.65 + .35 * math.sin(x / 47) * math.sin(x / 19 + 1)) * r.uniform(.8, 1.15); edge = min(1, (x - x0) / 160, (x1 - x) / 160)
-            out += f'<rect x="{x:.0f}" y="{y - h:.0f}" width="24" height="{h:.0f}" fill="url(#{grad})" opacity="{max(0, op * edge * r.uniform(.55, 1)):.2f}"/>'; x += 15
-        return out
-    lights = ('<g id="lights"><g filter="url(#b14)">' + curtain(lambda x: 330 + 70 * math.sin(x / 210) + 40 * math.sin(x / 90), 'a2', 620, 1620, 330, .55) + '</g><g filter="url(#b8)">'
-              + curtain(lambda x: 385 + 80 * math.sin(x / 260 + 2.1) - x * .1, 'a1', -30, 1130, 380, .7) + '</g></g>')
-    stars = ''.join(f'<circle cx="{r.randint(0, W)}" cy="{r.randint(0, 520)}" r="{r.uniform(.6, 1.7):.1f}" opacity="{r.uniform(.25, .9):.2f}"/>' for _ in range(130))
-    def range_(seed, base, amp, step):
-        q = random.Random(seed); pts = []; x = -40; up = True
-        while x < W + 80:
-            pts.append((x, base - (amp * q.uniform(.55, 1) if up else amp * q.uniform(.05, .35)))); up = not up; x += step * q.uniform(.6, 1.2)
-        return pts
-    peaks = range_(5, hor, 190, 105); snow = ''
-    for i, (x, y) in enumerate(peaks[1:-1], 1):
-        a, b = peaks[i - 1], peaks[i + 1]
-        if y < a[1] and y < b[1]:
-            k = .5; L = (x + (a[0] - x) * k, y + (a[1] - y) * k); R_ = (x + (b[0] - x) * k, y + (b[1] - y) * k)
-            snow += poly([(x, y), L, (x - 10, y + (L[1] - y) * .7), (x + 2, y + (R_[1] - y) * 1.05)], '#9fd8cf', 'opacity=".5"') + poly([(x, y), (x + 2, y + (R_[1] - y) * 1.05), (x + 14, y + (R_[1] - y) * .65), R_], '#4d7d8c', 'opacity=".5"')
-    hills = land(peaks, '#12303e') + snow
-    trees = ''.join(pine(x, y, h, '#04100f', r) for x, y, h in [(-6, 960, 330), (66, 985, 250), (128, 975, 300), (196, 1000, 190), (250, 1000, 130), (310, 1010, 96), (1602, 960, 350), (1532, 985, 270), (1466, 990, 210), (1404, 1000, 140), (1350, 1010, 100)])
-    return svg('Cực quang: northern lights above snow peaks and a frozen lake.',
-        [lin('sky', [(0, '#040b1c'), (.6, '#08283a'), (1, '#14525a')]), lin('ice', [(0, '#1b5a60'), (.3, '#0b2c38'), (1, '#03101a')]),
-         lin('a1', [(0, '#7b5cd6', 0), (.35, '#5c7fe0', .35), (.75, '#2fd6a4', .75), (.95, '#a8ffd8', .95), (1, '#a8ffd8', 0)]), lin('a2', [(0, '#b04fc4', 0), (.4, '#7a5fe0', .45), (.85, '#35c9c0', .7), (1, '#8ff5e0', 0)]), blur(3), blur(8), blur(14)],
-        [rect('url(#sky)', 0, hor + 2), f'<g fill="#eafff8">{stars}</g>', lights, hills, rect('url(#ice)', hor, H - hor),
-         f'<clipPath id="lake"><rect y="{hor}" width="{W}" height="{H - hor}"/></clipPath><g clip-path="url(#lake)"><g transform="translate(0 {hor * 1.75:.0f}) scale(1 -.75)" opacity=".38" filter="url(#b8)"><use href="#lights"/></g></g>',
-         '<g stroke="#bff5e6" fill="none" stroke-width="1.2">' + ''.join(f'<path d="M{x} {y}l{a} {b}l{c} {d}" opacity="{o}"/>' for x, y, a, b, c, d, o in [(420, 730, 90, 14, 70, -8, .16), (760, 800, 140, 26, 60, 40, .12), (980, 742, 120, 10, 90, 22, .14), (560, 880, 180, -20, 120, 30, .1), (1120, 850, 110, 34, 40, 50, .1)]) + '</g>',
-         f'<ellipse cx="800" cy="{hor}" rx="900" ry="9" fill="#a5f0dc" opacity=".3" filter="url(#b8)"/>', trees])
-
-# ---- Đại dương: under the surface, light coming down ----
 def ocean():
     r = random.Random(12)
     rays = ''.join(poly([(x, -60), (x + w, -60), (x + w * 2.2 + dx, 900), (x + dx - w * .6, 900)], 'url(#ray)', f'opacity="{o}"') for x, w, dx, o in [(560, 40, -430, .3), (720, 80, -330, .42), (900, 46, -130, .34), (1020, 110, 20, .5), (1210, 60, 230, .42), (1340, 100, 380, .36), (1500, 40, 480, .3)])
@@ -197,26 +163,6 @@ def graphite():
         [rect('#0c0c0f'), rect('url(#low)'), rect('url(#halo)'), f'<g fill="#fff">{stars}</g>', '<circle cx="1290" cy="230" r="40" fill="#f1f1f8" mask="url(#cres)"/>', out, rect('url(#calm)')])
 
 # ---- Bình minh: flooded rice terraces catching the first light ----
-def sunrise():
-    r = random.Random(17); terr = ''; n = 15
-    for i in range(n):
-        t = i / (n - 1); y0 = 700 + 330 * t ** 1.3
-        pts = [(x, y0 + (46 - 14 * t) * math.sin(x / 235 + .34 * i + 1.1) + 17 * math.sin(x / 88 - .5 * i) - 95 * (1 - t) * abs((x - 760) / 840) ** 1.7) for x in range(-25, W + 51, 20)]
-        th = 5 + 9 * t
-        terr += land([(x, y - th) for x, y in pts], 'url(#rice)') + land(pts, f'url(#w{i % 3})')
-        terr += poly([(x, y + 1.5) for x, y in pts], 'none', f'stroke="#fff6e6" stroke-width="{1 + t:.1f}" opacity=".7"', False)
-    hut = '<g transform="translate(1310 640)"><path d="M-22 20V0H22V20" fill="#8a5a48"/><path d="M-34 4L0 -26L34 4Q0 -4 -34 4Z" fill="#6d4238"/><path d="M-16 20v16M16 20v16" stroke="#6d4238" stroke-width="3"/><rect x="-6" y="4" width="10" height="16" fill="#ffd9a0"/></g>'
-    def palm(x, y, h):
-        q = f'<path d="M{x} {y}Q{x + 8} {y - h * .5:.0f} {x + 4} {y - h}" stroke="#7d5146" stroke-width="4" fill="none"/>'
-        return q + ''.join(f'<path d="M{x + 4} {y - h}q{math.cos(a) * h * .3:.0f} {-math.sin(a) * h * .3 - h * .1:.0f} {math.cos(a) * h * .5:.0f} {-math.sin(a) * h * .22 + h * .12:.0f}q{-math.cos(a) * h * .25:.0f} {-h * .1:.0f} {-math.cos(a) * h * .5:.0f} {math.sin(a) * h * .22 - h * .12:.0f}Z" fill="#6f7a4e"/>' for a in (0.1, .7, 1.3, 1.9, 2.5, 3.05))
-    birds = ''.join(f'<path d="M{x} {y}q9 -9 15 0q6 -9 15 0"/>' for x, y in [(300, 300), (350, 276), (398, 300), (372, 330)])
-    return svg('Bình minh: flooded rice terraces catching the first light. Pale enough for dark text.',
-        [lin('sky', [(0, '#fbd3bd'), (.4, '#fde0c6'), (.75, '#ffedd2'), (1, '#fff3de')]), rad('sun', [(0, '#fffdf0', 1), (.12, '#fff0c4', .85), (.4, '#ffcf9a', .4), (1, '#ffcf9a', 0)], 1190, 520, 520), lin('rice', [(0, '#a9b573'), (1, '#7f9460')]), lin('w0', [(0, '#ffe3c2'), (1, '#f3bfa6')]), lin('w1', [(0, '#fff0d4'), (1, '#f7cdb4')]), lin('w2', [(0, '#fbd6c0'), (1, '#e9b5ae')]), blur(3), blur(6), blur(20)],
-        [rect('url(#sky)'), rect('url(#sun)'), '<circle cx="1190" cy="520" r="46" fill="#fffdf2"/>', '<g filter="url(#b6)" fill="#fff8ec" opacity=".75"><ellipse cx="320" cy="210" rx="240" ry="13"/><ellipse cx="470" cy="238" rx="170" ry="9"/><ellipse cx="1340" cy="300" rx="230" ry="11"/></g>',
-         f'<g fill="none" stroke="#a5705f" stroke-width="2.2" stroke-linecap="round" opacity=".6">{birds}</g>', land(wave(r, 580, 62), '#e9b9ae', 'opacity=".6" filter="url(#b6)"'), land(wave(r, 628, 52), '#d9a59f', 'opacity=".55" filter="url(#b3)"'), '<ellipse cx="800" cy="668" rx="900" ry="34" fill="#fff4e2" opacity=".8" filter="url(#b20)"/>',
-         land([(x, 700 - 105 * abs((x - 760) / 840) ** 1.7 - 14 * math.sin(x / 90)) for x in range(-25, W + 51, 20)], '#c3bd84'), palm(1382, 668, 108), palm(1408, 672, 78), hut, terr])
-
-# ---- Oải hương: rows running to the horizon, one tree ----
 def lavender():
     r = random.Random(25); hor = 660; vx = 760; rows = ''
     for i in range(-15, 16):
@@ -264,5 +210,5 @@ def sand():
          land(front, 'url(#lit)'), poly(shade, 'url(#dark)'), ripples(480, 1090, 838, 9, '#d3b88f'), walker(1130, .92, '#a5525a'), walker(1214, .92, '#5f7f86'), land(near, 'url(#lit2)'), poly(nshade, 'url(#dark2)'), ripples(-20, 200, 900, 9, '#d9c19c'), ripples(420, 1500, 936, 6, '#cfb48c')])
 
 out = sys.argv[1]
-for name, draw in dict(tahoe=('hoang-hon', tahoe), aurora=('cuc-quang', aurora), ocean=('dai-duong', ocean), forest=('rung-sau', forest), ember=('than-hong', ember), graphite=('than-chi', graphite), sunrise=('binh-minh', sunrise), lavender=('oai-huong', lavender), sand=('cat-trang', sand)).values():
+for name, draw in dict(tahoe=('hoang-hon', tahoe), ocean=('dai-duong', ocean), forest=('rung-sau', forest), ember=('than-hong', ember), graphite=('than-chi', graphite), lavender=('oai-huong', lavender), sand=('cat-trang', sand)).values():
     s = draw(); open(f'{out}/{name}.svg', 'w', encoding='utf-8').write(s); print(name, len(s) // 1024, 'KB')

@@ -1298,13 +1298,13 @@ html[data-wallpaper="senchieu"]:not([data-custom-bg]) { --clock-ink: #ffe8dc; }
   --wp-forest: url('wallpapers/rung-sau.webp') center / cover no-repeat, #1e4a3b; /* misty pines and fireflies */
   --wp-ember: url('wallpapers/than-hong.webp') center / cover no-repeat, #23121f; /* a campfire under a wide night */
   --wp-graphite: url('wallpapers/than-chi.webp') center / cover no-repeat, #0c0c0f; /* pencil ridgelines on black paper */
-  --wp-sunrise: url('wallpapers/binh-minh.webp') center / cover no-repeat, #fde0c6; /* rice terraces at first light */
+  --wp-sunrise: url('wallpapers/binh-minh.webp') center / cover no-repeat, #ecd9c6; /* rice terraces at first light */
   --wp-lavender: url('wallpapers/oai-huong.webp') center / cover no-repeat, #eadcf8; /* lavender rows, one tree */
   --wp-sand: url('wallpapers/cat-trang.webp') center / cover no-repeat, #f2efe6; /* dunes, two figures on the crest */
   /* Sương mai: layered hills fading into morning mist (wallpapers/mist) */
   --wp-mist: url('wallpapers/mist.webp') center / cover no-repeat, #eef2ef;
-  /* Đêm trăng: a still lake under a full moon (wallpapers/moon) */
-  --wp-moon: url('wallpapers/moon.webp') center / cover no-repeat, #0b1730;
+  /* Đêm trăng: a sampan with its lantern on a moonlit bay (wallpapers/canh; moon.webp is the lantern river in relax.js) */
+  --wp-moon: url('wallpapers/dem-trang.webp') center / cover no-repeat, #111d36;
 }
 html[data-wallpaper] body { background: var(--wp-lotus); }
 html[data-wallpaper="tahoe"] body { background: var(--wp-tahoe); }
@@ -1455,7 +1455,7 @@ html[data-wallpaper]:not([data-wallpaper="lotus"]):not([data-custom-bg]) #partic
 .wp-lavender { background: url('wallpapers/thumb/oai-huong.webp') center / cover; }
 .wp-sand { background: url('wallpapers/thumb/cat-trang.webp') center / cover; }
 .wp-mist { background: url('wallpapers/thumb/mist.webp') center / cover; }
-.wp-moon { background: url('wallpapers/thumb/moon.webp') center / cover; }
+.wp-moon { background: url('wallpapers/thumb/dem-trang.webp') center / cover; }
 .wallpaper-name { font-size: 11px; font-weight: 510; }
 .wallpaper-tile:hover .wallpaper-swatch { transform: scale(1.04); }
 .wallpaper-tile:active .wallpaper-swatch { transform: scale(0.97); }
@@ -1644,6 +1644,9 @@ html:is([data-timer-mode="short"], [data-timer-mode="long"]) #view-focus {
   background: radial-gradient(closest-side, rgba(0, 0, 0, calc(var(--scrim-a) * 0.9)), rgba(0, 0, 0, calc(var(--scrim-a) * 0.5)) 70%, transparent);
 }
 html[data-wp-tone="light"] .large-timer::after { background: radial-gradient(closest-side, rgba(255, 255, 255, calc(var(--scrim-a) * 0.8)), transparent); }
+/* As on Home: no shade over a drawn wallpaper, only over photos */
+html:not([data-wallpaper="lotus"], [data-custom-bg]) .large-timer::after,
+html:not([data-wallpaper="lotus"], [data-custom-bg]) .focus-intention::before { content: none; }
 .large-timer .timer-mode-label {
   font-size: 15px;
   font-weight: 600;
@@ -1654,12 +1657,12 @@ html[data-wp-tone="light"] .large-timer::after { background: radial-gradient(clo
 .large-timer .timer-display {
   font-family: var(--font-rounded);
   font-size: clamp(46px, 8vh, 92px);
-  font-weight: 600;
+  font-weight: 300;
   letter-spacing: -0.035em;
   line-height: 1;
   margin: 2px 0 4px;
-  color: var(--text);
-  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.25);
+  color: var(--clock-ink, var(--text));
+  text-shadow: none;
 }
 .focus-endtime { font-size: 15px; font-weight: 510; color: var(--text-dim); font-variant-numeric: tabular-nums; }
 
