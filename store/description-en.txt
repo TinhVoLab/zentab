@@ -1,0 +1,43 @@
+🆕 NEW IN 1.7
+• Woodfish and prayer beads: sit on a temple veranda over a lotus pond, where each strike or bead helps the lotuses open. Use a ready-made verse or your own
+• The relax corner now sits in the sidebar, one click away at any time
+• Eight newly drawn wallpapers: a lotus lake at dawn, dusk and night, a moonlit bay, northern lights, rice terraces, a temple veranda and a bamboo grove
+• A thinner clock that blends into the scene and leaves the wallpaper to you
+
+ZenTab turns every new tab into a quiet place to focus on what matters most today.
+
+☀ ONE INTENTION A DAY
+Each new tab asks one question: "What matters most today?" Write a single line (suggestions included), then start a focus session. A small row of shortcuts sits underneath.
+
+⏱ FOCUS (POMODORO)
+A lotus opens as you focus. Choose your session length, short and long breaks, full screen, keyboard shortcuts, and a 7-day chart of focused minutes.
+
+📓 JOURNAL
+A notebook with real page turning, two paper styles, mood dots, an evening question, search, #tags, Markdown export, monthly printing and backup.
+
+✅ TASKS, NOTES, HABITS, MIND MAP
+A light list, one line per task. Deleted something by mistake? Undo it.
+
+💬 DAILY WORDS
+A quote that follows the time of day: keep the ones you love, hide the rest, add your own. Once a day, a gentle check-in asks how you are.
+
+👀 REST YOUR EYES & STRETCH
+A small reminder when you’ve been sitting for a while: look away for 20 seconds, or stretch your neck, shoulders and wrists for a minute. You can turn it off in Settings.
+
+🌿 A CORNER TO BREATHE
+Guided breathing, bubble wrap to pop, floating lanterns, a woodfish and prayer beads, each able to fill the screen. Rain, waves and forest wind generated in the browser, plus an optional ZenTab music track.
+
+🪷 WALLPAPERS
+Fifteen drawn scenes, or your own photo. Text adjusts its contrast to the image.
+
+☯ ZI WEI ASTROLOGY & LUNAR CALENDAR
+Zi Wei (Tử Vi) chart, Four Pillars (BaZi), auspicious hours and the lunar date, calculated on your device.
+
+✨ AI MENTOR (OPTIONAL)
+Bring your own Gemini API key for daily advice based on your tasks and chart.
+
+🌏 LANGUAGES & OLDER COMPUTERS
+English and Vietnamese interface. Daily office English with audio for Vietnamese speakers (phrases: XD-English). Lite mode keeps older computers smooth.
+
+🔒 PRIVATE
+No servers, no account, no ads, no tracking. One permission: storage.

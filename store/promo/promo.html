@@ -1,52 +1,56 @@
 <!doctype html>
-<!-- Source for the Chrome Web Store promo images. Render with store/promo/render.js -->
+<!-- Source for the Chrome Web Store promo images. Render with store/promo/render.js
+     lotus-*.svg are the app's own flower (lotus.js) at the start, part-way through and at the end of a session. -->
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<link rel="stylesheet" href="promo.css">
 <style>
-  * { margin: 0; box-sizing: border-box; }
-  body { overflow: hidden; font-family: -apple-system, "SF Pro Display", system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
-  .art { position: relative; overflow: hidden; background: #0d1a14 url(../../background.jpg) no-repeat; }
-  .art::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 14, 12, 0.9) 0%, rgba(8, 14, 12, 0.66) 42%, rgba(8, 14, 12, 0) 72%); }
+  .art { position: relative; overflow: hidden; background: #0f1f1c url(../../wallpapers/sen-ngoc.svg) no-repeat; }
+  .art::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 18, 15, 0.88) 0%, rgba(8, 18, 15, 0.55) 45%, rgba(8, 18, 15, 0.1) 80%); }
   .copy { position: absolute; display: flex; flex-direction: column; }
   .brand { display: flex; align-items: center; }
   .brand img { border-radius: 22%; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45); }
   .name { font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
-  .tagline { font-family: "New York", Georgia, serif; font-style: italic; line-height: 1.2; color: rgba(255, 255, 255, 0.95); }
+  .tagline { font-family: "ZenTab Serif", Georgia, serif; font-style: italic; line-height: 1.25; color: rgba(255, 255, 255, 0.96); }
   .chips { display: flex; flex-wrap: wrap; }
-  .chips span { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 999px; font-weight: 500; backdrop-filter: blur(8px); }
+  .chips span { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 999px; font-weight: 500; }
+  .lotus { position: absolute; }
 
-  /* 440×280 small tile: must stay legible at half size, so few words */
-  .tile { width: 440px; height: 280px; background-size: 760px auto; background-position: 46% 38%; }
-  .tile .copy { left: 28px; top: 0; bottom: 0; justify-content: center; gap: 16px; }
+  /* 440×280 small tile: must stay legible at half size, so few words and one flower */
+  .tile { width: 440px; height: 280px; background-size: 900px auto; background-position: 0 62%; /* the scene's own lotus stays out of frame */ }
+  .tile .copy { left: 26px; top: 0; bottom: 0; justify-content: center; gap: 18px; }
   .tile .brand { gap: 12px; }
-  .tile .brand img { width: 52px; height: 52px; }
+  .tile .brand img { width: 50px; height: 50px; }
   .tile .name { font-size: 40px; }
-  .tile .tagline { font-size: 22px; max-width: 230px; }
-  .tile .chips { gap: 6px; max-width: 230px; }
-  .tile .chips span { font-size: 12px; padding: 4px 10px; }
+  .tile .tagline { font-size: 22px; max-width: 190px; }
+  .tile .bloom { width: 350px; left: 146px; top: 36px; }
+  .tile :is(.chips, .bud, .half) { display: none; }
 
-  /* 1400×560 marquee: the copy plus the real product */
-  .marquee { width: 1400px; height: 560px; background-size: 1500px auto; background-position: 50% 42%; }
-  .marquee .copy { left: 80px; top: 0; bottom: 0; justify-content: center; gap: 26px; }
+  /* 1400×560 marquee: one session, from bud to full bloom */
+  .marquee { width: 1400px; height: 560px; background-size: 1960px auto; background-position: 0 66%; }
+  .marquee .copy { left: 80px; top: 0; bottom: 0; justify-content: center; gap: 28px; }
   .marquee .brand { gap: 20px; }
-  .marquee .brand img { width: 88px; height: 88px; }
+  .marquee .brand img { width: 84px; height: 84px; }
   .marquee .name { font-size: 76px; }
-  .marquee .tagline { font-size: 40px; max-width: 470px; }
-  .marquee .chips { gap: 10px; max-width: 520px; }
+  .marquee .tagline { font-size: 42px; max-width: 470px; }
+  .marquee .chips { gap: 10px; }
   .marquee .chips span { font-size: 18px; padding: 7px 16px; }
-  .shot { position: absolute; right: 70px; top: 50%; width: 700px; transform: translateY(-50%) perspective(1600px) rotateY(-9deg); border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.35); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55); }
-  .tile .shot, .tile .long { display: none; }
+  .marquee .bud { width: 170px; left: 575px; top: 262px; opacity: 0.9; }
+  .marquee .half { width: 270px; left: 690px; top: 222px; opacity: 0.95; }
+  .marquee .bloom { width: 600px; left: 830px; top: 76px; }
 </style>
 </head>
 <body>
 <div class="art" id="art">
+  <img class="lotus bud" src="lotus-bud.svg" alt="">
+  <img class="lotus half" src="lotus-half.svg" alt="">
+  <img class="lotus bloom" src="lotus-bloom.svg" alt="">
   <div class="copy">
     <div class="brand"><img src="../../icons/master_icon.png" alt=""><span class="name">ZenTab</span></div>
-    <p class="tagline">Mỗi tab mới, một khoảng lặng<span class="long"> để tập trung</span>.</p>
+    <p class="tagline">Tập trung,<br>và nhìn hoa nở.</p>
     <div class="chips"><span>Pomodoro</span><span>Nhật ký</span><span>Nhiệm vụ</span><span>Tử Vi</span></div>
   </div>
-  <img class="shot" src="../screenshots/4-nhat-ky.png" alt="">
 </div>
 <script>document.getElementById('art').classList.add(new URLSearchParams(location.search).get('size') || 'tile');</script>
 </body>

@@ -1,0 +1,848 @@
+{
+ "source": "XD-English",
+ "attribution": "Cụm từ: XD-English",
+ "version": "2026-11-17",
+ "count": 120,
+ "phrases": [
+  {
+   "id": "xd-001",
+   "category": "Greetings",
+   "english": "How’s your day going?",
+   "vietnamese": "Hôm nay của bạn thế nào?",
+   "context": "Dùng chào hỏi đồng nghiệp/đối tác vào buổi sáng hoặc chiều"
+  },
+  {
+   "id": "xd-026",
+   "category": "Teamwork",
+   "english": "What are you working on today?",
+   "vietnamese": "Hôm nay bạn đang làm việc gì?",
+   "context": "Hỏi đồng nghiệp về kế hoạch làm việc trong ngày"
+  },
+  {
+   "id": "xd-076",
+   "category": "Meetings",
+   "english": "Let's get started.",
+   "vietnamese": "Mình bắt đầu thôi.",
+   "context": "Tuyên bố mở đầu cuộc họp"
+  },
+  {
+   "id": "xd-126",
+   "category": "Emails",
+   "english": "Dear [Name] / Hi [Name],",
+   "vietnamese": "Kính gửi [Tên] / Chào [Tên],",
+   "context": "Lời mở đầu email chuẩn công sở"
+  },
+  {
+   "id": "xd-176",
+   "category": "Problem Solving",
+   "english": "We need to fix this issue immediately.",
+   "vietnamese": "Mình cần xử lý lỗi này ngay.",
+   "context": "Nhấn mạnh tầm quan trọng của sự cố khẩn cấp"
+  },
+  {
+   "id": "xd-201",
+   "category": "Requests & Scheduling",
+   "english": "Could you help me with this task?",
+   "vietnamese": "Bạn hỗ trợ tôi việc này được không?",
+   "context": "Nhờ sự trợ giúp từ đồng nghiệp lịch sự"
+  },
+  {
+   "id": "xd-226",
+   "category": "Presentations",
+   "english": "Today I will talk about...",
+   "vietnamese": "Hôm nay tôi sẽ trình bày về...",
+   "context": "Bắt đầu bài thuyết trình"
+  },
+  {
+   "id": "xd-251",
+   "category": "Marketing",
+   "english": "Our positioning as the most affordable option worked early on, but we need to shift toward premium as we move upmarket.",
+   "vietnamese": "Việc định vị là lựa chọn rẻ nhất đã hiệu quả lúc đầu, nhưng giờ mình cần chuyển sang hướng cao cấp khi nhắm tới phân khúc khách hàng cao hơn.",
+   "context": "Bàn luận về định vị thương hiệu (Positioning)"
+  },
+  {
+   "id": "xd-276",
+   "category": "Negotiation",
+   "english": "We're willing to compromise on...",
+   "vietnamese": "Chúng tôi sẵn sàng nhượng bộ về...",
+   "context": "Đưa ra sự nhượng bộ"
+  },
+  {
+   "id": "xd-301",
+   "category": "Sales & CS",
+   "english": "How can I help you today?",
+   "vietnamese": "Hôm nay tôi có thể giúp gì cho anh/chị?",
+   "context": "Chào hỏi khách hàng"
+  },
+  {
+   "id": "xd-326",
+   "category": "Finance",
+   "english": "We need to cut corners to stay within budget.",
+   "vietnamese": "Chúng ta phải cắt bớt vài khâu để không vượt ngân sách.",
+   "context": "Đề xuất tiết kiệm"
+  },
+  {
+   "id": "xd-353",
+   "category": "Business Idioms",
+   "english": "It's back to the drawing board.",
+   "vietnamese": "Vậy là phải làm lại từ đầu rồi.",
+   "context": "Chấp nhận thất bại và làm lại"
+  },
+  {
+   "id": "xd-003",
+   "category": "Greetings",
+   "english": "Nice working with you.",
+   "vietnamese": "Rất vui được làm việc với bạn.",
+   "context": "Dùng sau khi kết thúc dự án hoặc buổi làm việc chung"
+  },
+  {
+   "id": "xd-028",
+   "category": "Teamwork",
+   "english": "I'm currently working on [Task].",
+   "vietnamese": "Hiện tại tôi đang làm [Nhiệm vụ].",
+   "context": "Báo cáo công việc cá nhân đang thực hiện"
+  },
+  {
+   "id": "xd-078",
+   "category": "Meetings",
+   "english": "From my perspective...",
+   "vietnamese": "Theo quan điểm của tôi...",
+   "context": "Đưa ra ý kiến cá nhân một cách chuyên nghiệp"
+  },
+  {
+   "id": "xd-128",
+   "category": "Emails",
+   "english": "Please find attached the file for your review.",
+   "vietnamese": "Anh/chị xem giúp file đính kèm nhé.",
+   "context": "Thông báo có tệp đính kèm trong email"
+  },
+  {
+   "id": "xd-178",
+   "category": "Problem Solving",
+   "english": "Let's brainstorm some potential solutions.",
+   "vietnamese": "Mình cùng nghĩ vài giải pháp nhé.",
+   "context": "Kêu gọi tìm giải pháp nhóm"
+  },
+  {
+   "id": "xd-203",
+   "category": "Requests & Scheduling",
+   "english": "I'd love to help, but I have a deadline today.",
+   "vietnamese": "Tôi rất muốn giúp nhưng hôm nay tôi có deadline phải nộp.",
+   "context": "Từ chối hỗ trợ lịch sự vì ưu tiên công việc riêng"
+  },
+  {
+   "id": "xd-228",
+   "category": "Presentations",
+   "english": "As you can see on this slide...",
+   "vietnamese": "Như mọi người có thể thấy trên slide này...",
+   "context": "Chỉ dẫn sự chú ý vào slide"
+  },
+  {
+   "id": "xd-253",
+   "category": "Marketing",
+   "english": "Can you confirm the full list of deliverables for this campaign so design can start planning capacity?",
+   "vietnamese": "Anh/chị xác nhận giúp danh sách đầy đủ các hạng mục bàn giao của chiến dịch để team thiết kế lên kế hoạch nhân lực nhé?",
+   "context": "Yêu cầu xác nhận các hạng mục bàn giao (Deliverables)"
+  },
+  {
+   "id": "xd-278",
+   "category": "Negotiation",
+   "english": "I'm afraid we can't agree to that.",
+   "vietnamese": "Tôi e rằng chúng tôi không thể đồng ý với điều đó.",
+   "context": "Từ chối một cách lịch sự"
+  },
+  {
+   "id": "xd-303",
+   "category": "Sales & CS",
+   "english": "I apologize for the inconvenience.",
+   "vietnamese": "Tôi xin lỗi vì sự bất tiện này.",
+   "context": "Xin lỗi khách hàng"
+  },
+  {
+   "id": "xd-328",
+   "category": "Finance",
+   "english": "We are currently operating in the red.",
+   "vietnamese": "Hiện tại công ty đang làm ăn thua lỗ.",
+   "context": "Thông báo tình hình tài chính xấu"
+  },
+  {
+   "id": "xd-355",
+   "category": "Business Idioms",
+   "english": "Don't put all your eggs in one basket.",
+   "vietnamese": "Đừng dồn hết vào một chỗ.",
+   "context": "Khuyên không nên mạo hiểm tất cả vào một thứ"
+  },
+  {
+   "id": "xd-006",
+   "category": "Greetings",
+   "english": "How have you been?",
+   "vietnamese": "Dạo này bạn thế nào?",
+   "context": "Hỏi thăm sức khỏe tình hình chung"
+  },
+  {
+   "id": "xd-031",
+   "category": "Teamwork",
+   "english": "Let's collaborate on this project.",
+   "vietnamese": "Mình cùng hợp tác làm dự án này nhé.",
+   "context": "Đề xuất làm việc chung"
+  },
+  {
+   "id": "xd-081",
+   "category": "Meetings",
+   "english": "The purpose of today's meeting is to...",
+   "vietnamese": "Mục đích của cuộc họp hôm nay là...",
+   "context": "Nêu lý do cuộc họp"
+  },
+  {
+   "id": "xd-131",
+   "category": "Emails",
+   "english": "I hope this email finds you well.",
+   "vietnamese": "Hy vọng anh/chị vẫn khỏe.",
+   "context": "Lời chào hỏi lịch sự đầu email"
+  },
+  {
+   "id": "xd-183",
+   "category": "Problem Solving",
+   "english": "What is the root cause of this problem?",
+   "vietnamese": "Nguyên nhân gốc rễ của vấn đề này là gì?",
+   "context": "Tìm hiểu nguyên nhân"
+  },
+  {
+   "id": "xd-206",
+   "category": "Requests & Scheduling",
+   "english": "Are you available for a quick sync?",
+   "vietnamese": "Bạn có rảnh để trao đổi nhanh một chút không?",
+   "context": "Hẹn cuộc gặp ngắn đột xuất"
+  },
+  {
+   "id": "xd-231",
+   "category": "Presentations",
+   "english": "This strategy has proven to...",
+   "vietnamese": "Chiến lược này đã được chứng minh là...",
+   "context": "Đưa ra bằng chứng"
+  },
+  {
+   "id": "xd-256",
+   "category": "Marketing",
+   "english": "Repurposing the webinar recording into blog posts, social clips, and an email series will stretch our budget further.",
+   "vietnamese": "Tận dụng bản ghi webinar để làm bài blog, clip mạng xã hội và chuỗi email sẽ giúp mình tiết kiệm ngân sách hơn.",
+   "context": "Đề xuất tái sử dụng nội dung (Content repurposing)"
+  },
+  {
+   "id": "xd-281",
+   "category": "Negotiation",
+   "english": "We need to reach a consensus.",
+   "vietnamese": "Mình cần thống nhất ý kiến với nhau.",
+   "context": "Kêu gọi sự thống nhất"
+  },
+  {
+   "id": "xd-306",
+   "category": "Sales & CS",
+   "english": "Thank you for your patience.",
+   "vietnamese": "Cảm ơn anh/chị đã kiên nhẫn chờ.",
+   "context": "Cảm ơn khách hàng đã chờ đợi"
+  },
+  {
+   "id": "xd-331",
+   "category": "Finance",
+   "english": "We need to improve our profit margins.",
+   "vietnamese": "Chúng ta cần cải thiện biên lợi nhuận.",
+   "context": "Đặt mục tiêu tài chính"
+  },
+  {
+   "id": "xd-358",
+   "category": "Business Idioms",
+   "english": "We should go after the low-hanging fruit first.",
+   "vietnamese": "Mình nên làm những việc dễ có kết quả trước.",
+   "context": "Đề xuất chiến lược ưu tiên"
+  },
+  {
+   "id": "xd-009",
+   "category": "Greetings",
+   "english": "How is everything going?",
+   "vietnamese": "Mọi việc thế nào rồi?",
+   "context": "Hỏi thăm chung"
+  },
+  {
+   "id": "xd-034",
+   "category": "Teamwork",
+   "english": "We make a great team.",
+   "vietnamese": "Chúng ta phối hợp ăn ý quá.",
+   "context": "Khích lệ tinh thần đồng đội"
+  },
+  {
+   "id": "xd-085",
+   "category": "Meetings",
+   "english": "To summarize, we've discussed...",
+   "vietnamese": "Tóm lại, chúng ta đã bàn về...",
+   "context": "Tóm tắt lại nội dung cuộc họp"
+  },
+  {
+   "id": "xd-134",
+   "category": "Emails",
+   "english": "As discussed...",
+   "vietnamese": "Như đã trao đổi...",
+   "context": "Nhắc lại cuộc trao đổi trước đó"
+  },
+  {
+   "id": "xd-187",
+   "category": "Problem Solving",
+   "english": "That's a great point. I'd like to add…",
+   "vietnamese": "Ý đó hay lắm. Tôi muốn bổ sung…",
+   "context": "Đồng ý và bổ sung ý kiến"
+  },
+  {
+   "id": "xd-208",
+   "category": "Requests & Scheduling",
+   "english": "I'd like to arrange a meeting to discuss...",
+   "vietnamese": "Tôi muốn sắp xếp một cuộc họp để thảo luận...",
+   "context": "Đề nghị tổ chức cuộc họp"
+  },
+  {
+   "id": "xd-233",
+   "category": "Presentations",
+   "english": "To summarize, our solution will...",
+   "vietnamese": "Tóm lại, giải pháp của chúng tôi sẽ...",
+   "context": "Tóm tắt nội dung thuyết trình"
+  },
+  {
+   "id": "xd-259",
+   "category": "Marketing",
+   "english": "What message do we want to communicate?",
+   "vietnamese": "Mình muốn truyền tải thông điệp gì?",
+   "context": "Quyết định ý tưởng trung tâm của chiến dịch"
+  },
+  {
+   "id": "xd-284",
+   "category": "Negotiation",
+   "english": "We have a deal.",
+   "vietnamese": "Vậy là mình chốt nhé.",
+   "context": "Chốt thỏa thuận"
+  },
+  {
+   "id": "xd-309",
+   "category": "Sales & CS",
+   "english": "I completely understand your frustration.",
+   "vietnamese": "Tôi rất hiểu sự bực bội của anh/chị.",
+   "context": "Thể hiện sự đồng cảm"
+  },
+  {
+   "id": "xd-334",
+   "category": "Finance",
+   "english": "The budget has been approved by the board.",
+   "vietnamese": "Hội đồng quản trị đã duyệt ngân sách rồi.",
+   "context": "Thông báo phê duyệt"
+  },
+  {
+   "id": "xd-361",
+   "category": "Business Idioms",
+   "english": "Let's get down to business.",
+   "vietnamese": "Giờ mình vào việc chính nhé.",
+   "context": "Yêu cầu tập trung vào công việc"
+  },
+  {
+   "id": "xd-012",
+   "category": "Greetings",
+   "english": "I'd like to welcome everyone here.",
+   "vietnamese": "Xin chào mừng tất cả mọi người đã có mặt hôm nay.",
+   "context": "Chào mừng mọi người khi bắt đầu"
+  },
+  {
+   "id": "xd-037",
+   "category": "Teamwork",
+   "english": "We're open to exploring different options.",
+   "vietnamese": "Chúng tôi sẵn sàng xem xét các phương án khác nhau.",
+   "context": "Sẵn sàng xem xét các lựa chọn"
+  },
+  {
+   "id": "xd-088",
+   "category": "Meetings",
+   "english": "There are [number] items on the agenda. First…",
+   "vietnamese": "Có [số] nội dung cần bàn. Đầu tiên…",
+   "context": "Giới thiệu chương trình nghị sự"
+  },
+  {
+   "id": "xd-138",
+   "category": "Emails",
+   "english": "I am writing to inquire about...",
+   "vietnamese": "Tôi viết email này để hỏi về...",
+   "context": "Nêu lý do viết thư"
+  },
+  {
+   "id": "xd-192",
+   "category": "Problem Solving",
+   "english": "You make a great point, but have you ever considered…",
+   "vietnamese": "Ý bạn rất hay, nhưng bạn đã thử nghĩ đến… chưa?",
+   "context": "Ghi nhận và gợi ý khía cạnh khác"
+  },
+  {
+   "id": "xd-215",
+   "category": "Requests & Scheduling",
+   "english": "Please review the agenda beforehand, so we can get started right away.",
+   "vietnamese": "Mọi người vui lòng xem trước nội dung cuộc họp để mình bắt đầu ngay nhé.",
+   "context": "Yêu cầu chuẩn bị trước"
+  },
+  {
+   "id": "xd-236",
+   "category": "Presentations",
+   "english": "Good morning, everyone. Today, I will talk about…",
+   "vietnamese": "Chào buổi sáng mọi người. Hôm nay tôi sẽ trình bày về…",
+   "context": "Mở đầu bài thuyết trình"
+  },
+  {
+   "id": "xd-262",
+   "category": "Marketing",
+   "english": "The ad copy needs to be clearer.",
+   "vietnamese": "Nội dung chữ trong quảng cáo cần rõ ràng hơn.",
+   "context": "Xem xét văn bản trong một quảng cáo"
+  },
+  {
+   "id": "xd-287",
+   "category": "Negotiation",
+   "english": "We need to iron out the details.",
+   "vietnamese": "Mình cần bàn kỹ và chốt các chi tiết.",
+   "context": "Đi vào chi tiết cụ thể"
+  },
+  {
+   "id": "xd-312",
+   "category": "Sales & CS",
+   "english": "I'm going to escalate this to my manager.",
+   "vietnamese": "Tôi sẽ báo vấn đề này lên quản lý của tôi.",
+   "context": "Chuyển sự việc lên cấp cao hơn"
+  },
+  {
+   "id": "xd-337",
+   "category": "Finance",
+   "english": "We need to reduce our overhead costs.",
+   "vietnamese": "Chúng ta cần giảm chi phí vận hành chung (như thuê văn phòng, điện nước).",
+   "context": "Đề xuất cắt giảm chi phí"
+  },
+  {
+   "id": "xd-364",
+   "category": "Business Idioms",
+   "english": "What can you bring to the table?",
+   "vietnamese": "Bên anh có thể đóng góp gì cho sự hợp tác này?",
+   "context": "Hỏi về khả năng đóng góp"
+  },
+  {
+   "id": "xd-014",
+   "category": "Greetings",
+   "english": "I appreciate everyone being here on time.",
+   "vietnamese": "Cảm ơn mọi người đã đến đúng giờ.",
+   "context": "Khen ngợi mọi người đến đúng giờ"
+  },
+  {
+   "id": "xd-039",
+   "category": "Teamwork",
+   "english": "That sounds reasonable. Let's discuss the details.",
+   "vietnamese": "Nghe hợp lý đấy. Mình bàn chi tiết nhé.",
+   "context": "Đồng ý và muốn thảo luận thêm"
+  },
+  {
+   "id": "xd-091",
+   "category": "Meetings",
+   "english": "Before the next meeting, I want [action point] completed so we can discuss the results.",
+   "vietnamese": "Trước buổi họp tới, tôi muốn [đầu việc] được hoàn thành để chúng ta cùng bàn kết quả.",
+   "context": "Yêu cầu hoàn thành nhiệm vụ"
+  },
+  {
+   "id": "xd-141",
+   "category": "Emails",
+   "english": "I am reaching out regarding...",
+   "vietnamese": "Tôi liên hệ về việc...",
+   "context": "Nêu lý do liên hệ"
+  },
+  {
+   "id": "xd-195",
+   "category": "Problem Solving",
+   "english": "Maybe we could…?",
+   "vietnamese": "Hay là mình…?",
+   "context": "Đề xuất một giải pháp"
+  },
+  {
+   "id": "xd-218",
+   "category": "Requests & Scheduling",
+   "english": "We haven't covered everything we needed to. Shall we set up another meeting?",
+   "vietnamese": "Mình chưa bàn hết những gì cần bàn, hay mình hẹn thêm một buổi nữa nhé?",
+   "context": "Đề nghị họp thêm"
+  },
+  {
+   "id": "xd-242",
+   "category": "Presentations",
+   "english": "Our product will increase efficiency by 30%.",
+   "vietnamese": "Sản phẩm của chúng tôi sẽ giúp tăng hiệu suất thêm 30%.",
+   "context": "Nêu lợi ích của sản phẩm"
+  },
+  {
+   "id": "xd-264",
+   "category": "Marketing",
+   "english": "This headline should focus on the main benefit.",
+   "vietnamese": "Tiêu đề này nên tập trung vào lợi ích chính.",
+   "context": "Cải thiện quảng cáo, trang đích hoặc bài đăng trên mạng xã hội"
+  },
+  {
+   "id": "xd-289",
+   "category": "Negotiation",
+   "english": "Is there any room for negotiation?",
+   "vietnamese": "Bên mình còn thương lượng thêm được không?",
+   "context": "Hỏi về khả năng thương lượng thêm"
+  },
+  {
+   "id": "xd-314",
+   "category": "Sales & CS",
+   "english": "This product features...",
+   "vietnamese": "Sản phẩm này có tính năng...",
+   "context": "Giới thiệu tính năng sản phẩm"
+  },
+  {
+   "id": "xd-339",
+   "category": "Finance",
+   "english": "This product is a real cash cow for us.",
+   "vietnamese": "Sản phẩm này đúng là con gà đẻ trứng vàng của mình.",
+   "context": "Đánh giá sản phẩm mang lại nhiều tiền"
+  },
+  {
+   "id": "xd-367",
+   "category": "Business Idioms",
+   "english": "It's a no-brainer.",
+   "vietnamese": "Chuyện này khỏi phải nghĩ.",
+   "context": "Đánh giá một việc không cần suy nghĩ nhiều"
+  },
+  {
+   "id": "xd-017",
+   "category": "Greetings",
+   "english": "I'd like to start with a quick introduction about myself.",
+   "vietnamese": "Tôi xin giới thiệu nhanh về bản thân trước nhé.",
+   "context": "Giới thiệu bản thân"
+  },
+  {
+   "id": "xd-042",
+   "category": "Teamwork",
+   "english": "We're happy with this agreement. Let's proceed.",
+   "vietnamese": "Chúng tôi hài lòng với thỏa thuận này. Mình tiến hành nhé.",
+   "context": "Đồng ý và tiến hành"
+  },
+  {
+   "id": "xd-093",
+   "category": "Meetings",
+   "english": "Sorry, just to clarify…",
+   "vietnamese": "Xin lỗi, cho tôi hỏi lại cho rõ…",
+   "context": "Ngắt lời để làm rõ"
+  },
+  {
+   "id": "xd-145",
+   "category": "Emails",
+   "english": "Please allow me to introduce myself...",
+   "vietnamese": "Cho phép tôi tự giới thiệu...",
+   "context": "Tự giới thiệu"
+  },
+  {
+   "id": "xd-198",
+   "category": "Problem Solving",
+   "english": "I'd like to suggest that…",
+   "vietnamese": "Tôi xin đề xuất là…",
+   "context": "Đưa ra đề xuất trực tiếp"
+  },
+  {
+   "id": "xd-220",
+   "category": "Requests & Scheduling",
+   "english": "Let's touch base next week.",
+   "vietnamese": "Tuần sau mình liên lạc lại nhé.",
+   "context": "Hẹn liên lạc lại"
+  },
+  {
+   "id": "xd-245",
+   "category": "Presentations",
+   "english": "Let's move forward with the next steps…",
+   "vietnamese": "Giờ mình triển khai các bước tiếp theo nhé…",
+   "context": "Chuyển sang bước tiếp theo"
+  },
+  {
+   "id": "xd-267",
+   "category": "Marketing",
+   "english": "Please let us know if you approve the final version.",
+   "vietnamese": "Anh/chị vui lòng xác nhận giúp nếu đồng ý duyệt bản cuối cùng nhé.",
+   "context": "Giao tiếp với khách hàng xin phê duyệt"
+  },
+  {
+   "id": "xd-292",
+   "category": "Negotiation",
+   "english": "I'd like to propose a counter-offer.",
+   "vietnamese": "Tôi muốn đưa ra một đề xuất khác.",
+   "context": "Đưa ra đề nghị thay thế"
+  },
+  {
+   "id": "xd-317",
+   "category": "Sales & CS",
+   "english": "Your satisfaction is our top priority.",
+   "vietnamese": "Sự hài lòng của anh/chị là ưu tiên hàng đầu của bên em.",
+   "context": "Khẳng định cam kết"
+  },
+  {
+   "id": "xd-342",
+   "category": "Finance",
+   "english": "The financial statements have been audited.",
+   "vietnamese": "Các báo cáo tài chính đã được kiểm toán.",
+   "context": "Xác nhận tính minh bạch"
+  },
+  {
+   "id": "xd-370",
+   "category": "Business Idioms",
+   "english": "We are on the same wavelength.",
+   "vietnamese": "Mình với bạn đúng là cùng suy nghĩ.",
+   "context": "Thể hiện sự đồng điệu"
+  },
+  {
+   "id": "xd-020",
+   "category": "Greetings",
+   "english": "Let's take a moment and introduce ourselves.",
+   "vietnamese": "Mình dành chút thời gian giới thiệu bản thân nhé.",
+   "context": "Yêu cầu mọi người giới thiệu"
+  },
+  {
+   "id": "xd-045",
+   "category": "Teamwork",
+   "english": "How's business been lately?",
+   "vietnamese": "Dạo này công việc kinh doanh thế nào?",
+   "context": "Hỏi thăm tình hình công việc"
+  },
+  {
+   "id": "xd-096",
+   "category": "Meetings",
+   "english": "From our department's perspective, it's a little more complicated. Let me explain.",
+   "vietnamese": "Về phía phòng mình thì việc này phức tạp hơn một chút. Để tôi giải thích nhé.",
+   "context": "Giải thích từ góc độ khác"
+  },
+  {
+   "id": "xd-150",
+   "category": "Emails",
+   "english": "I look forward to your response at your earliest convenience.",
+   "vietnamese": "Mong anh/chị phản hồi sớm nhất khi có thể.",
+   "context": "Mong phản hồi sớm"
+  },
+  {
+   "id": "xd-223",
+   "category": "Requests & Scheduling",
+   "english": "Should you have any questions, please feel free to contact me.",
+   "vietnamese": "Nếu có thắc mắc gì, anh/chị cứ liên hệ với tôi nhé.",
+   "context": "Sẵn sàng trả lời câu hỏi"
+  },
+  {
+   "id": "xd-248",
+   "category": "Presentations",
+   "english": "To summarize then, let me just run through what we've agreed here.",
+   "vietnamese": "Vậy để tóm lại, tôi xin điểm lại những gì chúng ta đã thống nhất.",
+   "context": "Tóm tắt những điểm đã thống nhất"
+  },
+  {
+   "id": "xd-270",
+   "category": "Marketing",
+   "english": "Let's get the ball rolling on the new marketing campaign this week so we can meet our launch deadline.",
+   "vietnamese": "Mình bắt tay triển khai chiến dịch marketing mới ngay tuần này để kịp hạn ra mắt nhé.",
+   "context": "Khuyến khích bắt đầu một dự án (Get the ball rolling)"
+  },
+  {
+   "id": "xd-295",
+   "category": "Negotiation",
+   "english": "Let's sleep on it.",
+   "vietnamese": "Để mình suy nghĩ thêm một đêm đã nhé.",
+   "context": "Đề nghị hoãn quyết định để suy nghĩ thêm"
+  },
+  {
+   "id": "xd-320",
+   "category": "Sales & CS",
+   "english": "I can offer you a discount on your next purchase.",
+   "vietnamese": "Em có thể giảm giá cho anh/chị ở lần mua tới.",
+   "context": "Đưa ra ưu đãi bồi thường"
+  },
+  {
+   "id": "xd-345",
+   "category": "Finance",
+   "english": "Our operating expenses are too high.",
+   "vietnamese": "Chi phí hoạt động của chúng ta quá cao.",
+   "context": "Cảnh báo về chi phí"
+  },
+  {
+   "id": "xd-373",
+   "category": "Business Idioms",
+   "english": "We are flying by the seat of our pants.",
+   "vietnamese": "Mình đang làm tới đâu tính tới đó.",
+   "context": "Cảnh báo về sự thiếu chuẩn bị"
+  },
+  {
+   "id": "xd-023",
+   "category": "Greetings",
+   "english": "Just to start us off, I'd like to ask everyone…",
+   "vietnamese": "Để mở đầu, tôi muốn hỏi mọi người…",
+   "context": "Hỏi câu hỏi mở đầu"
+  },
+  {
+   "id": "xd-048",
+   "category": "Teamwork",
+   "english": "I understand your concern, and I'd like to find a solution together.",
+   "vietnamese": "Tôi hiểu điều bạn lo ngại, mình cùng tìm cách giải quyết nhé.",
+   "context": "Thể hiện sự thấu hiểu và muốn hợp tác"
+  },
+  {
+   "id": "xd-099",
+   "category": "Meetings",
+   "english": "Can you repeat that, please?",
+   "vietnamese": "Bạn nhắc lại giúp tôi được không?",
+   "context": "Yêu cầu lặp lại"
+  },
+  {
+   "id": "xd-166",
+   "category": "Emails",
+   "english": "I appreciate your assistance in this matter.",
+   "vietnamese": "Cảm ơn bạn đã hỗ trợ việc này.",
+   "context": "Cảm ơn sự giúp đỡ"
+  },
+  {
+   "id": "xd-273",
+   "category": "Marketing",
+   "english": "You need solid case studies if you want your customers to trust you more.",
+   "vietnamese": "Nếu muốn khách hàng tin tưởng hơn, bạn cần có những case study thật thuyết phục.",
+   "context": "Khuyên dùng case study để tăng độ tin cậy"
+  },
+  {
+   "id": "xd-298",
+   "category": "Negotiation",
+   "english": "Let's explore mutual gains from this agreement.",
+   "vietnamese": "Mình cùng tìm xem thỏa thuận này mang lại lợi ích gì cho cả hai bên nhé.",
+   "context": "Bắt đầu đàm phán win-win"
+  },
+  {
+   "id": "xd-323",
+   "category": "Sales & CS",
+   "english": "Based on your needs, I recommend...",
+   "vietnamese": "Dựa trên nhu cầu của bạn, tôi đề xuất...",
+   "context": "Đưa ra lời khuyên"
+  },
+  {
+   "id": "xd-348",
+   "category": "Finance",
+   "english": "The company is facing a liquidity crisis.",
+   "vietnamese": "Công ty đang thiếu tiền mặt nghiêm trọng.",
+   "context": "Cảnh báo rủi ro tài chính"
+  },
+  {
+   "id": "xd-051",
+   "category": "Teamwork",
+   "english": "I understand that we need to meet the deadline, but could we possibly extend it?",
+   "vietnamese": "Tôi hiểu là cần kịp hạn, nhưng mình có thể gia hạn thêm không?",
+   "context": "Đề nghị gia hạn thời gian một cách lịch sự"
+  },
+  {
+   "id": "xd-102",
+   "category": "Meetings",
+   "english": "I'd like to bring everyone up to speed on...",
+   "vietnamese": "Tôi muốn cập nhật cho mọi người tình hình…",
+   "context": "Cập nhật tiến độ"
+  },
+  {
+   "id": "xd-170",
+   "category": "Emails",
+   "english": "Please find attached the document for your review.",
+   "vietnamese": "Anh/chị xem giúp tài liệu đính kèm nhé.",
+   "context": "Gửi file đính kèm"
+  },
+  {
+   "id": "xd-053",
+   "category": "Teamwork",
+   "english": "I believe there might be some opportunities for optimization.",
+   "vietnamese": "Tôi nghĩ vẫn còn chỗ có thể tối ưu thêm.",
+   "context": "Đề xuất cải tiến quy trình làm việc"
+  },
+  {
+   "id": "xd-106",
+   "category": "Meetings",
+   "english": "Please review the agenda beforehand.",
+   "vietnamese": "Mọi người xem trước nội dung họp nhé.",
+   "context": "Yêu cầu chuẩn bị trước"
+  },
+  {
+   "id": "xd-173",
+   "category": "Emails",
+   "english": "Could you please clarify what you meant by...?",
+   "vietnamese": "Anh/chị có thể nói rõ ý của... là gì không?",
+   "context": "Yêu cầu giải thích"
+  },
+  {
+   "id": "xd-056",
+   "category": "Teamwork",
+   "english": "I'd welcome any feedback you might have before the client meeting.",
+   "vietnamese": "Bạn có góp ý gì trước buổi họp khách hàng thì cho mình biết nhé.",
+   "context": "Khuyến khích đồng nghiệp góp ý"
+  },
+  {
+   "id": "xd-111",
+   "category": "Meetings",
+   "english": "I'm not sure that...",
+   "vietnamese": "Tôi không chắc là…",
+   "context": "Thể hiện sự không đồng ý một cách lịch sự"
+  },
+  {
+   "id": "xd-059",
+   "category": "Teamwork",
+   "english": "I completely agree with you.",
+   "vietnamese": "Tôi hoàn toàn đồng ý với bạn.",
+   "context": "Thể hiện sự đồng tình mạnh mẽ"
+  },
+  {
+   "id": "xd-114",
+   "category": "Meetings",
+   "english": "Let's move on to...",
+   "vietnamese": "Mình chuyển sang…",
+   "context": "Chuyển sang chủ đề tiếp theo"
+  },
+  {
+   "id": "xd-062",
+   "category": "Teamwork",
+   "english": "Please let me know if you need any further information.",
+   "vietnamese": "Bạn cần thêm thông tin gì thì cứ báo tôi nhé.",
+   "context": "Đề nghị hỗ trợ thêm sau khi trao đổi"
+  },
+  {
+   "id": "xd-117",
+   "category": "Meetings",
+   "english": "If there's nothing more to discuss, I think we can wrap it up here.",
+   "vietnamese": "Nếu không còn gì để bàn thì mình kết thúc ở đây nhé.",
+   "context": "Kết thúc cuộc họp"
+  },
+  {
+   "id": "xd-064",
+   "category": "Teamwork",
+   "english": "It would be prudent to pilot the scheme before a full roll-out.",
+   "vietnamese": "Nên chạy thử chương trình trước khi triển khai toàn bộ thì an toàn hơn.",
+   "context": "Đề xuất cách tiếp cận thận trọng để giảm rủi ro"
+  },
+  {
+   "id": "xd-120",
+   "category": "Meetings",
+   "english": "Let's table that discussion for now.",
+   "vietnamese": "Tạm gác chuyện đó lại nhé.",
+   "context": "Tạm dừng một chủ đề"
+  },
+  {
+   "id": "xd-067",
+   "category": "Teamwork",
+   "english": "Can you keep me in the loop on any developments?",
+   "vietnamese": "Có gì mới thì cập nhật cho mình với nhé?",
+   "context": "Yêu cầu được giữ thông tin xuyên suốt dự án"
+  },
+  {
+   "id": "xd-123",
+   "category": "Meetings",
+   "english": "I'll loop you in.",
+   "vietnamese": "Tôi sẽ thêm bạn vào để nắm thông tin.",
+   "context": "Hứa cập nhật thông tin"
+  },
+  {
+   "id": "xd-070",
+   "category": "Teamwork",
+   "english": "Let's circle back to this later.",
+   "vietnamese": "Vấn đề này mình bàn lại sau nhé.",
+   "context": "Tạm gác lại một chủ đề để tập trung vào việc chính"
+  }
+ ]
+}

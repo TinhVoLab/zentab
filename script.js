@@ -47,7 +47,8 @@ if (typeof chrome === 'undefined' || !chrome.storage) {
   };
 }
 
-// Particles
+// Particles: still dots. (They used to carry `animation: float …infinite` with no @keyframes
+// float anywhere, so they never moved, yet 50 endless animations kept Chrome recalculating style.)
 (function createParticles() {
   const container = document.getElementById('particles');
   for (let i = 0; i < 50; i++) {
@@ -56,12 +57,11 @@ if (typeof chrome === 'undefined' || !chrome.storage) {
     p.style.cssText = `
       position: absolute;
       width: ${size}px; height: ${size}px;
-      background: rgba(167, 139, 250, ${Math.random() * 0.5});
+      background: rgba(242, 160, 183, ${Math.random() * 0.5});
       border-radius: 50%;
       top: ${Math.random() * 100}%;
       left: ${Math.random() * 100}%;
-      box-shadow: 0 0 10px rgba(167, 139, 250, 0.5);
-      animation: float ${Math.random() * 10 + 10}s linear infinite;
+      box-shadow: 0 0 10px rgba(242, 160, 183, 0.5);
       opacity: ${Math.random()};
       pointer-events: none;
     `;
@@ -76,9 +76,9 @@ if (typeof chrome === 'undefined' || !chrome.storage) {
       document.body.style.backgroundImage = `url(${data.customOfflineBg})`;
     }
     if (window.ZenAppearance) ZenAppearance.setCustomActive(!!data.customOfflineBg, data.customOfflineBg);
-    const blurVal = (data.customBgBlur !== undefined) ? data.customBgBlur : 2;
+    const blurVal = (data.customBgBlur !== undefined) ? data.customBgBlur : 0;
     const overlay = document.querySelector('.overlay');
-    if (overlay) {
+    if (overlay && blurVal > 0) {
       overlay.style.backdropFilter = `blur(${blurVal}px)`;
       overlay.style.webkitBackdropFilter = `blur(${blurVal}px)`;
     }
@@ -104,7 +104,7 @@ let tempCustomAvatarData = null;
 
 // Dynamic preset SVG generator
 function getAvatarPresetUrl(preset) {
-  if (preset === 'lotus') return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="url(%23g)"/><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="%23c084fc"/><stop offset="100%" stop-color="%23db2777"/></linearGradient></defs><text x="50%" y="65%" font-size="50" text-anchor="middle" dominant-baseline="middle">🪷</text></svg>';
+  if (preset === 'lotus') return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="url(%23g)"/><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="%235a9a80"/><stop offset="100%" stop-color="%231f4a3c"/></linearGradient></defs><text x="50%" y="65%" font-size="50" text-anchor="middle" dominant-baseline="middle">🪷</text></svg>';
   if (preset === 'yinyang') return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="url(%23g)"/><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="%231e293b"/><stop offset="100%" stop-color="%230f172a"/></linearGradient></defs><text x="50%" y="65%" font-size="50" text-anchor="middle" dominant-baseline="middle">☯</text></svg>';
   if (preset === 'sun') return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="url(%23g)"/><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="%23f59e0b"/><stop offset="100%" stop-color="%23ef4444"/></linearGradient></defs><text x="50%" y="65%" font-size="50" text-anchor="middle" dominant-baseline="middle">☀️</text></svg>';
   if (preset === 'moon') return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="url(%23g)"/><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="%2338bdf8"/><stop offset="100%" stop-color="%23312e81"/></linearGradient></defs><text x="50%" y="65%" font-size="50" text-anchor="middle" dominant-baseline="middle">🌙</text></svg>';
@@ -136,15 +136,6 @@ chrome.storage.sync.get(['userName', 'avatarType'], (syncData) => {
     if (localData.customAvatar) {
       tempCustomAvatarData = localData.customAvatar;
     }
-    
-    // Set up click handler on userAvatar to open Settings Modal
-    const userAvatarEl = document.getElementById('userAvatar');
-    if (userAvatarEl) {
-      userAvatarEl.addEventListener('click', () => {
-        const settingsBtn = document.getElementById('settingsBtn');
-        if (settingsBtn) settingsBtn.click();
-      });
-    }
   });
 });
 
@@ -166,18 +157,26 @@ function updateGreeting() {
   if (greetingEl.dataset.rendered === key && document.getElementById('userName')) return;
   greetingEl.dataset.rendered = key;
 
-  const nameEl = document.createElement('span');
-  nameEl.id = 'userName';
-  nameEl.className = 'name-editable';
-  nameEl.textContent = currentUserName;
-  greetingEl.replaceChildren(`${g}, `, nameEl);
+  greetingEl.replaceChildren(`${t(g)}, `, userNameSpan(currentUserName));
   attachNameEdit();
+}
+
+// The name as shown: the default ("bạn") in the interface language, a real name exactly as typed
+// (data-no-i18n keeps the page-wide translation away from it)
+const displayUserName = name => (name === DEFAULT_USER_NAME ? t(DEFAULT_USER_NAME) : name);
+function userNameSpan(name) {
+  const span = document.createElement('span');
+  span.id = 'userName';
+  span.className = 'name-editable';
+  span.setAttribute('data-no-i18n', '');
+  span.textContent = displayUserName(name);
+  return span;
 }
 
 function updateTime() {
   const now = new Date();
   const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  const dateStr = now.toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const dateStr = now.toLocaleDateString(ZenI18n.locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   
   const c1 = document.getElementById('clock');
   const c2 = document.getElementById('focusClock');
@@ -193,15 +192,27 @@ function updateTime() {
 }
 
 
-setInterval(updateTime, 1000);
-updateTime();
+// The clock ticks only while the tab is on screen; a pile of background new tabs then costs nothing.
+// (The focus timer keeps its own interval so it can still chime from a background tab.)
+let clockTimer = null;
+function startClock() {
+  updateTime();
+  clearInterval(clockTimer);
+  // Start on the next whole second so the minute flips on time
+  clockTimer = setTimeout(() => { updateTime(); clockTimer = setInterval(updateTime, 1000); }, 1000 - (Date.now() % 1000));
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { clearTimeout(clockTimer); clearInterval(clockTimer); clockTimer = null; }
+  else startClock();
+});
+startClock();
 
 // Name editing
 function attachNameEdit() {
   const el = document.getElementById('userName');
   if (!el) return;
   el.onclick = () => {
-    const current = el.textContent;
+    const current = displayUserName(currentUserName);
     const input = document.createElement('input');
     input.type = 'text';
     input.value = current;
@@ -212,15 +223,13 @@ function attachNameEdit() {
     input.select();
 
     const save = () => {
-      const name = input.value.trim() || DEFAULT_USER_NAME;
+      const typed = input.value.trim();
+      // Leaving the shown default (e.g. "friend") as is keeps the default, not a stored name
+      const name = !typed || typed === t(DEFAULT_USER_NAME) ? DEFAULT_USER_NAME : typed;
       currentUserName = name;
       if (name === DEFAULT_USER_NAME) chrome.storage.sync.remove('userName');
       else chrome.storage.sync.set({ userName: name });
-      const span = document.createElement('span');
-      span.id = 'userName';
-      span.className = 'name-editable';
-      span.textContent = name;
-      input.replaceWith(span);
+      input.replaceWith(userNameSpan(name));
       attachNameEdit();
     };
 
@@ -259,13 +268,16 @@ function loadJournal() {
       if (reflectionEntry) reflectionEntry.textContent = yesterdayEntry.entry;
       document.querySelectorAll('[data-honored]').forEach(btn => {
         btn.onclick = () => {
-          yesterdayEntry.honored = btn.dataset.honored === 'true';
-          chrome.storage.sync.set({ journal: entries });
+          setIntentionHonored(yesterdaySafe, btn.dataset.honored === 'true');
           if (journalReflection) journalReflection.style.display = 'none';
           if (journalIntention) journalIntention.style.display = '';
           if (!todayEntry && journalInput) journalInput.focus();
         };
       });
+    } else {
+      // answered meanwhile, on the notebook page
+      if (journalReflection) journalReflection.style.display = 'none';
+      if (journalIntention) journalIntention.style.display = '';
     }
 
     // Show today's intention or entry
@@ -276,53 +288,129 @@ function loadJournal() {
         journalTodayEntry.style.display = '';
         journalTodayEntry.textContent = `\u201C${todayEntry.entry}\u201D`;
       }
-      if (intentionLabel) intentionLabel.textContent = 'Ý định hôm nay:';
+      if (intentionLabel) intentionLabel.textContent = t('Ý định hôm nay:');
       if (journalIntention) journalIntention.classList.remove('is-asking');
       if (startFocusFromIntention) startFocusFromIntention.hidden = false;
     } else {
       if (jInputRow) jInputRow.style.display = '';
       if (journalTodayEntry) journalTodayEntry.style.display = 'none';
       if (startFocusFromIntention) startFocusFromIntention.hidden = true;
-      if (intentionLabel) intentionLabel.textContent = 'Điều gì quan trọng nhất hôm nay?';
+      if (intentionLabel) intentionLabel.textContent = t('Điều gì quan trọng nhất hôm nay?');
       if (journalIntention) journalIntention.classList.add('is-asking');
       if ((!yesterdayEntry || yesterdayEntry.honored !== null) && journalInput) journalInput.focus();
     }
+    renderIntentionCarry(!todayEntry);
 
     renderSparkline(entries);
   });
 }
 
-function saveJournalEntry(text) {
+const INTENTION_MAX = 200;
+
+// storage.sync refuses an item over 8 KB: drop the oldest intentions until it fits. The
+// notebook page of each day keeps its own copy (journal.js), so nothing is lost.
+function trimIntentions(entries) {
+  const trimmed = [...entries].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30);
+  const bytes = () => new TextEncoder().encode(JSON.stringify(trimmed)).length;
+  while (trimmed.length > 1 && bytes() > 7800) trimmed.pop();
+  return trimmed;
+}
+
+// Today's intention, from Home, Focus or the notebook. cb(ok) once it is stored.
+function saveJournalEntry(text, cb) {
+  const entryText = text.trim().slice(0, INTENTION_MAX);
+  if (!entryText) return;
   chrome.storage.sync.get('journal', (data) => {
     const entries = data.journal || [];
     const today = getDateStr(new Date());
     const existing = entries.findIndex(e => e.date === today);
-    const entry = { date: today, entry: text.trim(), honored: null, createdAt: Date.now() };
+    if (existing >= 0) entries[existing] = { ...entries[existing], entry: entryText };
+    else entries.push({ date: today, entry: entryText, honored: null, createdAt: Date.now() });
 
-    if (existing >= 0) {
-      entries[existing] = entry;
-    } else {
-      entries.push(entry);
-    }
-
-    entries.sort((a, b) => new Date(b.date) - new Date(a.date));
-    const trimmed = entries.slice(0, 30);
+    const trimmed = trimIntentions(entries);
     chrome.storage.sync.set({ journal: trimmed }, () => {
+      if (chrome.runtime.lastError) {
+        zenToast(t('Chưa lưu được ý định'), { actionLabel: t('Thử lại'), onAction: () => saveJournalEntry(text, cb), duration: 10000 });
+        cb && cb(false);
+        return;
+      }
       const jInputRow = document.getElementById('journalInputRow');
       if (jInputRow) jInputRow.style.display = 'none';
       if (journalTodayEntry) {
         journalTodayEntry.style.display = '';
-        journalTodayEntry.textContent = `\u201C${text.trim()}\u201D`;
+        journalTodayEntry.textContent = `\u201C${entryText}\u201D`;
       }
-      if (intentionLabel) intentionLabel.textContent = 'Ý định hôm nay:';
+      if (intentionLabel) intentionLabel.textContent = t('Ý định hôm nay:');
       if (journalIntention) journalIntention.classList.remove('is-asking');
       if (startFocusFromIntention) {
         startFocusFromIntention.hidden = false;
         // Pressing Enter again starts the session
         if (document.activeElement === journalInput) startFocusFromIntention.focus();
       }
+      renderIntentionCarry(false);
       renderSparkline(trimmed);
+      cb && cb(true);
     });
+  });
+}
+
+// "Did you do it?": answered on Home for yesterday, or on any day's notebook page
+function setIntentionHonored(date, honored) {
+  chrome.storage.sync.get('journal', ({ journal }) => {
+    const entries = journal || [];
+    const entry = entries.find(e => e.date === date);
+    if (!entry) return; // older than the synced month: only its notebook page has it
+    entry.honored = honored;
+    chrome.storage.sync.set({ journal: entries }, () => {
+      if (chrome.runtime.lastError) zenToast(t('Chưa lưu được, bạn thử lại nhé'));
+      else renderSparkline(entries);
+    });
+  });
+}
+
+// The first line of a notebook page's "Ngày mai ưu tiên gì?"
+const planOf = page => (((page && page.tomorrow) || '').split('\n').map(s => s.replace(/^[\s\-–•*]+/, '').trim()).find(Boolean) || '').slice(0, INTENTION_MAX);
+const readPlan = async k => planOf(((await chrome.storage.local.get('journalPages')).journalPages || {})[k]);
+
+// The latest plan, offered as this morning's intention: last night's, or Friday's on a
+// Monday. A day that already had its own intention means anything older has been used.
+async function getIntentionCarry(cb) {
+  const [{ journalPages = {} }, { journal = [] }] = await Promise.all([chrome.storage.local.get('journalPages'), chrome.storage.sync.get('journal')]);
+  const d = new Date();
+  for (let back = 1; back <= 3; back++) {
+    d.setDate(d.getDate() - 1);
+    const k = getDateStr(d), line = planOf(journalPages[k]);
+    if (line) return cb(line, back === 1 ? t('Tối qua bạn hẹn:') : t('Lần trước bạn hẹn:'));
+    if (journal.some(e => e.date === k)) break;
+  }
+  cb('');
+}
+
+function fillIntentionCarry(btn, line, when, onUse) {
+  const lead = document.createElement('span');
+  lead.className = 'carry-lead';
+  lead.textContent = when;
+  const words = document.createElement('span');
+  words.className = 'carry-words';
+  words.dataset.noI18n = ''; // the person's own words
+  words.textContent = line;
+  const use = document.createElement('span');
+  use.className = 'carry-use';
+  use.textContent = t('Dùng');
+  btn.replaceChildren(lead, words, use);
+  btn.title = line;
+  btn.onclick = onUse;
+}
+
+function renderIntentionCarry(asking) {
+  const btn = document.getElementById('intentionCarry');
+  if (!btn) return;
+  btn.hidden = true;
+  if (!asking) return;
+  getIntentionCarry((line, when) => {
+    if (!line || !journalIntention.classList.contains('is-asking')) return;
+    fillIntentionCarry(btn, line, when, () => saveJournalEntry(line));
+    btn.hidden = false;
   });
 }
 
@@ -376,7 +464,7 @@ function renderSparkline(entries) {
     dot.className = 'week-dot' + (e ? (e.honored === true ? ' kept' : ' set') : '') + (d === today ? ' today' : '');
     return dot;
   }));
-  const label = `Ý định 7 ngày qua: đặt ${set}, giữ được ${kept}`;
+  const label = t('Ý định 7 ngày qua: đặt {set}, giữ được {kept}', { set, kept });
   container.title = label;
   container.setAttribute('aria-label', label);
 }
@@ -493,6 +581,7 @@ function napAmOfLunarYear(lunarYear) {
 }
 
 // Canh giờ for iztro: 0 Tý sớm (00–01h), 1 Sửu … 11 Hợi, 12 Tý muộn (23–24h)
+const PILLAR_LABELS = ['Năm', 'Tháng', 'Ngày', 'Giờ'];
 const CANH_GIO = ['Tý sớm', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi', 'Tý muộn'];
 function hourToTimeIndex(hour) {
   return hour === 23 ? 12 : Math.floor((hour + 1) / 2);
@@ -711,8 +800,8 @@ function populateSelect(el, start, end, selected, opts) {
 // Birth hour is picked as a canh giờ (2-hour block); that's all the chart needs
 function populateCanhGio(el, storedHour) {
   const selectedIdx = storedHour != null ? hourToTimeIndex(storedHour) : null;
-  el.innerHTML = '<option value="">Không rõ</option>' + CANH_GIO.map((name, idx) =>
-    `<option value="${timeIndexToHour(idx)}"${idx === selectedIdx ? ' selected' : ''}>${name} (${canhGioRange(idx)})</option>`
+  el.innerHTML = `<option value="">${t('Không rõ')}</option>` + CANH_GIO.map((name, idx) =>
+    `<option value="${timeIndexToHour(idx)}"${idx === selectedIdx ? ' selected' : ''}>${t(name)} (${canhGioRange(idx)})</option>`
   ).join('');
 }
 
@@ -845,7 +934,7 @@ function buildSettingsNav() {
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.pane = g.dataset.nav;
-    b.textContent = g.dataset.nav;
+    b.textContent = t(g.dataset.nav); // data-nav itself stays the Vietnamese id
     b.addEventListener('click', () => showSettingsPane(g));
     return b;
   }));
@@ -926,7 +1015,7 @@ let settingsSavedTimer;
 function flashSettingsSaved() {
   const el = document.getElementById('settingsSaved');
   if (!el) return;
-  el.textContent = 'Đã lưu ✓';
+  el.textContent = `${t('Đã lưu')} ✓`;
   el.classList.add('visible');
   clearTimeout(settingsSavedTimer);
   settingsSavedTimer = setTimeout(() => el.classList.remove('visible'), 1600);
@@ -962,8 +1051,7 @@ function saveSettingsGroup(group) {
     forgetGeminiModels();
     chrome.storage.sync.set({ geminiKey: document.getElementById('geminiKey').value.trim() }, () => {
       renderAll(true);
-      refreshAiStatus();
-      loadAiChatHistory();
+      initAiView();
       flashSettingsSaved();
     });
   } else if (group === 'avatar') {
@@ -990,7 +1078,7 @@ function saveSettingsGroup(group) {
     const { state, birth } = readBirthFields();
     birthDateFields.forEach(el => el.removeAttribute('aria-invalid'));
     if (state === 'partial') return;
-    const done = () => { renderAll(true); loadAiChatHistory(); initQuickActionChips(); flashSettingsSaved(); };
+    const done = () => { renderAll(true); initAiView(); flashSettingsSaved(); };
     if (state === 'complete') chrome.storage.sync.set({ birth }, done);
     else chrome.storage.sync.remove(['birth', 'dailyInsightCache'], () => chrome.storage.local.remove('dailyInsightCache', done));
   }
@@ -1008,7 +1096,7 @@ function populateDurationSelects() {
     if (!el) return;
     const current = timerDurations[mode];
     const list = options.includes(current) ? options : [...options, current].sort((a, b) => a - b);
-    el.replaceChildren(...list.map(m => new Option(`${m} phút`, m, false, m === current)));
+    el.replaceChildren(...list.map(m => new Option(t('{n} phút', { n: m }), m, false, m === current)));
   });
 }
 
@@ -1101,15 +1189,15 @@ if (testApiKeyBtn && apiKeyTestStatus) {
 
     if (!apiKey) {
       apiKeyTestStatus.style.color = '#ef4444';
-      apiKeyTestStatus.textContent = '✗ Vui lòng nhập API Key trước khi kiểm tra.';
+      apiKeyTestStatus.textContent = `✗ ${t('Vui lòng nhập API Key trước khi kiểm tra.')}`;
       return;
     }
 
     testApiKeyBtn.disabled = true;
     const oldText = testApiKeyBtn.textContent;
-    testApiKeyBtn.textContent = 'Đang thử...';
+    testApiKeyBtn.textContent = t('Đang thử...');
     apiKeyTestStatus.style.color = 'var(--text-muted)';
-    apiKeyTestStatus.textContent = 'Đang gửi yêu cầu kiểm tra...';
+    apiKeyTestStatus.textContent = t('Đang gửi yêu cầu kiểm tra...');
 
     try {
       forgetGeminiModels();
@@ -1129,15 +1217,15 @@ if (testApiKeyBtn && apiKeyTestStatus) {
 
       if (okModel) {
         apiKeyTestStatus.style.color = '#10b981';
-        apiKeyTestStatus.textContent = `✓ Kết nối thành công · đang dùng ${okModel}`;
+        apiKeyTestStatus.textContent = `✓ ${t('Kết nối thành công · đang dùng {model}', { model: okModel })}`;
       } else {
         apiKeyTestStatus.style.color = '#ef4444';
-        apiKeyTestStatus.textContent = `✗ Thất bại: ${errMessage}`;
+        apiKeyTestStatus.textContent = `✗ ${t('Thất bại: {error}', { error: errMessage })}`;
       }
     } catch (err) {
       console.error('API Key test error:', err);
       apiKeyTestStatus.style.color = '#ef4444';
-      apiKeyTestStatus.textContent = '✗ Thất bại: Lỗi kết nối mạng hoặc CORS.';
+      apiKeyTestStatus.textContent = `✗ ${t('Thất bại: {error}', { error: t('Lỗi kết nối mạng hoặc CORS.') })}`;
     } finally {
       testApiKeyBtn.disabled = false;
       testApiKeyBtn.textContent = oldText;
@@ -1167,22 +1255,30 @@ function renderZodiac(birth) {
   const viet = vietnameseZodiac[info.zodiacIdx];
   const nh = info.napAm.element;
 
-  let html = `<div class="row">${viet.emoji} Tuổi <span class="accent">${info.yearCanChi}</span> · ${western.symbol} ${western.nameVi}</div>`;
-  html += `<div class="row">Mệnh <span class="nh-pill nh-${nh}">${nguHanhEmoji[nh]} ${info.napAm.name}</span></div>`;
+  // {animal} is only used by the English text
+  let html = `<div class="row">${t('{emoji} Tuổi {canchi} · {symbol} {sign}', {
+    emoji: viet.emoji, canchi: `<span class="accent">${info.yearCanChi}</span>`, animal: t(viet.animal),
+    symbol: western.symbol, sign: t(western.nameVi)
+  })}</div>`;
+  html += `<div class="row">${t('Mệnh {element}', { element: `<span class="nh-pill nh-${nh}">${nguHanhEmoji[nh]} ${t(info.napAm.name)}</span>` })}</div>`;
 
-  const pillarLabels = ['Năm', 'Tháng', 'Ngày', 'Giờ'];
-  html += `<div class="label">BÁT TỰ</div>`;
-  html += `<div class="row">${info.pillars.map((p, i) => `${pillarLabels[i]}: <span class="hl">${p}</span>`).join(' <span class="row-sep">│</span> ')}</div>`;
+  html += `<div class="label">${t('BÁT TỰ')}</div>`;
+  html += `<div class="row">${info.pillars.map((p, i) => `${t(PILLAR_LABELS[i])}: <span class="hl">${p}</span>`).join(' <span class="row-sep">│</span> ')}</div>`;
 
   const z = info.ziwei;
   if (z) {
-    html += `<div class="label">TỬ VI</div>`;
-    html += `<div class="row">${z.fiveElementsClass} · Mệnh tại <span class="hl">${z.earthlyBranchOfSoulPalace}</span> · Thân tại <span class="hl">${z.earthlyBranchOfBodyPalace}</span></div>`;
-    html += `<div class="row">Mệnh chủ <span class="hl">${z.soul}</span> · Thân chủ <span class="hl">${z.body}</span> · <span class="sml">Giờ ${CANH_GIO[hourToTimeIndex(birth.hour)]} (${canhGioRange(hourToTimeIndex(birth.hour))})</span></div>`;
+    const hourIdx = hourToTimeIndex(birth.hour);
+    html += `<div class="label">${t('TỬ VI')}</div>`;
+    html += `<div class="row">${t('{bureau} · Mệnh tại {soul} · Thân tại {body}', {
+      bureau: t(z.fiveElementsClass),
+      soul: `<span class="hl">${t(z.earthlyBranchOfSoulPalace)}</span>`,
+      body: `<span class="hl">${t(z.earthlyBranchOfBodyPalace)}</span>`
+    })}</div>`;
+    html += `<div class="row">${t('Mệnh chủ {star}', { star: `<span class="hl">${t(z.soul)}</span>` })} · ${t('Thân chủ {star}', { star: `<span class="hl">${t(z.body)}</span>` })} · <span class="sml">${t('Giờ {name} ({range})', { name: t(CANH_GIO[hourIdx]), range: canhGioRange(hourIdx) })}</span></div>`;
   } else {
     html += `<div class="astro-hour-missing">
-      <span>Chưa có giờ sinh nên chưa an được cung Mệnh, Thân và 12 cung. Trụ giờ cũng chưa xác định.</span>
-      <button type="button" class="link-btn astro-add-hour">Thêm giờ sinh</button>
+      <span>${t('Chưa có giờ sinh nên chưa an được cung Mệnh, Thân và 12 cung. Trụ giờ cũng chưa xác định.')}</span>
+      <button type="button" class="link-btn astro-add-hour">${t('Thêm giờ sinh')}</button>
     </div>`;
   }
 
@@ -1195,13 +1291,21 @@ function renderZodiac(birth) {
 const KEY_PALACES = ['Mệnh', 'Tài Bạch', 'Quan Lộc', 'Phu Thê', 'Thiên Di', 'Phúc Đức'];
 // iztro's vi-VN locale renders 陷 as "Hạn"; the Vietnamese term is "Hãm"
 const BRIGHTNESS_FIX = { 'Hạn': 'Hãm' };
+// iztro always runs in vi-VN and the code compares its Vietnamese names (palaces, brightness, Tứ Hóa).
+// Star, palace and term names are translated only where they are shown, through t() (i18n/en-core.js).
+// "Hóa Lộc" → "Hua Lu"
+const hoaName = m => t('Hóa {m}', { m: t(m) });
 function describePalaceStars(p) {
   return (p.majorStars || []).map(s => {
     const brightness = BRIGHTNESS_FIX[s.brightness] || s.brightness;
-    const notes = [brightness, s.mutagen && `Hóa ${s.mutagen}`].filter(Boolean).join(', ');
-    return notes ? `${s.name} (${notes})` : s.name;
+    const notes = [brightness && t(brightness), s.mutagen && hoaName(s.mutagen)].filter(Boolean).join(', ');
+    return notes ? `${t(s.name)} (${notes})` : t(s.name);
   });
 }
+// "Thân" is both a branch (Monkey, a dictionary key) and the Body palace marker, so the marker
+// is chosen here and kept out of the page-wide translation
+const BODY_MARK_EN = 'Body';
+const bodyMark = () => (ZenI18n.lang === 'en' ? BODY_MARK_EN : 'Thân');
 
 function renderTuVi(ziwei) {
   const container = document.getElementById('tuviInfo');
@@ -1217,8 +1321,8 @@ function renderTuVi(ziwei) {
     const p = ziwei.palaces.find(x => x.name === name);
     if (!p) return;
     const stars = describePalaceStars(p);
-    const label = p.isBodyPalace ? `${p.name} (Thân)` : p.name;
-    html += `<div class="tv-cell"><span class="tv-name">${label}</span> <span class="tv-stars">${stars.length ? stars.join(', ') : 'Vô chính diệu'}</span></div>`;
+    const label = p.isBodyPalace ? t('{name} (Thân)', { name: t(p.name) }) : t(p.name);
+    html += `<div class="tv-cell"><span class="tv-name">${label}</span> <span class="tv-stars">${stars.length ? stars.join(', ') : t('Vô chính diệu')}</span></div>`;
   });
   html += `</div>`;
   container.innerHTML = html;
@@ -1233,11 +1337,14 @@ const BOARD_POS = {
   'Dần': [4, 1], 'Sửu': [4, 2], 'Tý': [4, 3], 'Hợi': [4, 4]
 };
 const BRIGHT_SHORT = { 'Miếu': 'M', 'Vượng': 'V', 'Đắc': 'Đ', 'Lợi': 'L', 'Bình': 'B', 'Bất': 'Bt', 'Hãm': 'H' };
+// Initials of the English terms (Exalted, Bright, Favored, Helpful, Neutral, Weak, Trapped)
+const BRIGHT_SHORT_EN = { 'Miếu': 'E', 'Vượng': 'B', 'Đắc': 'F', 'Lợi': 'H', 'Bình': 'N', 'Bất': 'W', 'Hãm': 'T' };
+const brightShort = b => (ZenI18n.lang === 'en' ? BRIGHT_SHORT_EN : BRIGHT_SHORT)[b] || t(b);
 const HOA_CLASS = { 'Lộc': 'loc', 'Quyền': 'quyen', 'Khoa': 'khoa', 'Kỵ': 'ky' };
 const HOA_ORDER = ['Lộc', 'Quyền', 'Khoa', 'Kỵ'];
 
 const starBrightness = s => BRIGHTNESS_FIX[s.brightness] || s.brightness || '';
-const hoaBadge = m => m ? `<b class="hoa hoa-${HOA_CLASS[m] || ''}">${m}</b>` : '';
+const hoaBadge = m => m ? `<b class="hoa hoa-${HOA_CLASS[m] || ''}">${t(m)}</b>` : '';
 // Tam phương tứ chính: the palace, its opposite and its two trines (same offsets on any branch numbering)
 const trineOf = idx => [idx, (idx + 4) % 12, (idx + 8) % 12, (idx + 6) % 12];
 
@@ -1257,7 +1364,7 @@ function renderChartModal(birth) {
     if (footnote) footnote.hidden = !info;
     summary.hidden = false;
     summary.innerHTML = info ? zodiacInfo.innerHTML
-      : '<div class="stats-empty" style="text-align:center;padding:32px 0">Nhập ngày sinh trong Cài đặt để xem lá số.</div>';
+      : `<div class="stats-empty" style="text-align:center;padding:32px 0">${t('Nhập ngày sinh trong Cài đặt để xem lá số.')}</div>`;
     return;
   }
   summary.hidden = true;
@@ -1298,22 +1405,22 @@ function drawChartBoard() {
     if (p.index === selected) classes.push('is-selected');
     else if (trine.includes(p.index)) classes.push('is-trine');
     const flags = [];
-    if (p.index === luck.decadal.index) flags.push('<span class="pc-flag" title="Đại hạn hiện tại">ĐH</span>');
-    if (p.index === luck.yearly.index) flags.push(`<span class="pc-flag" title="Lưu niên ${new Date().getFullYear()}">LN</span>`);
+    if (p.index === luck.decadal.index) flags.push(`<span class="pc-flag" title="${t('Đại hạn hiện tại')}">${t('ĐH')}</span>`);
+    if (p.index === luck.yearly.index) flags.push(`<span class="pc-flag" title="${t('Lưu niên {year}', { year: new Date().getFullYear() })}">${t('LN')}</span>`);
     const major = p.majorStars.map(s => {
       const b = starBrightness(s);
-      return `<li>${s.name}${b ? ` <small title="${b}">${BRIGHT_SHORT[b] || b}</small>` : ''} ${hoaBadge(s.mutagen)}</li>`;
-    }).join('') || '<li class="pc-empty">Vô chính diệu</li>';
+      return `<li>${t(s.name)}${b ? ` <small title="${t(b)}">${brightShort(b)}</small>` : ''} ${hoaBadge(s.mutagen)}</li>`;
+    }).join('') || `<li class="pc-empty">${t('Vô chính diệu')}</li>`;
     const minor = p.minorStars.map(s =>
-      `<span class="${s.type === 'tough' ? 'pc-sat' : 'pc-cat'}">${s.name}${s.mutagen ? ' ' + hoaBadge(s.mutagen) : ''}</span>`
+      `<span class="${s.type === 'tough' ? 'pc-sat' : 'pc-cat'}">${t(s.name)}${s.mutagen ? ' ' + hoaBadge(s.mutagen) : ''}</span>`
     ).join('');
     return `<button type="button" class="${classes.join(' ')}" data-idx="${p.index}" style="grid-row:${row};grid-column:${col}"
-        aria-pressed="${p.index === selected}" aria-label="Cung ${p.name}, ${p.heavenlyStem} ${p.earthlyBranch}">
+        aria-pressed="${p.index === selected}" aria-label="${t('Cung {name}, {stem} {branch}', { name: t(p.name), stem: p.heavenlyStem, branch: p.earthlyBranch })}">
       <span class="pc-top"><span>${p.heavenlyStem} ${p.earthlyBranch}</span><span>${p.decadal.range[0]}–${p.decadal.range[1]}</span></span>
-      <span class="pc-name">${p.name}${p.isBodyPalace ? ' <span class="pc-tag">Thân</span>' : ''}</span>
+      <span class="pc-name">${t(p.name)}${p.isBodyPalace ? ` <span class="pc-tag" data-no-i18n>${bodyMark()}</span>` : ''}</span>
       <ul class="pc-major">${major}</ul>
       <span class="pc-minor">${minor}</span>
-      <span class="pc-bottom"><span>${p.changsheng12}</span><span>${flags.join('')}</span></span>
+      <span class="pc-bottom"><span>${t(p.changsheng12)}</span><span>${flags.join('')}</span></span>
     </button>`;
   }).join('');
 
@@ -1322,12 +1429,14 @@ function drawChartBoard() {
   const ld = z.rawDates.lunarDate;
   const hourIdx = hourToTimeIndex(chartState.birth.hour);
   const centre = `<div class="chart-centre" style="grid-row:2 / 4;grid-column:2 / 4">
-      <div class="cc-title">${yinYang} ${g} · Tuổi ${info.yearCanChi}</div>
-      <div class="cc-row">Mệnh <span class="nh-pill nh-${info.napAm.element}">${info.napAm.name}</span> · ${z.fiveElementsClass}</div>
-      <div class="cc-pillars">${info.pillars.map((p, i) => `<span><small>${['Năm', 'Tháng', 'Ngày', 'Giờ'][i]}</small>${p}</span>`).join('')}</div>
-      <div class="cc-row">Âm lịch ${ld.lunarDay}/${ld.lunarMonth}${ld.isLeap ? ' (nhuận)' : ''} năm ${info.yearCanChi} · Giờ ${CANH_GIO[hourIdx]}</div>
-      <div class="cc-row">Mệnh chủ ${z.soul} · Thân chủ ${z.body}</div>
-      <div class="cc-row cc-muted">Năm nay ${luck.age.nominalAge} tuổi (âm)</div>
+      <div class="cc-title">${t('{yinYang} {gender} · Tuổi {canchi}', { yinYang: t(yinYang), gender: t(g), canchi: info.yearCanChi })}</div>
+      <div class="cc-row">${t('Mệnh {element}', { element: `<span class="nh-pill nh-${info.napAm.element}">${t(info.napAm.name)}</span>` })} · ${t(z.fiveElementsClass)}</div>
+      <div class="cc-pillars">${info.pillars.map((p, i) => `<span><small>${t(PILLAR_LABELS[i])}</small>${p}</span>`).join('')}</div>
+      <div class="cc-row">${t('Âm lịch {day}/{month}{leap} năm {canchi} · Giờ {hour}', {
+        day: ld.lunarDay, month: ld.lunarMonth, leap: ld.isLeap ? ` ${t('(nhuận)')}` : '', canchi: info.yearCanChi, hour: t(CANH_GIO[hourIdx])
+      })}</div>
+      <div class="cc-row">${t('Mệnh chủ {star}', { star: t(z.soul) })} · ${t('Thân chủ {star}', { star: t(z.body) })}</div>
+      <div class="cc-row cc-muted">${t('Năm nay {age} tuổi (âm)', { age: luck.age.nominalAge })}</div>
     </div>`;
 
   board.innerHTML = cells + centre;
@@ -1344,7 +1453,7 @@ function selectChartPalace(idx) {
 }
 
 function hoaList(names) {
-  return `<ul class="hoa-list">${HOA_ORDER.map((h, i) => names[i] ? `<li>${hoaBadge(h)} ${names[i]}</li>` : '').join('')}</ul>`;
+  return `<ul class="hoa-list">${HOA_ORDER.map((h, i) => names[i] ? `<li>${hoaBadge(h)} ${t(names[i])}</li>` : '').join('')}</ul>`;
 }
 
 function drawChartLuck() {
@@ -1353,13 +1462,19 @@ function drawChartLuck() {
   const yearPalace = z.palaces[luck.yearly.index];
   const year = new Date().getFullYear();
   document.getElementById('chartLuck').innerHTML = `
-    <h4 class="chart-panel-title">Vận hạn hiện tại</h4>
+    <h4 class="chart-panel-title">${t('Vận hạn hiện tại')}</h4>
     <div class="luck-block">
-      <div class="luck-head"><span class="pc-flag">ĐH</span> Đại hạn ${dec.decadal.range[0]}–${dec.decadal.range[1]} tuổi · cung <button type="button" class="link-btn" data-goto="${dec.index}">${dec.name}</button> <span class="cc-muted">(${luck.decadal.heavenlyStem} ${luck.decadal.earthlyBranch})</span></div>
+      <div class="luck-head"><span class="pc-flag">${t('ĐH')}</span> ${t('Đại hạn {from}–{to} tuổi · cung {palace}', {
+        from: dec.decadal.range[0], to: dec.decadal.range[1],
+        palace: `<button type="button" class="link-btn" data-goto="${dec.index}">${t(dec.name)}</button>`
+      })} <span class="cc-muted">(${luck.decadal.heavenlyStem} ${luck.decadal.earthlyBranch})</span></div>
       ${hoaList(luck.decadal.mutagen)}
     </div>
     <div class="luck-block">
-      <div class="luck-head"><span class="pc-flag">LN</span> Lưu niên ${year} (${luck.yearly.heavenlyStem} ${luck.yearly.earthlyBranch}) · tại cung <button type="button" class="link-btn" data-goto="${yearPalace.index}">${yearPalace.name}</button></div>
+      <div class="luck-head"><span class="pc-flag">${t('LN')}</span> ${t('Lưu niên {year} ({canchi}) · tại cung {palace}', {
+        year, canchi: `${luck.yearly.heavenlyStem} ${luck.yearly.earthlyBranch}`,
+        palace: `<button type="button" class="link-btn" data-goto="${yearPalace.index}">${t(yearPalace.name)}</button>`
+      })}</div>
       ${hoaList(luck.yearly.mutagen)}
     </div>`;
   document.querySelectorAll('#chartLuck [data-goto]').forEach(b => b.onclick = () => selectChartPalace(parseInt(b.dataset.goto)));
@@ -1371,12 +1486,12 @@ function drawChartDecades() {
     const now = p.index === luck.decadal.index;
     return `<li><button type="button" class="decade-row${now ? ' is-now' : ''}${p.index === selected ? ' is-selected' : ''}" data-idx="${p.index}">
       <span class="decade-age">${p.decadal.range[0]}–${p.decadal.range[1]}</span>
-      <span class="decade-name">${p.name}</span>
-      ${now ? '<span class="pc-flag">Hiện tại</span>' : ''}
+      <span class="decade-name">${t(p.name)}</span>
+      ${now ? `<span class="pc-flag">${t('Hiện tại')}</span>` : ''}
     </button></li>`;
   }).join('');
   const el = document.getElementById('chartDecades');
-  el.innerHTML = `<h4 class="chart-panel-title">Đại hạn 10 năm</h4><ol class="decade-list">${rows}</ol>`;
+  el.innerHTML = `<h4 class="chart-panel-title">${t('Đại hạn 10 năm')}</h4><ol class="decade-list">${rows}</ol>`;
   el.querySelectorAll('.decade-row').forEach(b => b.onclick = () => selectChartPalace(parseInt(b.dataset.idx)));
 }
 
@@ -1384,20 +1499,20 @@ function drawPalaceDetail() {
   const { z, selected } = chartState;
   const p = z.palaces[selected];
   const list = (stars, fmt) => stars.length ? stars.map(fmt).join(', ') : '—';
-  const withHoa = s => `${s.name}${s.mutagen ? ' ' + hoaBadge(s.mutagen) : ''}`;
+  const withHoa = s => `${t(s.name)}${s.mutagen ? ' ' + hoaBadge(s.mutagen) : ''}`;
   const cat = p.minorStars.filter(s => s.type !== 'tough');
   const sat = p.minorStars.filter(s => s.type === 'tough');
-  const trine = trineOf(selected).slice(1).map(i => z.palaces[i].name);
+  const trine = trineOf(selected).slice(1).map(i => t(z.palaces[i].name));
   document.getElementById('chartPalaceDetail').innerHTML = `
-    <h4 class="chart-panel-title">Cung ${p.name}${p.isBodyPalace ? ' (Thân cư)' : ''} <span class="cc-muted">${p.heavenlyStem} ${p.earthlyBranch}</span></h4>
+    <h4 class="chart-panel-title">${t('Cung {name}', { name: t(p.name) })}${p.isBodyPalace ? ` ${t('(Thân cư)')}` : ''} <span class="cc-muted">${p.heavenlyStem} ${p.earthlyBranch}</span></h4>
     <dl class="palace-dl">
-      <dt>Chính tinh</dt><dd>${list(p.majorStars, s => `${s.name}${starBrightness(s) ? ` (${starBrightness(s)})` : ''}${s.mutagen ? ' ' + hoaBadge(s.mutagen) : ''}`) .replace(/^—$/, 'Vô chính diệu')}</dd>
-      <dt>Cát tinh</dt><dd>${list(cat, withHoa)}</dd>
-      <dt>Sát tinh</dt><dd>${list(sat, withHoa)}</dd>
-      <dt>Phụ tinh khác</dt><dd>${list(p.adjectiveStars, s => s.name)}</dd>
-      <dt>Tràng sinh</dt><dd>${p.changsheng12} · Bác sĩ: ${p.boshi12}</dd>
-      <dt>Đại hạn</dt><dd>${p.decadal.range[0]}–${p.decadal.range[1]} tuổi</dd>
-      <dt>Tam phương tứ chính</dt><dd>${trine.slice(0, 2).join(', ')} (tam hợp) · ${trine[2]} (xung chiếu)</dd>
+      <dt>${t('Chính tinh')}</dt><dd>${list(p.majorStars, s => `${t(s.name)}${starBrightness(s) ? ` (${t(starBrightness(s))})` : ''}${s.mutagen ? ' ' + hoaBadge(s.mutagen) : ''}`) .replace(/^—$/, t('Vô chính diệu'))}</dd>
+      <dt>${t('Cát tinh')}</dt><dd>${list(cat, withHoa)}</dd>
+      <dt>${t('Sát tinh')}</dt><dd>${list(sat, withHoa)}</dd>
+      <dt>${t('Phụ tinh khác')}</dt><dd>${list(p.adjectiveStars, s => t(s.name))}</dd>
+      <dt>${t('Tràng sinh')}</dt><dd>${t('{stage} · Bác sĩ: {boshi}', { stage: t(p.changsheng12), boshi: t(p.boshi12) })}</dd>
+      <dt>${t('Đại hạn')}</dt><dd>${t('{from}–{to} tuổi', { from: p.decadal.range[0], to: p.decadal.range[1] })}</dd>
+      <dt>${t('Tam phương tứ chính')}</dt><dd>${t('{trines} (tam hợp) · {opposite} (xung chiếu)', { trines: trine.slice(0, 2).join(', '), opposite: trine[2] })}</dd>
     </dl>`;
 }
 
@@ -1412,14 +1527,16 @@ const READING_TOPICS = [
 const READING_VERSION = 1;
 
 const chartKeyOf = b => `${b.year}-${b.month}-${b.day}-${b.hour}-${b.gender || 'male'}`;
-const majorText = p => { const m = describePalaceStars(p); return m.length ? m.join(', ') : 'Vô chính diệu'; };
-const starWithHoa = st => `${st.name}${st.mutagen ? ` (Hóa ${st.mutagen})` : ''}`;
+// Facts are written in the interface language (star and palace names through t()), so the AI's
+// "basis" quotes, and the grounding check below, use the same names the person sees
+const majorText = p => { const m = describePalaceStars(p); return m.length ? m.join(', ') : t('Vô chính diệu'); };
+const starWithHoa = st => `${t(st.name)}${st.mutagen ? ` (${hoaName(st.mutagen)})` : ''}`;
 
 function palaceFact(p) {
   const cat = p.minorStars.filter(st => st.type !== 'tough').map(starWithHoa);
   const sat = p.minorStars.filter(st => st.type === 'tough').map(starWithHoa);
-  return `${p.name}${p.isBodyPalace ? ' (Thân cư)' : ''} (${p.heavenlyStem} ${p.earthlyBranch}): ${majorText(p)}` +
-    (cat.length ? `; cát tinh: ${cat.join(', ')}` : '') + (sat.length ? `; sát tinh: ${sat.join(', ')}` : '');
+  return `${t(p.name)}${p.isBodyPalace ? ` ${t('(Thân cư)')}` : ''} (${p.heavenlyStem} ${p.earthlyBranch}): ${majorText(p)}` +
+    (cat.length ? `; ${t('cát tinh: {stars}', { stars: cat.join(', ') })}` : '') + (sat.length ? `; ${t('sát tinh: {stars}', { stars: sat.join(', ') })}` : '');
 }
 
 // Facts for one topic: its palaces in full, plus the major stars of the primary palace's tam phương tứ chính
@@ -1432,91 +1549,103 @@ function topicFacts(z, topic) {
   const palaces = names.map(n => z.palaces.find(p => p.name === n)).filter(Boolean);
   const facts = palaces.map(palaceFact);
   const [t1, t2, opp] = trineOf(palaces[0].index).slice(1).map(i => z.palaces[i]);
-  facts.push(`Tam hợp của ${palaces[0].name}: ${t1.name}: ${majorText(t1)}; ${t2.name}: ${majorText(t2)}`);
-  facts.push(`Xung chiếu ${palaces[0].name}: ${opp.name}: ${majorText(opp)}`);
-  // Star names that a point's "basis" may cite (grounding check)
+  facts.push(t('Tam hợp của {palace}: {a}: {aStars}; {b}: {bStars}', {
+    palace: t(palaces[0].name), a: t(t1.name), aStars: majorText(t1), b: t(t2.name), bStars: majorText(t2)
+  }));
+  facts.push(t('Xung chiếu {palace}: {opposite}: {stars}', { palace: t(palaces[0].name), opposite: t(opp.name), stars: majorText(opp) }));
+  // Star names (as shown) that a point's "basis" may cite (grounding check)
   const stars = new Set();
-  [...palaces, t1, t2, opp].forEach(p => [...p.majorStars, ...p.minorStars].forEach(st => stars.add(st.name)));
-  if (palaces.some(p => !p.majorStars.length)) stars.add('Vô chính diệu');
-  return { facts, stars, palaceNames: palaces.map(p => p.name) };
+  [...palaces, t1, t2, opp].forEach(p => [...p.majorStars, ...p.minorStars].forEach(st => stars.add(t(st.name))));
+  if (palaces.some(p => !p.majorStars.length)) stars.add(t('Vô chính diệu'));
+  return { facts, stars, palaceNames: palaces.map(p => t(p.name)) };
 }
 
 function natalHoaFact(z) {
   const lands = {};
-  z.palaces.forEach(p => [...p.majorStars, ...p.minorStars].forEach(st => { if (st.mutagen) lands[st.mutagen] = `${st.name} tại ${p.name}`; }));
-  return HOA_ORDER.filter(h => lands[h]).map(h => `Hóa ${h}: ${lands[h]}`).join('; ');
+  z.palaces.forEach(p => [...p.majorStars, ...p.minorStars].forEach(st => {
+    if (st.mutagen) lands[st.mutagen] = t('{star} tại {palace}', { star: t(st.name), palace: t(p.name) });
+  }));
+  return HOA_ORDER.filter(h => lands[h]).map(h => `${hoaName(h)}: ${lands[h]}`).join('; ');
 }
 
 function buildReadingPrompt(z, info, gender) {
   const yinYang = canOfYear(info.lunarYear) % 2 === 0 ? 'Dương' : 'Âm';
-  const topics = READING_TOPICS.map(t => {
-    const { facts } = topicFacts(z, t);
-    return `[${t.id}] ${t.title}\n${facts.map(f => '- ' + f).join('\n')}`;
+  const topics = READING_TOPICS.map(topic => {
+    const { facts } = topicFacts(z, topic);
+    return `[${topic.id}] ${t(topic.title)}\n${facts.map(f => '- ' + f).join('\n')}`;
   }).join('\n\n');
-  return `Bạn là chuyên gia Tử Vi Đẩu Số, viết luận giải tham khảo cho người đọc phổ thông bằng tiếng Việt.
+  // In English the facts carry English star/palace names; "basis" must quote them as written
+  const exampleBasis = `${t('Quan Lộc')}: ${t('Vũ Khúc')} (${t('Đắc')})`;
+  const enRules = ZenI18n.lang === 'en'
+    ? '\n- The facts use English star and palace names. In "basis", copy those names exactly as written in the facts. Keep the JSON keys and topic ids unchanged.'
+    : '';
+  return `Bạn là chuyên gia Tử Vi Đẩu Số, viết luận giải tham khảo cho người đọc phổ thông bằng ${ZenI18n.lang === 'en' ? 'tiếng Anh' : 'tiếng Việt'}.
 
 QUY TẮC:
 - CHỈ dựa vào dữ kiện bên dưới. Không tự thêm sao, cung hay vận hạn nào khác.
-- Mỗi ý trong "points" phải có "basis" trích đúng tên sao và cung trong dữ kiện, ví dụ "Quan Lộc: Vũ Khúc (Đắc)".
+- Mỗi ý trong "points" phải có "basis" trích đúng tên sao và cung trong dữ kiện, ví dụ "${exampleBasis}".
 - Giọng điềm tĩnh, khách quan, nói về khuynh hướng ("thường", "có xu hướng"); không phán chắc chắn, không gây lo sợ.
 - Sức khỏe: chỉ nói về thể trạng và thói quen sinh hoạt nên chú ý; không chẩn đoán, không nêu bệnh nghiêm trọng, không đoán tai nạn hay tuổi thọ.
 - Không đưa quyết định tài chính, pháp lý, y tế cụ thể.
 - Mỗi chủ đề: "summary" 2–3 câu; "points" 2–4 ý; "action" một gợi ý thực tế làm được ngay.
-- Trả về DUY NHẤT một JSON hợp lệ, không markdown, theo mẫu:
+- Trả về DUY NHẤT một JSON hợp lệ, không markdown, theo mẫu:${enRules}
 {"topics":[{"id":"tinh-cach","summary":"...","points":[{"text":"...","basis":"..."}],"action":"..."}]}
 
 DỮ KIỆN CHUNG:
-- ${yinYang} ${gender === 'female' ? 'Nữ' : 'Nam'}, ${z.fiveElementsClass}, Mệnh chủ ${z.soul}, Thân chủ ${z.body}
+- ${t(yinYang)} ${t(gender === 'female' ? 'Nữ' : 'Nam')}, ${t(z.fiveElementsClass)}, ${t('Mệnh chủ {star}', { star: t(z.soul) })}, ${t('Thân chủ {star}', { star: t(z.body) })}
 - Tứ Hóa gốc: ${natalHoaFact(z)}
 
 CHỦ ĐỀ:
-${topics}`;
+${topics}${ZenI18n.aiLang()}`;
 }
 
 // Parse the model's JSON and keep only points whose basis cites a star from that topic's facts
 function parseReading(text, z) {
   const raw = text.replace(/```json|```/g, '');
   const json = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
-  const byId = Object.fromEntries((json.topics || []).map(t => [t.id, t]));
+  const byId = Object.fromEntries((json.topics || []).map(r => [r.id, r]));
   let dropped = 0;
-  const topics = READING_TOPICS.map(t => {
-    const r = byId[t.id];
-    if (!r) return { id: t.id, missing: true };
-    const { stars } = topicFacts(z, t);
+  const topics = READING_TOPICS.map(topic => {
+    const r = byId[topic.id];
+    if (!r) return { id: topic.id, missing: true };
+    const { stars } = topicFacts(z, topic);
     const points = (r.points || []).filter(pt => {
       const ok = pt && pt.text && pt.basis && [...stars].some(name => pt.basis.includes(name));
       if (!ok) dropped++;
       return ok;
     });
-    return { id: t.id, summary: String(r.summary || ''), points, action: String(r.action || '') };
+    return { id: topic.id, summary: String(r.summary || ''), points, action: String(r.action || '') };
   });
   return { topics, dropped };
 }
+
+// A saved reading is in the language it was written in; one from before 1.4 is Vietnamese
+const cacheLang = c => (c && c.lang) || 'vi';
 
 function renderReading(stored) {
   if (!chartState) return;
   const { z, birth } = chartState;
   const key = chartKeyOf(birth);
   const draw = (cache) => {
-    const reading = cache && cache.key === key && cache.v === READING_VERSION ? cache : null;
+    const reading = cache && cache.key === key && cache.v === READING_VERSION && cacheLang(cache) === ZenI18n.lang ? cache : null;
     const btn = document.getElementById('readingGenerateBtn');
-    btn.textContent = reading ? 'Tạo lại' : 'Tạo luận giải';
+    btn.textContent = reading ? t('Tạo lại') : t('Tạo luận giải');
     const status = document.getElementById('readingStatus');
-    if (reading && !status.dataset.busy) status.textContent = `Tạo ngày ${new Date(reading.createdAt).toLocaleDateString('vi-VN')}`;
+    if (reading && !status.dataset.busy) status.textContent = t('Tạo ngày {date}', { date: new Date(reading.createdAt).toLocaleDateString(ZenI18n.locale) });
 
-    document.getElementById('readingTopics').innerHTML = READING_TOPICS.map(t => {
-      const { facts, palaceNames } = topicFacts(z, t);
-      const r = reading && reading.topics.find(x => x.id === t.id);
-      const body = !r ? '' : r.missing ? '<p class="reading-empty">AI chưa trả lời phần này. Bấm "Tạo lại" để thử lại.</p>' : `
+    document.getElementById('readingTopics').innerHTML = READING_TOPICS.map(topic => {
+      const { facts, palaceNames } = topicFacts(z, topic);
+      const r = reading && reading.topics.find(x => x.id === topic.id);
+      const body = !r ? '' : r.missing ? `<p class="reading-empty">${t('AI chưa trả lời phần này. Bấm "Tạo lại" để thử lại.')}</p>` : `
         <p class="reading-summary">${escapeHtml(r.summary)}</p>
-        <ul class="reading-points">${r.points.map(pt => `<li>${escapeHtml(pt.text)}<span class="reading-basis">Căn cứ: ${escapeHtml(pt.basis)}</span></li>`).join('')}</ul>
-        ${r.action ? `<p class="reading-action"><strong>Gợi ý:</strong> ${escapeHtml(r.action)}</p>` : ''}`;
+        <ul class="reading-points">${r.points.map(pt => `<li>${escapeHtml(pt.text)}<span class="reading-basis">${t('Căn cứ:')} ${escapeHtml(pt.basis)}</span></li>`).join('')}</ul>
+        ${r.action ? `<p class="reading-action"><strong>${t('Gợi ý:')}</strong> ${escapeHtml(r.action)}</p>` : ''}`;
       return `<article class="reading-card">
-        <h4 class="reading-title">${t.title} <span class="cc-muted">· cung ${palaceNames.join(', ')}</span></h4>
-        ${t.note ? `<p class="reading-note">${t.note}</p>` : ''}
+        <h4 class="reading-title">${t(topic.title)} <span class="cc-muted">${t('· cung {palaces}', { palaces: palaceNames.join(', ') })}</span></h4>
+        ${topic.note ? `<p class="reading-note">${t(topic.note)}</p>` : ''}
         ${body}
         <details class="reading-facts"${reading ? '' : ' open'}>
-          <summary>Dữ kiện từ lá số</summary>
+          <summary>${t('Dữ kiện từ lá số')}</summary>
           <ul>${facts.map(f => `<li>${escapeHtml(f)}</li>`).join('')}</ul>
         </details>
       </article>`;
@@ -1533,26 +1662,26 @@ async function generateReading() {
   const status = document.getElementById('readingStatus');
   btn.disabled = true;
   status.dataset.busy = '1';
-  status.textContent = 'Đang luận giải… (khoảng 10–30 giây)';
+  status.textContent = t('Đang luận giải… (khoảng 10–30 giây)');
   const res = await callGemini(buildReadingPrompt(z, info, birth.gender), 0.4, 8192);
   btn.disabled = false;
   delete status.dataset.busy;
   if (res.error === 'no-key') {
-    status.innerHTML = 'Cần Gemini API key. <button type="button" class="link-btn" id="readingAddKey">Thêm API key</button>';
+    status.innerHTML = `${t('Cần Gemini API key.')} <button type="button" class="link-btn" id="readingAddKey">${t('Thêm API key')}</button>`;
     document.getElementById('readingAddKey').onclick = () => {
       document.getElementById('astroDetailsModal').style.display = 'none';
       openSettingsAt('geminiKey');
     };
     return;
   }
-  if (res.error) { status.textContent = 'Không kết nối được AI. Thử lại sau ít phút.'; return; }
+  if (res.error) { status.textContent = t('Không kết nối được AI. Thử lại sau ít phút.'); return; }
   let parsed;
   try { parsed = parseReading(res.text, z); }
-  catch (e) { status.textContent = 'AI trả về sai định dạng. Bấm "Tạo luận giải" để thử lại.'; return; }
-  const cache = { key: chartKeyOf(birth), v: READING_VERSION, createdAt: Date.now(), topics: parsed.topics };
+  catch (e) { status.textContent = t('AI trả về sai định dạng. Bấm "Tạo luận giải" để thử lại.'); return; }
+  const cache = { key: chartKeyOf(birth), v: READING_VERSION, lang: ZenI18n.lang, createdAt: Date.now(), topics: parsed.topics };
   chrome.storage.local.set({ chartReading: cache });
   renderReading(cache);
-  if (parsed.dropped) status.textContent = `Đã tạo. Bỏ ${parsed.dropped} ý không có căn cứ trong lá số.`;
+  if (parsed.dropped) status.textContent = t('Đã tạo. Bỏ {n} ý không có căn cứ trong lá số.', { n: parsed.dropped });
 }
 document.getElementById('readingGenerateBtn')?.addEventListener('click', generateReading);
 
@@ -1588,11 +1717,11 @@ function renderToday(birth, opts) {
   if (nhPill) {
     const info = getBirthChart(birth);
     if (info) {
-      nhPill.textContent = `Mệnh ${info.napAm.name}`;
+      nhPill.textContent = t('Mệnh {element}', { element: t(info.napAm.name) });
       nhPill.className = `nh-pill nh-${info.napAm.element}`;
     } else {
       const todayNh = nguHanhOfCan(dc.can);
-      nhPill.textContent = `Ngày hành ${nguHanh[todayNh]}`;
+      nhPill.textContent = t('Ngày hành {element}', { element: t(nguHanh[todayNh]) });
       nhPill.className = `nh-pill nh-${todayNh}`;
     }
   }
@@ -1601,8 +1730,8 @@ function renderToday(birth, opts) {
   if (hdEl) {
     hdEl.hidden = !birth;
     if (birth) {
-      hdEl.innerHTML = `<span class="section-label">Giờ hoàng đạo hôm nay</span>
-        <div class="hd-chips">${hoangDaoHours(now).map(h => `<span class="hd-chip" title="${h.god}"><b>${h.name}</b> ${h.range}</span>`).join('')}</div>`;
+      hdEl.innerHTML = `<span class="section-label">${t('Giờ hoàng đạo hôm nay')}</span>
+        <div class="hd-chips">${hoangDaoHours(now).map(h => `<span class="hd-chip" title="${t(h.god)}"><b>${t(h.name)}</b> ${h.range}</span>`).join('')}</div>`;
     }
   }
 
@@ -1616,15 +1745,15 @@ function renderToday(birth, opts) {
     if (aiText) {
       todayInsight.textContent = aiText;
     } else if (status === 'nobirth') {
-      todayInsight.innerHTML = `<span class="astro-invite">Thêm ngày sinh để nhận lời khuyên Tử Vi cho riêng bạn mỗi ngày.</span>
-        <button type="button" class="glass-btn astro-invite-btn">Nhập ngày sinh</button>`;
+      todayInsight.innerHTML = `<span class="astro-invite">${t('Thêm ngày sinh để nhận lời khuyên Tử Vi cho riêng bạn mỗi ngày.')}</span>
+        <button type="button" class="glass-btn astro-invite-btn">${t('Nhập ngày sinh')}</button>`;
       todayInsight.querySelector('.astro-invite-btn').onclick = () => openSettingsAt('birthDay');
     } else if (status === 'nokey') {
-      todayInsight.innerHTML = `<span style="font-size:11px;opacity:0.6">⚙️ Nhập Gemini API key trong Cài đặt để nhận lời khuyên Tử Vi cá nhân hóa.</span>`;
+      todayInsight.innerHTML = `<span style="font-size:11px;opacity:0.6">⚙️ ${t('Nhập Gemini API key trong Cài đặt để nhận lời khuyên Tử Vi cá nhân hóa.')}</span>`;
     } else if (status === 'error') {
-      todayInsight.innerHTML = `<span style="font-size:11px;opacity:0.6">⚠️ Lỗi kết nối. Vui lòng kiểm tra lại cấu hình.</span>`;
+      todayInsight.innerHTML = `<span style="font-size:11px;opacity:0.6">⚠️ ${t('Lỗi kết nối. Vui lòng kiểm tra lại cấu hình.')}</span>`;
     } else {
-      todayInsight.innerHTML = `<span style="font-size:11px;opacity:0.6">💫 Đang giải mã tinh tú...</span>`;
+      todayInsight.innerHTML = `<span style="font-size:11px;opacity:0.6">💫 ${t('Đang giải mã tinh tú...')}</span>`;
     }
   }
 
@@ -1658,7 +1787,7 @@ function renderAll(forceRefresh) {
       renderZodiac(data.birth);
       const today = getDateStr(new Date());
       const cached = data.dailyInsightCache;
-      const cachedText = (cached && cached.date === today && !forceRefresh) ? cached.insight?.text : null;
+      const cachedText = (cached && cached.date === today && cacheLang(cached.insight) === ZenI18n.lang && !forceRefresh) ? cached.insight?.text : null;
       if (cachedText) {
         renderToday(data.birth, { text: cachedText });
       } else if (data.geminiKey) {
@@ -1685,11 +1814,12 @@ renderAll();
 // ---- Gemini Daily Personalized Insight ----
 function loadDailyPersonalizedInsight(birth, apiKey, forceRefresh) {
   const today = getDateStr(new Date());
-  chrome.storage.sync.get('tasks', (syncData) => {
+  readTasks().then(all => {
+    const syncData = { tasks: all };
    chrome.storage.local.get('dailyInsightCache', ({ dailyInsightCache }) => {
     const data = { ...syncData, dailyInsightCache };
     const cache = data.dailyInsightCache;
-    if (cache && cache.date === today && cache.insight?.v === 6 && !forceRefresh) {
+    if (cache && cache.date === today && cache.insight?.v === 6 && cacheLang(cache.insight) === ZenI18n.lang && !forceRefresh) {
       displayDailyInsight(cache.insight);
       return;
     }
@@ -1703,35 +1833,36 @@ function loadDailyPersonalizedInsight(birth, apiKey, forceRefresh) {
       tuviStr = KEY_PALACES.map(name => {
         const p = ziwei.palaces.find(x => x.name === name);
         const stars = p ? describePalaceStars(p) : [];
-        return `${name}: ${stars.length ? stars.join(', ') : 'Vô chính diệu'}`;
+        return `${t(name)}: ${stars.length ? stars.join(', ') : t('Vô chính diệu')}`;
       }).join(' | ');
     }
 
     const now = new Date();
     const dc = getDayCanChi(now);
-    const todayStr = `Today: day ${thienCan[dc.can]} ${diaChi[dc.chi]}; giờ hoàng đạo: ${hoangDaoHours(now).map(h => `${h.name} ${h.range}`).join(', ')}`;
+    const todayStr = `Today: day ${thienCan[dc.can]} ${diaChi[dc.chi]}; giờ hoàng đạo: ${hoangDaoHours(now).map(h => `${t(h.name)} ${h.range}`).join(', ')}`;
     let luckStr = '';
     if (ziwei) {
       const h = ziwei.horoscope(now);
-      const hoa = names => HOA_ORDER.map((x, i) => names[i] ? `Hóa ${x} ${names[i]}` : '').filter(Boolean).join(', ');
-      luckStr = `- Current luck: đại hạn at ${ziwei.palaces[h.decadal.index].name}; lưu niên at ${ziwei.palaces[h.yearly.index].name}; lưu nhật at ${ziwei.palaces[h.daily.index].name} (daily Tứ Hóa: ${hoa(h.daily.mutagen)})`;
+      const hoa = names => HOA_ORDER.map((x, i) => names[i] ? `${hoaName(x)} ${t(names[i])}` : '').filter(Boolean).join(', ');
+      luckStr = `- Current luck: đại hạn at ${t(ziwei.palaces[h.decadal.index].name)}; lưu niên at ${t(ziwei.palaces[h.yearly.index].name)}; lưu nhật at ${t(ziwei.palaces[h.daily.index].name)} (daily Tứ Hóa: ${hoa(h.daily.mutagen)})`;
     }
     // Read tasks from storage: at startup the in-memory list may not be loaded yet
-    const openTasks = (data.tasks || []).filter(t => !t.done).slice(0, 5).map(t => t.text);
+    const openTasks = (data.tasks || []).filter(task => !task.done).slice(0, 5).map(task => task.text);
 
-    // English prompt works best with Gemini models, instructing Vietnamese output
-    const prompt = `You are a Vietnamese Tử Vi (Zi Wei Dou Shu) and Bát Tự (Ba Zi) master. Give the user ONE actionable piece of advice for today in Vietnamese. 1-2 sentences only. No greeting, no intro, no "chào bạn".
+    // English prompt works best with Gemini models, asking for an answer in the interface language.
+    // In English the star and palace names below are English too (t()), so the advice matches the chart.
+    const prompt = `You are a Vietnamese Tử Vi (Zi Wei Dou Shu) and Bát Tự (Ba Zi) master. Give the user ONE actionable piece of advice for today in ${ZenI18n.lang === 'en' ? 'English' : 'Vietnamese'}. 1-2 sentences only. No greeting, no intro, no "chào bạn".
 
 USER INFO:
-- Gender: ${birth.gender === 'female' ? 'Nữ' : 'Nam'}
-- Lunar birth year: ${info ? info.yearCanChi : '—'} (Nạp âm: ${info ? info.napAm.name : '—'})
-- Western zodiac: ${getWesternZodiac(birth.month, birth.day).nameVi}
+- Gender: ${t(birth.gender === 'female' ? 'Nữ' : 'Nam')}
+- Lunar birth year: ${info ? info.yearCanChi : '—'} (Nạp âm: ${info ? t(info.napAm.name) : '—'})
+- Western zodiac: ${t(getWesternZodiac(birth.month, birth.day).nameVi)}
 - Ba Zi pillars: ${info ? info.pillars.join(' | ') : '—'}${info && !info.hourKnown ? ' (birth hour unknown: hour pillar and palaces NOT available, do not mention palaces)' : ''}
-${ziwei ? `- Ming palace branch: ${ziwei.earthlyBranchOfSoulPalace}, Five Elements class: ${ziwei.fiveElementsClass}` : ''}
+${ziwei ? `- Ming palace branch: ${ziwei.earthlyBranchOfSoulPalace}, Five Elements class: ${t(ziwei.fiveElementsClass)}` : ''}
 ${tuviStr ? '- Key palaces (major stars, brightness, birth-year Tứ Hóa): ' + tuviStr : ''}
 ${luckStr}
 - ${todayStr}
-- Today's open tasks: ${openTasks.length ? openTasks.map(t => `"${t}"`).join('; ') : 'none'}
+- Today's open tasks: ${openTasks.length ? openTasks.map(task => `"${task}"`).join('; ') : 'none'}
 
 If there are open tasks, tie the advice to ONE of them by name; if you suggest a time for it, pick only from the giờ hoàng đạo listed. Otherwise focus on one area: work, money, love, or health. Only reference stars, palaces and pillars listed above; never invent placements. Do not predict illness, accidents or death, and do not give financial or medical directives.
 
@@ -1741,7 +1872,7 @@ EXAMPLES (do NOT copy, use as style reference):
 ✅ "Tử Vi thủ Mệnh gặp ngày Nhâm, quý nhân xuất hiện, hãy chủ động kết nối với đồng nghiệp cũ."
 ✅ "Thái Âm tại Phúc Đức, tâm trạng an yên, dành thời gian cho gia đình và thiền định."
 
-ADVICE:`;
+ADVICE:${ZenI18n.aiLang()}`;
 
     const delays = [5000, 15000, 30000];
 
@@ -1784,7 +1915,7 @@ ADVICE:`;
       }
       if (result) {
         const clean = result.replace(/^(advice|advice:|lời khuyên|lời khuyên hôm nay|"|')/i, '').trim();
-        const insight = { text: clean, date: today, v: 6 };
+        const insight = { text: clean, date: today, v: 6, lang: ZenI18n.lang };
         chrome.storage.local.set({ dailyInsightCache: { date: today, insight } });
         displayDailyInsight(insight);
       } else {
@@ -1812,7 +1943,7 @@ function displayDailyInsight(insight) {
     txtEl.removeAttribute('title');
   }
   syncQuoteActions();
-  if (authEl) authEl.textContent = '☯ Tử Vi · Bát Tự · Chiêm Tinh';
+  if (authEl) authEl.textContent = `☯ ${t('Tử Vi · Bát Tự · Chiêm Tinh')}`;
   updateQuoteExpand();
   // Update astro panel via renderToday
   chrome.storage.sync.get('birth', (d) => {
@@ -1840,7 +1971,7 @@ function checkQuoteClamp() {
 }
 function updateQuoteExpand() {
   const expandBtn = document.getElementById('expandQuoteBtn');
-  if (expandBtn) expandBtn.textContent = 'Xem đầy đủ';
+  if (expandBtn) expandBtn.textContent = t('Xem đầy đủ');
   requestAnimationFrame(checkQuoteClamp);
 }
 if (document.getElementById('quoteText')) new ResizeObserver(checkQuoteClamp).observe(document.getElementById('quoteText'));
@@ -1852,119 +1983,215 @@ const taskInput = document.getElementById('taskInput');
 const taskList = document.getElementById('taskList');
 const taskAddBtn = document.getElementById('taskAddBtn');
 
-function loadTasks() {
-  chrome.storage.sync.get('tasks', (data) => {
-    tasks = data.tasks || [];
-    renderTasks();
-  });
+// ---- Task storage ----
+// Tasks sync between machines, and storage.sync refuses an item over 8 KB: a long list is
+// spread over 'tasks', 'tasks_1', 'tasks_2'…
+const TASK_KEYS = ['tasks', ...Array.from({ length: 11 }, (_, i) => `tasks_${i + 1}`)];
+const TASK_MAX = 300; // characters in one task
+
+// One truth for where a task stands. Older versions could tick a task done on Home while the
+// board still said "to do", and handed out a category and a time nobody had chosen.
+function normalizeTask({ category, time, ...task }, i) {
+  return { ...task, id: task.id || `${task.createdAt || 0}-${i}`, done: !!task.done, status: task.done ? 'completed' : task.status === 'progress' ? 'progress' : 'todo' };
 }
 
-function saveTasks() {
-  chrome.storage.sync.set({ tasks });
+async function readTasks() {
+  const data = await chrome.storage.sync.get(TASK_KEYS);
+  return TASK_KEYS.flatMap(k => data[k] || []).map(normalizeTask);
 }
 
-function renderTasks() {
-  const tasksCountBadge = document.getElementById('tasksCountBadge');
-  const tasksProgressContainer = document.getElementById('tasksProgressContainer');
-  
-  if (tasks.length === 0) {
-    taskList.innerHTML = '<div class="task-empty">Chưa có nhiệm vụ nào. Hãy thêm nhiệm vụ mới ở trên!</div>';
-    if (tasksCountBadge) tasksCountBadge.textContent = '0';
-    if (tasksProgressContainer) tasksProgressContainer.style.display = 'none';
-    return;
-  }
-  
-  if (tasksCountBadge) tasksCountBadge.textContent = tasks.length;
-  
-  taskList.innerHTML = tasks.map((t, i) => {
-    const categories = ['Công việc', 'Phát triển bản thân'];
-    const category = t.category || categories[i % 2];
-    const timeVal = t.time || `${String(9 + (i * 2) % 12).padStart(2, '0')}:00`;
-    const catClass = category === 'Công việc' ? 'cat-work' : 'cat-life';
-    
-    return `
-      <div class="task-item ${t.done ? 'done' : ''}">
-        <button class="task-check" data-idx="${i}">${t.done ? '✓' : '○'}</button>
-        <span class="task-text">${escapeHtml(t.text)}</span>
-        <span class="task-category-pill ${catClass}">${category}</span>
-        <span class="task-time-val">${timeVal}</span>
-        <button class="task-del" data-idx="${i}">✕</button>
-      </div>
-    `;
-  }).join('');
-  
-  const doneCount = tasks.filter(t => t.done).length;
-  const percent = Math.round((doneCount / tasks.length) * 100);
-  
-  if (tasksProgressContainer) {
-    tasksProgressContainer.style.display = 'flex';
-    const progressText = document.getElementById('tasksProgressText');
-    const progressPercent = document.getElementById('tasksProgressPercent');
-    const progressBarFill = document.getElementById('tasksProgressBarFill');
-    
-    if (progressText) progressText.textContent = `Hoàn thành ${doneCount}/${tasks.length} nhiệm vụ`;
-    if (progressPercent) progressPercent.textContent = `${percent}%`;
-    if (progressBarFill) progressBarFill.style.width = `${percent}%`;
-  }
-  
-  taskList.querySelectorAll('.task-check').forEach(btn => {
-    btn.onclick = () => {
-      const idx = parseInt(btn.dataset.idx);
-      tasks[idx].done = !tasks[idx].done;
-      saveTasks();
-      renderTasks();
-    };
+async function writeTasks(list) {
+  const size = v => new TextEncoder().encode(JSON.stringify(v)).length;
+  const chunks = [[]];
+  let used = 2;
+  list.forEach(task => {
+    const n = size(task) + 1;
+    if (used + n > 7900) { chunks.push([]); used = 2; }
+    chunks[chunks.length - 1].push(task);
+    used += n;
   });
+  if (chunks.length > TASK_KEYS.length) throw new Error('Too many tasks');
+  await chrome.storage.sync.set(Object.fromEntries(chunks.map((c, i) => [TASK_KEYS[i], c])));
+  await chrome.storage.sync.remove(TASK_KEYS.slice(chunks.length));
+}
 
-  taskList.querySelectorAll('.task-del').forEach(btn => {
-    btn.onclick = () => {
-      deleteTaskWithUndo(parseInt(btn.dataset.idx));
-    };
+// Every edit is a small function that finds its task by id. It runs on this tab's list at
+// once, then on a fresh copy of the stored one, so two open tabs never undo each other. One
+// that couldn't be stored stays queued and goes in with the next.
+const taskChanges = [];
+function changeTasks(change) {
+  change(tasks);
+  taskChanges.push(change);
+  renderTaskViews();
+  return storeTasks();
+}
+function storeTasks() {
+  return navigator.locks.request('zentab-tasks', async () => {
+    const batch = taskChanges.slice();
+    if (!batch.length) return;
+    const fresh = await readTasks();
+    batch.forEach(change => change(fresh));
+    await writeTasks(fresh);
+    taskChanges.splice(0, batch.length);
+  }).catch(e => {
+    console.warn('ZenTab: tasks not saved,', e.message);
+    zenToast(t('Chưa lưu được danh sách việc'), { actionLabel: t('Thử lại'), onAction: storeTasks, duration: 10000 });
   });
+}
+async function loadTasks() {
+  const fresh = await readTasks();
+  taskChanges.forEach(change => change(fresh));
+  tasks = fresh;
+  renderTaskViews();
+}
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'sync' && TASK_KEYS.some(k => changes[k])) loadTasks();
+});
+
+const patchTask = (id, patch) => changeTasks(list => {
+  const task = list.find(x => x.id === id);
+  if (task) Object.assign(task, patch);
+});
+const setTaskStatus = (id, status) => patchTask(id, { status, done: status === 'completed', doneAt: status === 'completed' ? Date.now() : undefined });
+
+function addTask(text) {
+  text = text.trim().slice(0, TASK_MAX);
+  if (!text) return;
+  const task = { id: crypto.randomUUID().slice(0, 8), text, done: false, status: 'todo', createdAt: Date.now() };
+  changeTasks(list => { if (!list.some(x => x.id === task.id)) list.push({ ...task }); });
 }
 
 // Deleting is immediate, with a few seconds to take it back
-function deleteTaskWithUndo(idx) {
-  const [removed] = tasks.splice(idx, 1);
-  if (!removed) return;
-  const refresh = () => {
-    saveTasks();
-    renderTasks();
-    if (typeof renderKanban === 'function') renderKanban();
+function removeTasks(ids, message) {
+  const removed = tasks.map((task, at) => ({ task, at })).filter(({ task }) => ids.includes(task.id));
+  if (!removed.length) return;
+  changeTasks(list => { for (let i = list.length - 1; i >= 0; i--) if (ids.includes(list[i].id)) list.splice(i, 1); });
+  zenToast(message, {
+    actionLabel: t('Hoàn tác'),
+    onAction: () => changeTasks(list => removed.forEach(({ task, at }) => {
+      if (!list.some(x => x.id === task.id)) list.splice(Math.min(at, list.length), 0, { ...task });
+    }))
+  });
+}
+
+// Put a task right before or after another; it takes on that one's section
+function moveTask(id, refId, after) {
+  if (id === refId) return;
+  changeTasks(list => {
+    const from = list.findIndex(x => x.id === id);
+    if (from < 0 || !list.some(x => x.id === refId)) return;
+    const [task] = list.splice(from, 1);
+    const at = list.findIndex(x => x.id === refId);
+    task.status = list[at].status;
+    task.done = list[at].done;
+    list.splice(at + (after ? 1 : 0), 0, task);
+  });
+}
+
+// ---- Task rows: the same line on the Tasks page and in Home's drawer ----
+const TASK_ICONS = {
+  check: '<path d="m7.5 12.4 3 3 6-6.6"/>',
+  later: '<path d="M8 6v12M16 6v12"/>',
+  del: '<path d="M7 7l10 10M17 7 7 17"/>'
+};
+const taskIcon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TASK_ICONS[name]}</svg>`;
+
+function taskRow(task) {
+  const row = document.createElement('li');
+  row.className = `tk-row${task.done ? ' is-done' : ''}${task.status === 'progress' ? ' is-now' : ''}`;
+  row.dataset.id = task.id;
+  row.innerHTML = `
+    <button type="button" class="tk-check" role="checkbox" aria-checked="${task.done}">${taskIcon('check')}</button>
+    <button type="button" class="tk-name" data-no-i18n></button>
+    <span class="tk-actions">
+      ${task.status === 'progress' ? `<button type="button" class="tk-act tk-later" title="${t('Để sau')}" aria-label="${t('Để sau')}">${taskIcon('later')}</button>` : ''}
+      <button type="button" class="tk-act tk-del" title="${t('Xoá việc này')}" aria-label="${t('Xoá việc này')}">${taskIcon('del')}</button>
+      ${task.done ? '' : `<button type="button" class="tk-focus" title="${t('Tập trung vào việc này')}">${t('Tập trung')}</button>`}
+    </span>`;
+  row.querySelector('.tk-name').textContent = task.text;
+  row.querySelector('.tk-check').setAttribute('aria-label', task.text);
+  if (!task.done) row.querySelector('.tk-name').title = t('Bấm để sửa');
+  return row;
+}
+
+function editTask(row, task) {
+  const name = row.querySelector('.tk-name');
+  const input = document.createElement('input');
+  Object.assign(input, { type: 'text', className: 'tk-edit', value: task.text, maxLength: TASK_MAX, autocomplete: 'off' });
+  input.setAttribute('aria-label', t('Sửa việc'));
+  row.draggable = false;
+  name.replaceWith(input);
+  input.focus();
+  let done = false;
+  const finish = save => {
+    if (done) return;
+    done = true;
+    const text = input.value.trim();
+    input.replaceWith(name);
+    if (save && text && text !== task.text) patchTask(task.id, { text });
+    else renderTaskViews();
   };
-  refresh();
-  zenToast('Đã xoá việc', {
-    actionLabel: 'Hoàn tác',
-    onAction: () => { tasks.splice(Math.min(idx, tasks.length), 0, removed); refresh(); }
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); }
+  });
+  input.addEventListener('blur', () => finish(true));
+}
+
+// Clicks on any row, from one listener per list
+function bindTaskList(root) {
+  root.addEventListener('click', e => {
+    const row = e.target.closest('.tk-row');
+    const btn = e.target.closest('button');
+    const task = row && tasks.find(x => x.id === row.dataset.id);
+    if (!task || !btn) return;
+    if (btn.matches('.tk-check')) {
+      // Let the tick be seen before the row leaves
+      const done = !row.classList.contains('is-done');
+      row.classList.toggle('is-done', done);
+      btn.setAttribute('aria-checked', done);
+      setTimeout(() => setTaskStatus(task.id, done ? 'completed' : 'todo'), 260);
+    } else if (btn.matches('.tk-name')) { if (!task.done) editTask(row, task); }
+    else if (btn.matches('.tk-del')) removeTasks([task.id], t('Đã xoá việc'));
+    else if (btn.matches('.tk-later')) setTaskStatus(task.id, 'todo');
+    else if (btn.matches('.tk-focus')) { setTaskStatus(task.id, 'progress'); startFocusOnTask(task.text); }
   });
 }
 
-function addTask(text) {
-  text = text.trim();
-  if (!text) return;
-  
-  const categories = ['Công việc', 'Phát triển bản thân'];
-  const category = categories[tasks.length % 2];
-  const now = new Date();
-  const timeVal = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  
-  tasks.push({ 
-    text, 
-    done: false, 
-    createdAt: Date.now(),
-    category,
-    time: timeVal
-  });
-  
-  saveTasks();
-  renderTasks();
-  taskInput.value = '';
+function renderTaskViews() {
+  // Someone is rewording a task: this runs again when they finish
+  if (document.querySelector('.tk-edit')) return;
+  const at = document.activeElement?.closest?.('.tk-row');
+  const focus = at && { list: at.parentElement.id, id: at.dataset.id, cls: document.activeElement.classList[0] };
+  renderTaskDrawer();
+  renderTaskPage();
+  if (focus) document.getElementById(focus.list)?.querySelector(`[data-id="${CSS.escape(focus.id)}"] .${focus.cls}`)?.focus();
 }
 
+function renderTaskDrawer() {
+  const open = [...tasks.filter(x => x.status === 'progress'), ...tasks.filter(x => x.status === 'todo')], done = tasks.filter(x => x.done);
+  document.getElementById('tasksCountBadge').textContent = open.length;
+  const progress = document.getElementById('tasksProgressContainer');
+  progress.style.display = tasks.length ? 'flex' : 'none';
+  if (!tasks.length) {
+    const empty = document.createElement('li');
+    empty.className = 'tk-empty';
+    empty.textContent = t('Chưa có việc nào. Gõ ở ô trên rồi nhấn Enter.');
+    taskList.replaceChildren(empty);
+    return;
+  }
+  taskList.replaceChildren(...[...open, ...done].map(taskRow));
+  const percent = Math.round((done.length / tasks.length) * 100);
+  document.getElementById('tasksProgressText').textContent = t('Hoàn thành {done}/{total} nhiệm vụ', { done: done.length, total: tasks.length });
+  document.getElementById('tasksProgressPercent').textContent = `${percent}%`;
+  document.getElementById('tasksProgressBarFill').style.width = `${percent}%`;
+}
+
+bindTaskList(taskList);
 taskInput.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') addTask(taskInput.value);
+  if (e.key === 'Enter') { addTask(taskInput.value); taskInput.value = ''; }
 });
-taskAddBtn.addEventListener('click', () => addTask(taskInput.value));
+taskAddBtn.addEventListener('click', () => { addTask(taskInput.value); taskInput.value = ''; taskInput.focus(); });
 
 function escapeHtml(str) {
   const div = document.createElement('div');
@@ -1973,6 +2200,7 @@ function escapeHtml(str) {
 }
 
 loadTasks();
+setupTaskPage();
 
 // ---- Pomodoro Timer ----
 let timerInterval;
@@ -1995,8 +2223,8 @@ const timerProgressRing = document.getElementById('timerProgressRing');
     const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
     defs.innerHTML = `
       <linearGradient id="timer-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#a78bfa" />
-        <stop offset="100%" stop-color="#ec4899" />
+        <stop offset="0%" stop-color="#f2a0b7" />
+        <stop offset="100%" stop-color="#d96f8f" />
       </linearGradient>
     `;
     existingSvg.appendChild(defs);
@@ -2022,8 +2250,7 @@ function applyTimerDurations(next) {
   if (atRest || (!isTimerRunning && timeLeft > getModeDuration(timerMode))) resetTimer();
   updateTimerDisplay();
   const startLabel = document.querySelector('#startFocusFromIntention span');
-  if (startLabel) startLabel.textContent = `Bắt đầu ${timerDurations.pomodoro} phút tập trung`;
-  if (typeof initQuickActionChips === 'function' && document.getElementById('chatQuickChips')?.children.length) initQuickActionChips();
+  if (startLabel) startLabel.textContent = t('Bắt đầu {n} phút tập trung', { n: timerDurations.pomodoro });
 }
 
 function updateTimerDisplay() {
@@ -2032,9 +2259,11 @@ function updateTimerDisplay() {
   const timeStr = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   
   document.querySelectorAll('.timer-display').forEach(el => el.textContent = timeStr);
+  const navTimer = document.getElementById('navTimer');
+  if (navTimer) navTimer.textContent = timeStr;
   updateProgressRing();
   // Remaining time in the tab strip while running
-  if (isTimerRunning) document.title = `${timeStr} · ${timerMode === 'pomodoro' ? 'Tập trung' : 'Nghỉ ngơi'}`;
+  if (isTimerRunning) document.title = `${timeStr} · ${timerMode === 'pomodoro' ? t('Tập trung') : t('Nghỉ ngơi')}`;
   updateFocusMeta();
   // Nothing to reset until the clock has moved
   const resetBtn = document.getElementById('focusTimerReset');
@@ -2051,6 +2280,7 @@ function updateProgressRing() {
   const r2 = document.getElementById('focusTimerProgressRing');
   if (r1) r1.style.strokeDashoffset = offset;
   if (r2) r2.style.strokeDashoffset = offset;
+  window.ZenLotus?.render();
 }
 
 if (timerModeSelect) {
@@ -2060,7 +2290,7 @@ if (timerModeSelect) {
     timeLeft = getModeDuration(timerMode);
     
     document.querySelectorAll('.timer-mode-label').forEach(el => {
-      el.textContent = timerMode === 'pomodoro' ? 'Tập trung' : 'Nghỉ ngơi';
+      el.textContent = timerMode === 'pomodoro' ? t('Tập trung') : t('Nghỉ ngơi');
     });
     document.documentElement.dataset.timerMode = timerMode;
     
@@ -2080,8 +2310,6 @@ function toggleTimerUIEffects(isPlaying) {
   
   // CSS dims the surrounding chrome while a focus session runs
   document.documentElement.classList.toggle('timer-is-running', isPlaying);
-  const drawerBtn = document.getElementById('drawerFocusBtn');
-  if (drawerBtn) drawerBtn.textContent = isPlaying ? 'Mở màn Tập trung' : '▶ Bắt đầu phiên';
   document.documentElement.dataset.timerMode = timerMode;
   if (!isPlaying) document.title = 'ZenTab';
   updateFocusMeta();
@@ -2095,8 +2323,8 @@ function toggleTimer() {
   const btn2Icon = document.getElementById('focusTimerStart')?.querySelector('svg');
   
   const updateUIPlay = () => {
-    if (btn1Text) btn1Text.textContent = 'Tạm dừng';
-    if (btn2Text) btn2Text.textContent = 'Tạm dừng';
+    if (btn1Text) btn1Text.textContent = t('Tạm dừng');
+    if (btn2Text) btn2Text.textContent = t('Tạm dừng');
     const pauseIconSvg = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6" />`;
     if (btn1Icon) btn1Icon.innerHTML = pauseIconSvg;
     if (btn2Icon) btn2Icon.innerHTML = pauseIconSvg;
@@ -2104,8 +2332,8 @@ function toggleTimer() {
   };
   
   const updateUIPause = () => {
-    if (btn1Text) btn1Text.textContent = 'Bắt đầu';
-    if (btn2Text) btn2Text.textContent = 'Bắt đầu';
+    if (btn1Text) btn1Text.textContent = t('Bắt đầu');
+    if (btn2Text) btn2Text.textContent = t('Bắt đầu');
     const playIconSvg = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />`;
     if (btn1Icon) btn1Icon.innerHTML = playIconSvg;
     if (btn2Icon) btn2Icon.innerHTML = playIconSvg;
@@ -2136,6 +2364,7 @@ function toggleTimer() {
         
         timerChime.play().catch(e => console.log('Audio play failed', e));
         
+        if (timerMode === 'pomodoro') window.ZenLotus?.celebrate();
         timeLeft = getModeDuration(timerMode);
         updateTimerDisplay();
         onTimerComplete(timerMode);
@@ -2162,8 +2391,8 @@ function resetTimerUI() {
   const btn2Text = document.getElementById('focusTimerStart')?.querySelector('span');
   const btn2Icon = document.getElementById('focusTimerStart')?.querySelector('svg');
   
-  if (btn1Text) btn1Text.textContent = 'Bắt đầu';
-  if (btn2Text) btn2Text.textContent = 'Bắt đầu';
+  if (btn1Text) btn1Text.textContent = t('Bắt đầu');
+  if (btn2Text) btn2Text.textContent = t('Bắt đầu');
   const playIconSvg = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />`;
   if (btn1Icon) btn1Icon.innerHTML = playIconSvg;
   if (btn2Icon) btn2Icon.innerHTML = playIconSvg;
@@ -2177,11 +2406,6 @@ updateTimerDisplay(); // first paint: the reset button starts out disabled
 chrome.storage.sync.get('timerDurations', ({ timerDurations: saved }) => { if (saved) applyTimerDurations(saved); });
 
 // Drawer launcher: start a session (or return to the running one) in the Focus view
-document.getElementById('drawerFocusBtn')?.addEventListener('click', () => {
-  document.getElementById('closeRightDrawerBtn')?.click();
-  if (isTimerRunning) switchTab('focus');
-  else startFocusSession();
-});
 
 // ---- Quotes Carousel & Audio Player ----
 let currentQuoteId = null;
@@ -2264,7 +2488,7 @@ function syncQuoteActions() {
   const on = ZenQuotes.isFav(currentQuoteId);
   quoteFavBtn.classList.toggle('active', on);
   quoteFavBtn.setAttribute('aria-pressed', on);
-  quoteFavBtn.title = on ? 'Đã giữ lại · bấm để bỏ' : 'Giữ lại câu này';
+  quoteFavBtn.title = on ? t('Đã giữ lại · bấm để bỏ') : t('Giữ lại câu này');
 }
 if (quoteFavBtn) quoteFavBtn.addEventListener('click', () => { ZenQuotes.toggleFav(currentQuoteId); syncQuoteActions(); });
 if (quoteHideBtn) quoteHideBtn.addEventListener('click', () => {
@@ -2278,25 +2502,8 @@ showChosenQuote();
 
 if (playBtn) {
   playBtn.addEventListener('click', () => {
-    const playIcon = document.getElementById('playIcon');
-    if (!ambientPlayer.isPlaying()) {
-      ambientPlayer.play().then(() => {
-        if (playIcon) {
-          playIcon.innerHTML = `
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6" />
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          `;
-        }
-      }).catch(e => console.warn("Audio play blocked", e));
-    } else {
-      ambientPlayer.pause();
-      if (playIcon) {
-        playIcon.innerHTML = `
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        `;
-      }
-    }
+    if (ambientPlayer.isPlaying()) ambientPlayer.pause();
+    else ambientPlayer.play().catch(e => console.warn("Audio play blocked", e));
   });
 }
 
@@ -2318,6 +2525,26 @@ function initSPA() {
     });
   });
   
+  // Alt+1…6 (⌥ on a Mac) opens the sidebar's pages in order; never mid-sentence or in a dialog
+  const pages = [...document.querySelectorAll('.nav-item[data-tab]')];
+  const mod = /Mac/.test(navigator.platform) ? '⌥' : 'Alt ';
+  pages.forEach((btn, i) => {
+    btn.querySelector('kbd').textContent = mod + (i + 1);
+    btn.setAttribute('aria-keyshortcuts', `Alt+${i + 1}`);
+  });
+  document.addEventListener('keydown', e => {
+    if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const page = pages[/^Digit[1-9]$/.test(e.code) ? e.code.slice(5) - 1 : -1];
+    if (!page) return;
+    // Home puts the cursor in the intention line; an empty field isn't typing yet
+    const field = e.target.closest?.('input, textarea, select, [contenteditable="true"]');
+    if (field && (field.value ?? field.textContent)) return;
+    if ([...document.querySelectorAll('.modal-overlay')].some(m => m.style.display !== 'none')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation(); // the Focus view has its own plain 1–3
+    switchTab(page.dataset.tab);
+  }, true);
+
   // Load saved active tab on load
   chrome.storage.local.get('activeTab', (data) => {
     const savedTab = data.activeTab || 'home';
@@ -2328,11 +2555,10 @@ function initSPA() {
 function switchTab(tab) {
   // Update nav item active states
   document.querySelectorAll('.nav-item').forEach(item => {
-    if (item.dataset.tab === tab) {
-      item.classList.add('active');
-    } else {
-      item.classList.remove('active');
-    }
+    const on = item.dataset.tab === tab;
+    item.classList.toggle('active', on);
+    if (on) item.setAttribute('aria-current', 'page');
+    else item.removeAttribute('aria-current');
   });
   
   // Switch visible views
@@ -2360,7 +2586,8 @@ function switchTab(tab) {
   if (tab === 'focus') {
     initFocusView();
   } else if (tab === 'tasks') {
-    initKanbanView();
+    renderTaskPage();
+    if (!tasks.length) document.getElementById('tkInput').focus();
   } else if (tab === 'ai') {
     initAiView();
   } else if (tab === 'stats') {
@@ -2378,13 +2605,14 @@ function renderFocusHoangDao() {
     el.hidden = !birth;
     if (!birth) return;
     const { now, next, hours } = hoangDaoNow(new Date());
-    el.title = 'Giờ hoàng đạo hôm nay: ' + hours.map(h => `${h.name} ${h.range}`).join(', ');
+    el.title = t('Giờ hoàng đạo hôm nay: {list}', { list: hours.map(h => `${t(h.name)} ${h.range}`).join(', ') });
     el.innerHTML = now
-      ? `<span class="hd-dot" aria-hidden="true"></span>Giờ hoàng đạo <b>${now.name}</b> · đến ${now.range.split('–')[1]}`
-      : `Hoàng đạo tiếp theo: <b>${next.name}</b> ${next.range}`;
+      ? '<span class="hd-dot" aria-hidden="true"></span>' + t('Giờ hoàng đạo <b>{name}</b> · đến {end}', { name: now.name, end: now.range.split('–')[1] })
+      : t('Hoàng đạo tiếp theo: <b>{name}</b> {range}', { name: next.name, range: next.range });
   });
 }
-setInterval(() => { if (document.getElementById('view-focus')?.classList.contains('active')) renderFocusHoangDao(); }, 60000);
+setInterval(() => { if (!document.hidden && document.getElementById('view-focus')?.classList.contains('active')) renderFocusHoangDao(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && document.getElementById('view-focus')?.classList.contains('active')) renderFocusHoangDao(); });
 
 function initFocusView() {
   renderFocusHoangDao();
@@ -2399,8 +2627,8 @@ function initFocusView() {
   const dateEl = document.getElementById('focusDate');
   if (clockEl && dateEl) {
     const now = new Date();
-    clockEl.textContent = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false });
-    dateEl.textContent = now.toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    clockEl.textContent = now.toLocaleTimeString(ZenI18n.locale, { hour: '2-digit', minute: '2-digit', hour12: false });
+    dateEl.textContent = now.toLocaleDateString(ZenI18n.locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   }
 }
 
@@ -2462,9 +2690,9 @@ function getIdeasWith(syncKeys, cb) {
 // Starter habits shown until the user saves their own list
 function defaultHabits(todayStr) {
   return [
-    { text: 'Thiền định (10 phút)', done: false, date: todayStr },
-    { text: 'Uống đủ nước', done: false, date: todayStr },
-    { text: 'Đọc sách (30 phút)', done: false, date: todayStr }
+    { text: t('Thiền định (10 phút)'), done: false, date: todayStr },
+    { text: t('Uống đủ nước'), done: false, date: todayStr },
+    { text: t('Đọc sách (30 phút)'), done: false, date: todayStr }
   ];
 }
 
@@ -2500,8 +2728,8 @@ function loadToolContent(tool) {
   if (!quickToolBody) return;
   
   if (tool === 'notes') {
-    quickToolTitle.textContent = 'Ghi chú';
-    quickToolBody.innerHTML = `<textarea id="notesArea" placeholder="Ghi chú nhanh ở đây... Tự động lưu sau mỗi thay đổi."></textarea>`;
+    quickToolTitle.textContent = t('Ghi chú');
+    quickToolBody.innerHTML = `<textarea id="notesArea" placeholder="${t('Ghi chú nhanh ở đây... Tự động lưu sau mỗi thay đổi.')}"></textarea>`;
     
     const notesArea = document.getElementById('notesArea');
     chrome.storage.sync.get('quickNotes', (data) => {
@@ -2516,10 +2744,10 @@ function loadToolContent(tool) {
     window.addEventListener('pagehide', () => { if (notesTimer) saveNotes(); });
     
   } else if (tool === 'ideas') {
-    quickToolTitle.textContent = 'Ý tưởng';
+    quickToolTitle.textContent = t('Ý tưởng');
     quickToolBody.innerHTML = `
       <div class="tool-input-row">
-        <input type="text" id="ideaInput" placeholder="Thêm ý tưởng mới..." autocomplete="off">
+        <input type="text" id="ideaInput" placeholder="${t('Thêm ý tưởng mới...')}" autocomplete="off">
         <button id="ideaAddBtn" class="tool-add-btn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
@@ -2561,16 +2789,16 @@ function loadToolContent(tool) {
         if (!listEl) return;
         
         if (upgradedIdeas.length === 0) {
-          listEl.innerHTML = '<div class="task-empty">Chưa có ý tưởng nào.</div>';
+          listEl.innerHTML = `<div class="task-empty">${t('Chưa có ý tưởng nào.')}</div>`;
           return;
         }
         
         listEl.innerHTML = upgradedIdeas.map((idea, i) => `
-          <div class="tool-item" style="${mindmapOn ? 'cursor:pointer;' : ''}display:flex;justify-content:space-between;align-items:center;" data-idx="${i}" ${mindmapOn ? 'title="Mở sơ đồ ý tưởng"' : ''}>
+          <div class="tool-item" style="${mindmapOn ? 'cursor:pointer;' : ''}display:flex;justify-content:space-between;align-items:center;" data-idx="${i}" ${mindmapOn ? `title="${t('Mở sơ đồ ý tưởng')}"` : ''}>
             <div class="tool-item-left" style="flex:1;overflow:hidden;">
               <span class="tool-item-text" style="font-weight:400;">💡 ${escapeHtml(idea.text)}</span>
             </div>
-            ${mindmapOn ? '<span class="idea-open-hint" aria-hidden="true">Sơ đồ ›</span>' : ''}
+            ${mindmapOn ? `<span class="idea-open-hint" aria-hidden="true">${t('Sơ đồ ›')}</span>` : ''}
             <button class="tool-del-btn" data-idx="${i}" style="pointer-events:auto;">✕</button>
           </div>
         `).join('');
@@ -2623,10 +2851,10 @@ function loadToolContent(tool) {
     renderIdeas();
     
   } else if (tool === 'habits') {
-    quickToolTitle.textContent = 'Thói quen';
+    quickToolTitle.textContent = t('Thói quen');
     quickToolBody.innerHTML = `
       <div class="tool-input-row">
-        <input type="text" id="habitInput" placeholder="Thêm thói quen..." autocomplete="off">
+        <input type="text" id="habitInput" placeholder="${t('Thêm thói quen...')}" autocomplete="off">
         <button id="habitAddBtn" class="tool-add-btn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
@@ -2711,271 +2939,83 @@ function loadToolContent(tool) {
 }
 
 // ---------------- VIEW 3: KANBAN BOARD CONTROLLER ----------------
-function initKanbanView() {
-  renderKanban();
-  setupKanbanInputs();
-}
-
-function renderKanban() {
-  const todoContainer = document.getElementById('kanbanTodoContainer');
-  const progressContainer = document.getElementById('kanbanProgressContainer');
-  const completedContainer = document.getElementById('kanbanCompletedContainer');
-  
-  if (!todoContainer || !progressContainer || !completedContainer) return;
-  
-  todoContainer.innerHTML = '';
-  progressContainer.innerHTML = '';
-  completedContainer.innerHTML = '';
-  
-  let todoCount = 0;
-  let progressCount = 0;
-  let completedCount = 0;
-  
-  tasks.forEach((t, i) => {
-    const status = t.status || (t.done ? 'completed' : 'todo');
-    
-    const card = document.createElement('div');
-    card.className = 'kanban-card';
-    card.draggable = true;
-    card.dataset.idx = i;
-    
-    const showLeft = status !== 'todo';
-    const showRight = status !== 'completed';
-    
-    card.innerHTML = `
-      <span class="kanban-card-text">${escapeHtml(t.text)}</span>
-      <div class="kanban-card-footer">
-        <div class="kanban-card-actions">
-          ${status !== 'completed' ? `<button class="kanban-focus-btn" data-idx="${i}" title="Tập trung vào việc này"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Tập trung</button>` : ''}
-          ${showLeft ? `<button class="kanban-action-btn move-left" data-idx="${i}" title="${status === 'completed' ? 'Chuyển về Đang làm' : 'Chuyển về Cần làm'}" aria-label="${status === 'completed' ? 'Chuyển về Đang làm' : 'Chuyển về Cần làm'}">←</button>` : ''}
-          ${showRight ? `<button class="kanban-action-btn move-right" data-idx="${i}" title="${status === 'todo' ? 'Chuyển sang Đang làm' : 'Chuyển sang Đã xong'}" aria-label="${status === 'todo' ? 'Chuyển sang Đang làm' : 'Chuyển sang Đã xong'}">→</button>` : ''}
-          <button class="kanban-action-btn del" data-idx="${i}" title="Xoá việc này" aria-label="Xoá việc này">✕</button>
-        </div>
-      </div>
-    `;
-    
-    card.addEventListener('dragstart', (e) => {
-      e.dataTransfer.setData('text/plain', i);
-      card.classList.add('dragging');
-    });
-    
-    card.addEventListener('dragend', () => {
-      card.classList.remove('dragging');
-    });
-    
-    if (status === 'todo') {
-      todoContainer.appendChild(card);
-      todoCount++;
-    } else if (status === 'progress') {
-      progressContainer.appendChild(card);
-      progressCount++;
-    } else if (status === 'completed') {
-      completedContainer.appendChild(card);
-      completedCount++;
-    }
-  });
-  
-  const todoCountEl = document.getElementById('kanbanTodoCount');
-  const progressCountEl = document.getElementById('kanbanProgressCount');
-  const completedCountEl = document.getElementById('kanbanCompletedCount');
-  if (todoCountEl) todoCountEl.textContent = todoCount;
-  if (progressCountEl) progressCountEl.textContent = progressCount;
-  if (completedCountEl) completedCountEl.textContent = completedCount;
-  
-  document.querySelectorAll('.kanban-focus-btn').forEach(btn => {
-    btn.onclick = () => {
-      const t = tasks[parseInt(btn.dataset.idx)];
-      t.status = 'progress';
-      t.done = false;
-      saveTasks();
-      renderTasks();
-      renderKanban();
-      startFocusOnTask(t.text);
-    };
-  });
-
-  document.querySelectorAll('.kanban-action-btn.del').forEach(btn => {
-    btn.onclick = () => {
-      deleteTaskWithUndo(parseInt(btn.dataset.idx));
-    };
-  });
-  
-  document.querySelectorAll('.kanban-action-btn.move-left').forEach(btn => {
-    btn.onclick = () => {
-      const idx = parseInt(btn.dataset.idx);
-      const currentStatus = tasks[idx].status || (tasks[idx].done ? 'completed' : 'todo');
-      let nextStatus = 'todo';
-      if (currentStatus === 'completed') nextStatus = 'progress';
-      
-      tasks[idx].status = nextStatus;
-      tasks[idx].done = (nextStatus === 'completed');
-      saveTasks();
-      renderTasks();
-      renderKanban();
-    };
-  });
-  
-  document.querySelectorAll('.kanban-action-btn.move-right').forEach(btn => {
-    btn.onclick = () => {
-      const idx = parseInt(btn.dataset.idx);
-      const currentStatus = tasks[idx].status || (tasks[idx].done ? 'completed' : 'todo');
-      let nextStatus = 'completed';
-      if (currentStatus === 'todo') nextStatus = 'progress';
-      
-      tasks[idx].status = nextStatus;
-      tasks[idx].done = (nextStatus === 'completed');
-      saveTasks();
-      renderTasks();
-      renderKanban();
-    };
-  });
-  
-  [
-    { el: todoContainer, status: 'todo' },
-    { el: progressContainer, status: 'progress' },
-    { el: completedContainer, status: 'completed' }
-  ].forEach(dest => {
-    dest.el.addEventListener('dragover', (e) => {
-      e.preventDefault();
-    });
-    
-    dest.el.addEventListener('drop', (e) => {
-      e.preventDefault();
-      const idxStr = e.dataTransfer.getData('text/plain');
-      if (idxStr === '') return;
-      const idx = parseInt(idxStr);
-      
-      tasks[idx].status = dest.status;
-      tasks[idx].done = (dest.status === 'completed');
-      
-      saveTasks();
-      renderTasks();
-      renderKanban();
-    });
-  });
-}
-
-function setupKanbanInputs() {
-  const todoInput = document.getElementById('kanbanTodoInput');
-  
-  const setupInput = (inputEl, status) => {
-    if (!inputEl) return;
-    
-    const newEl = inputEl.cloneNode(true);
-    inputEl.parentNode.replaceChild(newEl, inputEl);
-    
-    const addKanbanTask = () => {
-      const text = newEl.value.trim();
-      if (!text) return;
-      
-      const now = new Date();
-      const timeVal = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      const categories = ['Công việc', 'Phát triển bản thân'];
-      const category = categories[tasks.length % 2];
-      
-      tasks.push({
-        text,
-        done: status === 'completed',
-        status,
-        createdAt: Date.now(),
-        category,
-        time: timeVal
-      });
-      
-      saveTasks();
-      renderTasks();
-      renderKanban();
-      newEl.value = '';
-    };
-    
-    newEl.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') addKanbanTask();
-    });
-    
-    const parentColumn = newEl.closest('.kanban-column');
-    const addBtn = parentColumn?.querySelector('.kanban-add-btn');
-    if (addBtn) {
-      addBtn.onclick = addKanbanTask;
-    }
+function renderTaskPage() {
+  const now = tasks.filter(x => x.status === 'progress'), todo = tasks.filter(x => x.status === 'todo'), done = tasks.filter(x => x.done);
+  const fill = (id, list) => {
+    const el = document.getElementById(id);
+    el.replaceChildren(...list.map(task => { const row = taskRow(task); row.draggable = !task.done; return row; }));
+    el.hidden = !list.length;
   };
-  
-  setupInput(todoInput, 'todo');
+  fill('tkNow', now);
+  fill('tkTodo', todo);
+  fill('tkDone', done);
+  const left = now.length + todo.length;
+  document.getElementById('tkSub').textContent = left ? t('Còn {n} việc', { n: left }) : done.length ? t('Xong hết rồi, tuyệt!') : t('Hôm nay còn trống');
+  document.getElementById('tkEmpty').hidden = !!tasks.length;
+  document.getElementById('tkDoneBox').hidden = !done.length;
+  document.getElementById('tkDoneLabel').textContent = t('Đã xong {n} việc', { n: done.length });
+}
+
+function setupTaskPage() {
+  const page = document.getElementById('tkSheet');
+  const input = document.getElementById('tkInput');
+  bindTaskList(page);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { addTask(input.value); input.value = ''; }
+  });
+  document.getElementById('tkClear').addEventListener('click', () => {
+    const ids = tasks.filter(x => x.done).map(x => x.id);
+    removeTasks(ids, t('Đã dọn {n} việc đã xong', { n: ids.length }));
+  });
+
+  // Drag a row to set its place; a line shows where it will land
+  let dragged = null;
+  const mark = (row, after) => {
+    page.querySelectorAll('.drop-before, .drop-after').forEach(r => r.classList.remove('drop-before', 'drop-after'));
+    if (row) row.classList.add(after ? 'drop-after' : 'drop-before');
+  };
+  const target = e => {
+    const row = e.target.closest('.tk-row:not(.is-done)');
+    if (!dragged || !row) return null;
+    const box = row.getBoundingClientRect();
+    return { row, after: e.clientY > box.top + box.height / 2 };
+  };
+  page.addEventListener('dragstart', e => {
+    const row = e.target.closest?.('.tk-row');
+    if (!row) return;
+    dragged = row.dataset.id;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', row.querySelector('.tk-name').textContent);
+    row.classList.add('is-dragging');
+  });
+  page.addEventListener('dragover', e => {
+    const to = target(e);
+    mark(to && to.row.dataset.id !== dragged ? to.row : null, to && to.after);
+    if (to) e.preventDefault();
+  });
+  page.addEventListener('drop', e => {
+    const to = target(e);
+    if (!to) return;
+    e.preventDefault();
+    moveTask(dragged, to.row.dataset.id, to.after);
+  });
+  page.addEventListener('dragend', () => {
+    dragged = null;
+    mark(null);
+    page.querySelector('.is-dragging')?.classList.remove('is-dragging');
+  });
+  // The same from the keyboard: Alt + ↑ / ↓ on a row
+  page.addEventListener('keydown', e => {
+    if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || e.target.matches('input')) return;
+    const row = e.target.closest('.tk-row:not(.is-done)');
+    const next = row && (e.key === 'ArrowUp' ? row.previousElementSibling : row.nextElementSibling);
+    if (!next) return;
+    e.preventDefault();
+    moveTask(row.dataset.id, next.dataset.id, e.key === 'ArrowDown');
+  });
 }
 
 // ---------------- VIEW 4: AI MENTOR CONTROLLER ----------------
-function initAiView() {
-  const contextBody = document.getElementById('aiContextInfo');
-  if (contextBody) {
-    const zodiacSource = document.getElementById('zodiacInfo');
-    const astroDateTitle = document.getElementById('astroDateTitle');
-    const astroDateSub = document.getElementById('astroDateSub');
-    const tuviInfo = document.getElementById('tuviInfo');
-    
-    let html = '';
-    
-    html += `<div class="context-section">
-      <div class="context-section-title">Ngày hiện tại</div>
-      <div style="font-weight:500;font-size:13px">${astroDateTitle ? astroDateTitle.textContent : 'Bính Tý'}</div>
-      <div style="font-size:11px;color:var(--text-muted);margin-top:2px">${astroDateSub ? astroDateSub.textContent : ''}</div>
-    </div>`;
-    
-    if (zodiacSource && zodiacSource.innerHTML.trim() !== '') {
-      html += `<div class="context-section">
-        <div class="context-section-title">Bản mệnh chiêm tinh</div>
-        <div class="context-astro-content" style="font-size:11px;display:flex;flex-direction:column;gap:6px;color:var(--text-dim)">
-          ${zodiacSource.innerHTML}
-        </div>
-      </div>`;
-    }
-
-    if (tuviInfo && tuviInfo.innerHTML.trim() !== '') {
-      html += `<div class="context-section">
-        <div class="context-section-title">Cung mệnh & lá số</div>
-        <div class="context-astro-content" style="font-size:11px;display:flex;flex-direction:column;gap:6px;color:var(--text-dim)">
-          ${tuviInfo.innerHTML}
-        </div>
-      </div>`;
-    }
-    
-    const todoTasks = tasks.filter(t => !t.done);
-    const completedTasks = tasks.filter(t => t.done);
-    html += `<div class="context-section">
-      <div class="context-section-title">Nhiệm vụ hôm nay</div>
-      <div style="font-size:11px;display:flex;flex-direction:column;gap:6px">
-        <div style="font-weight:400;margin-bottom:2px">Cần làm (${todoTasks.length}):</div>
-        ${todoTasks.length === 0 ? '<div style="font-style:italic;color:var(--text-muted)">Không có việc chưa hoàn thành.</div>' : 
-          todoTasks.map((t, idx) => `
-            <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.02);padding:4px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04)">
-              <span style="flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;" title="${escapeHtml(t.text)}">${escapeHtml(t.text)}</span>
-              <button class="task-astro-btn" data-task="${escapeHtml(t.text)}" title="Tư vấn Giờ Hoàng Đạo">☯</button>
-            </div>
-          `).join('')
-        }
-        <div style="margin-top:4px;color:var(--text-muted)">Đã xong: <strong style="color:var(--text)">${completedTasks.length}</strong></div>
-      </div>
-    </div>`;
-    
-    contextBody.innerHTML = html;
-    
-    // Bind listeners to task-astro-btn
-    setTimeout(() => {
-      const decomBtns = contextBody.querySelectorAll('.task-astro-btn');
-      decomBtns.forEach(btn => {
-        btn.onclick = () => {
-          const taskName = btn.dataset.task;
-          const prompt = `Dựa trên lá số Tử Vi của tôi và ngày hôm nay, hãy tư vấn chọn Giờ Hoàng Đạo cát lành nhất để thực hiện công việc này: "${taskName}". Hãy chỉ ra cách làm việc hanh thông theo chiêm tinh và tránh các hạn xấu.`;
-          sendUserMessage(prompt);
-        };
-      });
-    }, 100);
-  }
-  
-  refreshAiStatus();
-  loadAiChatHistory();
-  setupChatInputField();
-  initQuickActionChips();
-}
-
 function parseMarkdownToHtml(text) {
   if (!text) return '';
   let escaped = escapeHtml(text);
@@ -3013,215 +3053,177 @@ function parseMarkdownToHtml(text) {
   return finalHtml;
 }
 
-function initQuickActionChips() {
-  const chipsContainer = document.getElementById('chatQuickChips');
-  if (!chipsContainer) return;
-  
-  chrome.storage.sync.get('birth', ({ birth }) => {
+// The talk is kept in chatLog and drawn from it, so leaving the page while an answer is on
+// its way loses nothing: the answer is stored, and shown on return.
+const CHAT_KEEP = 30; // messages
+let chatLog = [], chatPending = false, chatError = null, mentorReady = false, mentorHasChart = false;
+
+async function initAiView() {
+  const [{ geminiKey, birth }, { aiChatHistory }] = await Promise.all([
+    chrome.storage.sync.get(['geminiKey', 'birth']), chrome.storage.local.get('aiChatHistory')
+  ]);
+  mentorReady = !!geminiKey;
+  mentorHasChart = !!birth;
+  if (!chatPending) chatLog = aiChatHistory || [];
+  renderMentor();
+}
+
+function renderMentor() {
+  const $ = id => document.getElementById(id);
+  const open = tasks.filter(x => !x.done).length;
+  // Only what it can really see
+  $('mentorSees').textContent = [
+    ...(mentorHasChart ? [$('astroDateTitle').textContent, $('nhPill').textContent] : []),
+    open ? t('Còn {n} việc', { n: open }) : t('Chưa có việc nào')
+  ].join(' · ');
+
+  const empty = !chatLog.length;
+  $('mentor').classList.toggle('is-empty', empty);
+  $('mentorHello').hidden = !empty;
+  $('mentorSetup').hidden = mentorReady;
+  $('mentorAsk').hidden = !mentorReady;
+  $('mentorIdeas').hidden = !mentorReady || !empty;
+  $('mentorNew').hidden = empty || chatPending;
+  $('mentorSend').disabled = chatPending;
+
+  const thread = $('mentorThread');
+  thread.hidden = empty;
+  const bubbles = chatLog.map(({ role, text }) => {
+    const el = document.createElement('div');
+    el.className = `mentor-msg ${role === 'user' ? 'is-mine' : 'is-ai'}`;
+    el.dataset.noI18n = '';
+    if (role === 'user') el.textContent = text;
+    else el.innerHTML = parseMarkdownToHtml(text);
+    return el;
+  });
+  if (chatPending) {
+    const el = document.createElement('div');
+    el.className = 'mentor-msg is-ai is-waiting';
+    el.setAttribute('aria-label', t('Đang suy nghĩ...'));
+    el.innerHTML = '<span class="dot-typing"><span></span><span></span><span></span></span>';
+    bubbles.push(el);
+  } else if (mentorReady && chatLog.at(-1)?.role === 'user') {
+    const el = document.createElement('div');
+    el.className = 'mentor-msg is-ai is-error';
+    el.textContent = chatError?.message || t('Câu này chưa được trả lời.');
+    const again = document.createElement('button');
+    again.type = 'button';
+    again.className = 'mentor-key';
+    again.textContent = chatError?.badKey ? t('Kiểm tra API key') : t('Thử lại');
+    again.onclick = chatError?.badKey ? () => { chatError = null; renderMentor(); openSettingsAt('geminiKey'); } : answerChat;
+    el.append(again);
+    bubbles.push(el);
+  }
+  thread.replaceChildren(...bubbles);
+  // A long answer is read from its first line, so stop there and not at its end
+  const last = thread.lastElementChild;
+  if (last) thread.scrollTop = Math.min(thread.scrollHeight, last.offsetTop - thread.offsetTop - 60);
+  renderMentorIdeas();
+}
+
+function renderMentorIdeas() {
+  const n = timerDurations.pomodoro;
   // Work first; the astrology prompt only appears once there is a chart to read
-  const chipsData = [
-    { text: 'Dựa trên danh sách nhiệm vụ của tôi, hãy sắp xếp thứ tự ưu tiên cho hôm nay và chia thành các phiên Pomodoro ' + timerDurations.pomodoro + ' phút.', label: '🗂 Lên kế hoạch hôm nay' },
-    { text: 'Việc nào trong danh sách của tôi đang lớn hoặc khó bắt đầu nhất? Hãy chia nó thành các bước nhỏ, mỗi bước làm được trong một phiên ' + timerDurations.pomodoro + ' phút.', label: '✂️ Chia nhỏ việc khó' },
-    { text: 'Nếu hôm nay tôi chỉ làm được một việc, đó nên là việc gì và vì sao?', label: '🎯 Việc quan trọng nhất' },
-    birth
-      ? { text: 'Theo lá số của tôi, hôm nay cát hung thế nào và giờ nào hợp để làm việc cần tập trung cao?', label: '🔮 Cát hung hôm nay' }
-      : { text: 'Tôi đang trì hoãn và khó tập trung. Gợi ý cho tôi một cách bắt đầu ngay trong 2 phút.', label: '🌱 Vượt trì hoãn' }
+  const ideas = [
+    [t('Lên kế hoạch hôm nay'), t('Dựa trên danh sách nhiệm vụ của tôi, hãy sắp xếp thứ tự ưu tiên cho hôm nay và chia thành các phiên Pomodoro {n} phút.', { n })],
+    [t('Chia nhỏ việc khó'), t('Việc nào trong danh sách của tôi đang lớn hoặc khó bắt đầu nhất? Hãy chia nó thành các bước nhỏ, mỗi bước làm được trong một phiên {n} phút.', { n })],
+    [t('Chọn việc quan trọng nhất'), t('Nếu hôm nay tôi chỉ làm được một việc, đó nên là việc gì và vì sao?')],
+    mentorHasChart
+      ? [t('Xem giờ tốt hôm nay'), t('Theo lá số của tôi, hôm nay cát hung thế nào và giờ nào hợp để làm việc cần tập trung cao?')]
+      : [t('Vượt trì hoãn'), t('Tôi đang trì hoãn và khó tập trung. Gợi ý cho tôi một cách bắt đầu ngay trong 2 phút.')]
   ];
-  
-  chipsContainer.innerHTML = chipsData.map(chip => `
-    <div class="quick-chip" data-prompt="${escapeHtml(chip.text)}">
-      ${chip.label}
-    </div>
-  `).join('');
-  
-  chipsContainer.querySelectorAll('.quick-chip').forEach(chipEl => {
-    chipEl.onclick = () => {
-      // Without a key there is nobody to answer: go straight to where the key goes
-      if (document.querySelector('.ai-chat-board')?.classList.contains('needs-key')) return openSettingsAt('geminiKey');
-      sendUserMessage(chipEl.dataset.prompt);
+  document.getElementById('mentorIdeas').replaceChildren(...ideas.map(([label, prompt]) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = label;
+    btn.onclick = () => sendUserMessage(prompt);
+    return btn;
+  }));
+}
+
+function saveChat() {
+  chatLog = chatLog.slice(-CHAT_KEEP);
+  return chrome.storage.local.set({ aiChatHistory: chatLog }).catch(e => console.warn('ZenTab: chat not saved,', e.message));
+}
+
+function sendUserMessage(text) {
+  text = text.trim();
+  if (!text || chatPending || !mentorReady) return false;
+  chatLog.push({ role: 'user', text });
+  saveChat();
+  answerChat();
+  return true;
+}
+
+// Answer the last question in the log
+async function answerChat() {
+  chatPending = true;
+  chatError = null;
+  renderMentor();
+  try {
+    chatLog.push({ role: 'model', text: await askGemini(chatLog) });
+    await saveChat();
+  } catch (e) {
+    console.warn('ZenTab: AI Mentor,', e.message);
+    chatError = {
+      badKey: [400, 401, 403].includes(e.status),
+      message: [400, 401, 403].includes(e.status) ? t('Gemini không nhận API key này.')
+        : e.status === 429 ? t('Đã hết lượt hỏi miễn phí lúc này. Chờ một chút rồi thử lại nhé.')
+        : !e.status && !navigator.onLine ? t('Bạn đang ngoại tuyến.')
+        : t('Chưa kết nối được với Gemini.')
     };
-  });
-  });
+  }
+  chatPending = false;
+  renderMentor();
 }
 
-// Status + greeting only claim what the mentor actually has access to
-function refreshAiStatus() {
-  const statusEl = document.querySelector('.ai-status');
-  if (!statusEl) return;
-  chrome.storage.sync.get('geminiKey', (data) => {
-    const ready = !!data.geminiKey;
-    statusEl.textContent = ready ? 'Sẵn sàng' : 'Chưa kết nối';
-    statusEl.classList.toggle('offline', !ready);
-    document.querySelector('.ai-chat-board')?.classList.toggle('needs-key', !ready);
-    const field = document.getElementById('chatInputField');
-    if (field) field.placeholder = ready ? 'Hỏi AI Mentor về công việc hôm nay...' : 'Thêm API key để bắt đầu trò chuyện…';
-  });
+async function askGemini(log) {
+  const { geminiKey } = await chrome.storage.sync.get('geminiKey');
+  const contents = [
+    { role: 'user', parts: [{ text: buildAiPromptContext() }] },
+    { role: 'model', parts: [{ text: 'Đã hiểu bối cảnh và danh sách công việc. Sẵn sàng hỗ trợ bạn.' }] },
+    ...log.map(({ role, text }) => ({ role: role === 'user' ? 'user' : 'model', parts: [{ text }] }))
+  ];
+  let res;
+  for (const model of await getGeminiModels(geminiKey)) {
+    res = await fetch(`${GEMINI_API}/models/${model}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': geminiKey },
+      body: JSON.stringify({ contents, generationConfig: { temperature: 0.7, maxOutputTokens: 4096 } })
+    });
+    if (res.status !== 404) break; // only a missing model is worth trying the next one
+    forgetGeminiModels();
+  }
+  if (!res?.ok) throw Object.assign(new Error(`Gemini ${res?.status || 'no model'}`), { status: res?.status });
+  const parts = (await res.json()).candidates?.[0]?.content?.parts || [];
+  const reply = parts.filter(p => !p.thought).map(p => p.text || '').join('').trim();
+  if (!reply) throw new Error('Empty answer');
+  return reply;
 }
 
-function renderAiGreeting(thread) {
-  chrome.storage.sync.get(['geminiKey', 'birth'], (data) => {
-    const bubble = document.createElement('div');
-    bubble.className = 'chat-bubble ai';
-    if (!data.geminiKey) {
-      bubble.innerHTML = parseMarkdownToHtml('Xin chào! Để trò chuyện, AI Mentor cần một **Gemini API key** (miễn phí, lấy trong 1 phút).') +
-        '<button type="button" class="glass-btn ai-setup-btn">Thêm API key</button>';
-      bubble.querySelector('.ai-setup-btn').onclick = () => openSettingsAt('geminiKey');
-    } else {
-      const sources = data.birth ? 'danh sách nhiệm vụ hôm nay và lá số Tử Vi của bạn' : 'danh sách nhiệm vụ hôm nay của bạn';
-      bubble.innerHTML = parseMarkdownToHtml(`Xin chào! Tôi là **AI Mentor**. Tôi có thể xem ${sources} để giúp bạn lên kế hoạch và giữ tập trung. Bạn cần gì nào?`);
-    }
-    thread.innerHTML = '';
-    thread.appendChild(bubble);
+(function setupMentor() {
+  const input = document.getElementById('mentorInput');
+  const send = () => { if (sendUserMessage(input.value)) input.value = ''; };
+  document.getElementById('mentorAsk').addEventListener('submit', e => { e.preventDefault(); send(); });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
   });
-}
-
-function loadAiChatHistory() {
-  const thread = document.getElementById('chatMessagesThread');
-  if (!thread) return;
-  
-  chrome.storage.local.get('aiChatHistory', (data) => {
-    const history = data.aiChatHistory || [];
-    if (history.length === 0) {
-      renderAiGreeting(thread);
-      return;
-    }
-    
-    thread.innerHTML = history.map(msg => `
-      <div class="chat-bubble ${msg.role === 'user' ? 'user' : 'ai'}">${msg.role === 'user' ? escapeHtml(msg.text) : parseMarkdownToHtml(msg.text)}</div>
-    `).join('');
-    
-    thread.scrollTop = thread.scrollHeight;
+  document.getElementById('mentorKey').addEventListener('click', () => openSettingsAt('geminiKey'));
+  document.getElementById('mentorNew').addEventListener('click', () => {
+    const before = chatLog;
+    const show = log => { chatLog = log; chatError = null; saveChat(); renderMentor(); };
+    show([]);
+    input.focus();
+    // Anything said since stays, after what is brought back
+    zenToast(t('Đã xoá cuộc trò chuyện cũ'), { actionLabel: t('Hoàn tác'), onAction: () => { if (!chatPending) show([...before, ...chatLog]); } });
   });
-}
-
-function setupChatInputField() {
-  const inputEl = document.getElementById('chatInputField');
-  const sendBtn = document.getElementById('chatSendBtn');
-  
-  if (!inputEl || !sendBtn) return;
-  
-  const newInput = inputEl.cloneNode(true);
-  inputEl.parentNode.replaceChild(newInput, inputEl);
-  
-  const handleSend = () => {
-    const text = newInput.value.trim();
-    if (!text) return;
-    
-    sendUserMessage(text);
-    newInput.value = '';
-  };
-  
-  newInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') handleSend();
-  });
-  
-  sendBtn.onclick = handleSend;
-}
-
-async function sendUserMessage(text) {
-  const thread = document.getElementById('chatMessagesThread');
-  if (!thread) return;
-  
-  const userBubble = document.createElement('div');
-  userBubble.className = 'chat-bubble user';
-  userBubble.textContent = text;
-  thread.appendChild(userBubble);
-  thread.scrollTop = thread.scrollHeight;
-  
-  const loadingId = 'ai-loading-' + Date.now();
-  const loadingBubble = document.createElement('div');
-  loadingBubble.className = 'chat-bubble ai loading';
-  loadingBubble.id = loadingId;
-  loadingBubble.innerHTML = `Đang suy nghĩ... <div class="dot-typing"><span></span><span></span><span></span></div>`;
-  thread.appendChild(loadingBubble);
-  thread.scrollTop = thread.scrollHeight;
-  
-  saveChatBubble('user', text);
-  
-  chrome.storage.sync.get('geminiKey', async (data) => {
-    const apiKey = data.geminiKey;
-    const loadingEl = document.getElementById(loadingId);
-    
-    if (!apiKey) {
-      if (loadingEl) {
-        loadingEl.className = 'chat-bubble ai';
-        loadingEl.innerHTML = parseMarkdownToHtml('Cần **Gemini API key** để trả lời. Thêm key trong Cài đặt rồi gửi lại câu hỏi nhé.') +
-          '<button type="button" class="glass-btn ai-setup-btn">Thêm API key</button>';
-        loadingEl.querySelector('.ai-setup-btn').onclick = () => openSettingsAt('geminiKey');
-      }
-      return;
-    }
-    
-    try {
-      const chatHistory = await getRecentChatHistory();
-      
-      // Prevent race condition: ensure the current user message is always present in the history payload
-      if (chatHistory.length === 0 || chatHistory[chatHistory.length - 1].text !== text) {
-        chatHistory.push({ role: 'user', text: text });
-      }
-
-      const promptContext = buildAiPromptContext();
-      
-      const contents = [];
-      contents.push({ role: 'user', parts: [{ text: promptContext }] });
-      contents.push({ role: 'model', parts: [{ text: 'Đã hiểu bối cảnh lá số và danh sách công việc. Sẵn sàng hỗ trợ gia chủ hành sự.' }] });
-      
-      chatHistory.forEach(msg => {
-        contents.push({
-          role: msg.role === 'user' ? 'user' : 'model',
-          parts: [{ text: msg.text }]
-        });
-      });
-      
-      let res = null;
-      for (const model of await getGeminiModels(apiKey)) {
-        res = await fetch(`${GEMINI_API}/models/${model}:generateContent`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-          body: JSON.stringify({
-            contents,
-            generationConfig: { temperature: 0.7, maxOutputTokens: 4096 }
-          })
-        });
-        if (res.ok) break;
-        if (res.status === 404) forgetGeminiModels();
-        else break; // only a missing model is worth trying the next one
-      }
-      
-      if (!res || !res.ok) {
-        throw new Error(`API error: ${res ? res.status : 'no model'}`);
-      }
-      
-      const resData = await res.json();
-      const reply = resData?.candidates?.[0]?.content?.parts?.[0]?.text || 'Tôi chưa hội tụ đủ tinh tú để trả lời lúc này, bạn vui lòng hỏi lại nhé.';
-      
-      if (loadingEl) {
-        loadingEl.parentNode.removeChild(loadingEl);
-      }
-      
-      const aiBubble = document.createElement('div');
-      aiBubble.className = 'chat-bubble ai';
-      aiBubble.innerHTML = parseMarkdownToHtml(reply);
-      thread.appendChild(aiBubble);
-      thread.scrollTop = thread.scrollHeight;
-      
-      saveChatBubble('model', reply);
-      
-    } catch (err) {
-      console.error('ZenTab AI Chat error:', err);
-      if (loadingEl) {
-        loadingEl.className = 'chat-bubble ai';
-        loadingEl.innerHTML = parseMarkdownToHtml('Gặp lỗi trong quá trình kết nối với máy chủ chiêm tinh. Vui lòng kiểm tra lại **API Key** hoặc mạng internet của bạn.');
-      }
-    }
-  });
-}
+})();
 
 function buildAiPromptContext() {
   const hasChart = !!document.getElementById('zodiacInfo')?.innerHTML.trim();
   const intentionEl = document.getElementById('journalTodayEntry');
   const intention = intentionEl && intentionEl.style.display !== 'none' ? intentionEl.textContent.replace(/[“”]/g, '') : '';
-  const taskSummary = tasks.map(t => `- [${t.done ? 'x' : ' '}] ${t.text} (${t.category || 'Chung'})`).join('\n');
+  const taskSummary = tasks.map(t => `- [${t.done ? 'x' : ' '}] ${t.text}`).join('\n');
 
   let astro = '';
   if (hasChart) {
@@ -3243,16 +3245,9 @@ Việc của bạn: giúp người dùng chọn việc quan trọng, chia nhỏ 
 Danh sách công việc:
 ${taskSummary || 'Chưa có công việc nào.'}
 ${astro}
-Xưng "mình", gọi người dùng là "bạn". Trả lời bằng tiếng Việt, dưới 250 từ, dùng gạch đầu dòng khi liệt kê, kết thúc bằng một bước cụ thể có thể làm ngay.`;
-}
-
-function saveChatBubble(role, text) {
-  chrome.storage.local.get('aiChatHistory', (data) => {
-    const history = data.aiChatHistory || [];
-    history.push({ role, text });
-    if (history.length > 30) history.shift();
-    chrome.storage.local.set({ aiChatHistory: history });
-  });
+${ZenI18n.lang === 'en'
+  ? 'Speak to the user as "you". Keep answers under 250 words, use bullet points for lists, and end with one concrete step they can take right away.'
+  : 'Xưng "mình", gọi người dùng là "bạn". Trả lời bằng tiếng Việt, dưới 250 từ, dùng gạch đầu dòng khi liệt kê, kết thúc bằng một bước cụ thể có thể làm ngay.'}${ZenI18n.aiLang()}`;
 }
 
 // ---------------- VIEW 5: STATS CONTROLLER ----------------
@@ -3261,22 +3256,15 @@ function initStatsView() {
   const today = new Date();
   const todayStr = getDateStr(today);
 
-  // Tasks
-  const completedCount = tasks.filter(t => t.done).length;
-  setText('statsTasksDone', completedCount);
-  setText('statsTasksTotal', ` / ${tasks.length}`);
-  setText('statsTasksSub', tasks.length === 0 ? 'Chưa có nhiệm vụ'
-    : completedCount === tasks.length ? 'Xong hết rồi, tuyệt!' : `Còn ${tasks.length - completedCount} việc`);
-
   // Focus: today, streak, last 7 days
   getFocusHistory((history) => {
     const minutesOn = (d) => (history[getDateStr(d)] || {}).minutes || 0;
-    const t = history[todayStr] || { sessions: 0, minutes: 0 };
-    setText('statsFocusToday', t.minutes);
+    const todayFocus = history[todayStr] || { sessions: 0, minutes: 0 };
+    setText('statsFocusToday', todayFocus.minutes);
     chrome.storage.local.get('relaxStats', ({ relaxStats }) => {
       const relaxed = relaxStats && relaxStats.date === todayStr ? relaxStats.count : 0;
-      setText('statsFocusSessions', (t.sessions ? `${t.sessions} phiên Pomodoro` : 'Chưa có phiên nào') +
-        (relaxed ? ` · ${relaxed} lần nghỉ thư giãn` : ''));
+      setText('statsSub', (todayFocus.sessions ? t('Hôm nay {n} phiên', { n: todayFocus.sessions }) : t('Hôm nay chưa có phiên nào')) +
+        (relaxed ? ' · ' + t('{n} lần nghỉ thư giãn', { n: relaxed }) : ''));
     });
 
     // A streak survives until the end of today, so start counting from yesterday if today is still empty
@@ -3285,8 +3273,6 @@ function initStatsView() {
     if (!minutesOn(d)) d.setDate(d.getDate() - 1);
     while (minutesOn(d) > 0) { streak++; d.setDate(d.getDate() - 1); }
     setText('statsStreak', streak);
-    setText('statsStreakSub', streak === 0 ? 'Hoàn thành 1 phiên để bắt đầu chuỗi'
-      : t.minutes ? 'Giữ vững nhé!' : 'Tập trung hôm nay để giữ chuỗi');
 
     const days = [];
     for (let i = 6; i >= 0; i--) {
@@ -3294,7 +3280,7 @@ function initStatsView() {
       days.push({ date: day, minutes: minutesOn(day), isToday: i === 0 });
     }
     const weekTotal = days.reduce((sum, x) => sum + x.minutes, 0);
-    setText('statsWeekTotal', weekTotal ? `Tổng ${weekTotal} phút` : '');
+    setText('statsWeekTotal', weekTotal ? t('7 ngày qua: {n} phút', { n: weekTotal }) : '');
     renderWeekChart(days);
   });
 
@@ -3303,41 +3289,19 @@ function initStatsView() {
     const el = document.getElementById('statsIntentions');
     if (!el) return;
     const answered = (data.journal || []).filter(e => e.honored === true || e.honored === false);
-    if (answered.length === 0) {
-      el.innerHTML = '<p class="stats-empty">Đặt ý định ở Trang chủ mỗi sáng. Hôm sau ZenTab sẽ hỏi bạn đã làm được chưa.</p>';
-      return;
-    }
+    el.hidden = !answered.length;
+    if (el.hidden) return;
     const kept = answered.filter(e => e.honored).length;
     const pct = Math.round(kept / answered.length * 100);
-    const recent = answered.slice(0, 7).map(e => `
+    const recent = answered.slice(0, 5).map(e => `
       <li class="intent-row">
-        <span class="intent-mark ${e.honored ? 'kept' : ''}" aria-label="${e.honored ? 'Đã làm được' : 'Chưa làm được'}">${e.honored ? '✓' : '–'}</span>
+        <span class="intent-mark ${e.honored ? 'kept' : ''}" aria-label="${e.honored ? t('Đã làm được') : t('Chưa làm được')}">${e.honored ? '✓' : '–'}</span>
         <span class="intent-text">${escapeHtml(e.entry)}</span>
-        <span class="intent-date">${e.date.slice(8)}/${e.date.slice(5, 7)}</span>
+        <span class="intent-date">${ZenI18n.lang === 'en' ? `${+e.date.slice(5, 7)}/${+e.date.slice(8)}` : `${e.date.slice(8)}/${e.date.slice(5, 7)}`}</span>
       </li>`).join('');
     el.innerHTML = `
-      <div class="intent-summary"><strong>${kept}/${answered.length}</strong> ý định đã làm được <span>(${pct}%)</span></div>
+      <div class="intent-summary">${t('<strong>{kept}/{total}</strong> ý định đã làm được <span>({pct}%)</span>', { kept, total: answered.length, pct })}</div>
       <ul class="intent-list">${recent}</ul>`;
-  });
-
-  // Habits today
-  const habitsListEl = document.getElementById('statsHabitsList');
-  chrome.storage.sync.get('habits', (data) => {
-    const currentHabits = data.habits || defaultHabits(todayStr);
-    if (!habitsListEl) return;
-    if (currentHabits.length === 0) {
-      habitsListEl.innerHTML = '<p class="stats-empty">Chưa có thói quen. Thêm trong Tập trung &amp; Tiện ích → Thói quen.</p>';
-      return;
-    }
-    const done = currentHabits.filter(h => h.done && h.date === todayStr).length;
-    habitsListEl.innerHTML = `<div class="intent-summary"><strong>${done}/${currentHabits.length}</strong> thói quen hôm nay</div>` +
-      currentHabits.map(h => {
-        const isDone = h.done && h.date === todayStr;
-        return `<div class="intent-row">
-          <span class="intent-mark ${isDone ? 'kept' : ''}" aria-label="${isDone ? 'Đã làm' : 'Chưa làm'}">${isDone ? '✓' : ''}</span>
-          <span class="intent-text">${escapeHtml(h.text)}</span>
-        </div>`;
-      }).join('');
   });
 }
 
@@ -3345,10 +3309,12 @@ function initStatsView() {
 function renderWeekChart(days) {
   const chart = document.getElementById('statsWeekChart');
   if (!chart) return;
-  const weekday = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  const weekdays = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  const weekday = date => ZenI18n.lang === 'en' ? date.toLocaleDateString('en-US', { weekday: 'short' }) : weekdays[date.getDay()];
   const max = Math.max(25, ...days.map(d => d.minutes));
-  chart.setAttribute('aria-label', 'Phút tập trung 7 ngày qua: ' +
-    days.map(d => `${weekday[d.date.getDay()]} ${d.minutes} phút`).join(', '));
+  chart.setAttribute('aria-label', t('Phút tập trung 7 ngày qua: {list}', {
+    list: days.map(d => t('{day} {n} phút', { day: weekday(d.date), n: d.minutes })).join(', ')
+  }));
   // Nothing yet: faint placeholder bars behind an invitation, rather than a blank card
   const empty = days.every(d => !d.minutes);
   const ghost = [16, 28, 20, 36, 24, 32, 18];
@@ -3356,31 +3322,29 @@ function renderWeekChart(days) {
   const emptyEl = document.getElementById('statsWeekEmpty');
   if (emptyEl) emptyEl.hidden = !empty;
   chart.innerHTML = days.map((d, i) => {
-    const label = `${weekday[d.date.getDay()]} ${d.date.getDate()}/${d.date.getMonth() + 1}`;
+    const label = ZenI18n.lang === 'en'
+      ? `${weekday(d.date)} ${d.date.getMonth() + 1}/${d.date.getDate()}`
+      : `${weekday(d.date)} ${d.date.getDate()}/${d.date.getMonth() + 1}`;
     const h = empty ? ghost[i] : d.minutes ? Math.max(4, d.minutes / max * 100) : 0;
-    return `<div class="week-col ${d.isToday ? 'today' : ''}" tabindex="0" data-tip="${label}: ${d.minutes} phút">
+    return `<div class="week-col ${d.isToday ? 'today' : ''}" tabindex="0" data-tip="${t('{label}: {n} phút', { label, n: d.minutes })}">
       <div class="week-bar-wrap">
         ${d.isToday && d.minutes ? `<span class="week-value">${d.minutes}</span>` : ''}
         <div class="week-bar" style="height:${h}%"></div>
       </div>
-      <span class="week-day">${d.isToday ? 'Hôm nay' : weekday[d.date.getDay()]}</span>
+      <span class="week-day">${d.isToday ? t('Hôm nay') : weekday(d.date)}</span>
     </div>`;
   }).join('');
 }
 
 document.getElementById('statsWeekStart')?.addEventListener('click', () => switchTab('focus'));
 
-function getRecentChatHistory() {
-  return new Promise((resolve) => {
-    chrome.storage.local.get('aiChatHistory', (data) => {
-      resolve(data.aiChatHistory || []);
-    });
-  });
-}
-
 // ---- Ambient Sound Selector Controller ----
 function updateCustomAudioOption(url) {
   const customOpt = document.getElementById('customAudioOpt');
+  const has = !!(url && url.trim());
+  document.querySelectorAll('[data-sound="custom"]').forEach(b => { b.hidden = !has; });
+  const add = document.getElementById('addMusicBtn');
+  if (add) add.textContent = has ? t('Đổi link nhạc…') : t('Thêm nhạc của bạn…');
   if (customOpt) {
     if (url && url.trim() !== '') {
       customOpt.style.display = 'block';
@@ -3421,7 +3385,7 @@ function initAmbientSoundSelector() {
           if (relaxingAudio.src !== customUrl) relaxingAudio.src = customUrl;
           ambientPlayer.setKind('custom');
         } else {
-          zenToast('Chưa có link nhạc cá nhân', { actionLabel: 'Mở Cài đặt', onAction: () => openSettingsAt('customAudioUrl') });
+          zenToast(t('Chưa có link nhạc cá nhân'), { actionLabel: t('Mở Cài đặt'), onAction: () => openSettingsAt('customAudioUrl') });
           selectEl.value = ambientPlayer.kind === 'custom' ? 'forest' : ambientPlayer.kind;
         }
       });
@@ -3441,9 +3405,9 @@ initAmbientSoundSelector();
   const sw = document.getElementById('musicEnabled');
   const selectEl = document.getElementById('ambientSoundSelect');
   const opt = document.getElementById('musicOpt');
-  const pill = document.querySelector('#focusSounds [data-sound="music"]');
+  const pills = document.querySelectorAll('[data-sound="music"]');
   if (!sw || !selectEl || !opt) return;
-  const show = on => { opt.hidden = !on; opt.disabled = !on; if (pill) pill.hidden = !on; };
+  const show = on => { opt.hidden = !on; opt.disabled = !on; pills.forEach(p => { p.hidden = !on; }); };
   chrome.storage.sync.get('musicEnabled', ({ musicEnabled }) => { sw.checked = !!musicEnabled; show(!!musicEnabled); });
   sw.addEventListener('change', () => {
     const on = sw.checked;
@@ -3512,860 +3476,24 @@ function callGemini(prompt, temperature, maxTokens) {
   });
 }
 
-let activeIdeaIndex = null;
-let mindmapNodesList = [];
-let draggingNodeId = null;
-let draggingShift = false;
-let isPanning = false;
-let panX = 0;
-let panY = 0;
-let mindmapSelectedId = null;
-let mmScale = 1;
-let mouseStartX = 0;
-let mouseStartY = 0;
-let originalPanX = 0;
-let originalPanY = 0;
-let originalNodeX = 0;
-let originalNodeY = 0;
-
-const mindmapModal = document.getElementById('mindmapModal');
-const closeMindmapBtn = document.getElementById('closeMindmapBtn');
-const mindmapViewport = document.getElementById('mindmapViewport');
-const mindmapSvg = document.getElementById('mindmapSvg');
-const mindmapNodesContainer = document.getElementById('mindmapNodes');
-
-if (closeMindmapBtn && mindmapModal) {
-  closeMindmapBtn.addEventListener('click', () => {
-    mindmapModal.style.display = 'none';
-    activeIdeaIndex = null;
-  });
+// The canvas itself lives in mindmap.js, loaded the first time an idea is opened
+let mindmapPromise = null;
+function loadMindmap() {
+  if (typeof openMindmapCanvas === 'function') return Promise.resolve();
+  if (!mindmapPromise) {
+    mindmapPromise = new Promise((resolve, reject) => {
+      const el = document.createElement('script');
+      el.src = 'mindmap.js';
+      el.onload = resolve;
+      el.onerror = () => { mindmapPromise = null; reject(new Error('mindmap failed to load')); };
+      document.head.appendChild(el);
+    });
+  }
+  return mindmapPromise;
 }
-
 function openMindmap(idx) {
-  activeIdeaIndex = idx;
-  if (!mindmapModal || !mindmapViewport) return;
-  
-  getIdeasWith([], (data) => {
-    const ideas = data.quickIdeas || [];
-    const currentIdea = ideas[activeIdeaIndex];
-    if (!currentIdea) return;
-    
-    mindmapNodesList = currentIdea.nodes || [
-      { id: 'root', text: currentIdea.text, x: 450, y: 220, parentId: null }
-    ];
-
-    mindmapUndoStack = [];
-    const uBtn = document.getElementById('mindmapUndoBtn');
-    if (uBtn) uBtn.disabled = true;
-    mindmapSelectedId = null;
-    const inspector = document.getElementById('mindmapInspector');
-    if (inspector) { inspector.classList.remove('active'); inspector.classList.add('empty'); }
-    const fi = document.getElementById('mindmapFastInput');
-    if (fi) fi.style.display = 'none';
-    mindmapAiStatus('');
-    
-    // Show Modal
-    mindmapModal.style.display = 'flex';
-    
-    // Auto center viewport around root node on open
-    const vw = mindmapViewport.clientWidth;
-    const vh = mindmapViewport.clientHeight;
-    
-    mmScale = 1;
-    panX = Math.round(vw / 2 - 450);
-    panY = Math.round(vh / 2 - 220);
-    mmApplyZoom();
-    
-    renderMindmap();
-  });
+  loadMindmap().then(() => openMindmapCanvas(idx)).catch(e => console.error(e));
 }
-
-// Fresh id generator
-function mindmapNewId(prefix) {
-  return (prefix || 'node') + '-' + Date.now() + '-' + Math.floor(Math.random() * 100000);
-}
-
-// Snapshot undo stack (global is fine for single-user local use)
-let mindmapUndoStack = [];
-function pushUndo() {
-  mindmapUndoStack.push(JSON.parse(JSON.stringify(mindmapNodesList)));
-  if (mindmapUndoStack.length > 50) mindmapUndoStack.shift();
-  const uBtn = document.getElementById('mindmapUndoBtn');
-  if (uBtn) uBtn.disabled = false;
-}
-function undoMindmap() {
-  if (mindmapUndoStack.length === 0) return;
-  mindmapNodesList = mindmapUndoStack.pop();
-  const uBtn = document.getElementById('mindmapUndoBtn');
-  if (uBtn && mindmapUndoStack.length === 0) uBtn.disabled = true;
-  saveMindmapState();
-  renderMindmap();
-}
-
-// Viability meta for nodes
-const MM_LABEL_META = {
-  viable: { cls: 'viable', txt: 'Khả thi' },
-  verify: { cls: 'verify', txt: 'Cần kiểm chứng' },
-  kill:   { cls: 'kill',   txt: 'Loại bỏ' }
-};
-const MM_TAG_META = {
-  problem: { cls: 'tag-problem', txt: 'Vấn đề' },
-  solution:{ cls: 'tag-solution',txt: 'Giải pháp' },
-  risk:    { cls: 'tag-risk',   txt: 'Rủi ro' },
-  resource:{ cls: 'tag-resource',txt: 'Tài nguyên' },
-  insight: { cls: 'tag-insight',txt: 'Góc nhìn' }
-};
-
-function isNodeHidden(nodeId) {
-  const node = mindmapNodesList.find(n => n.id === nodeId);
-  if (!node) return false;
-  if (node.id === 'root') return false;
-  if (node.parentId === null) return false;
-  const parent = mindmapNodesList.find(n => n.id === node.parentId);
-  // hide if directly under a collapsed parent
-  const ancestor = mindmapNodesList.find(n => n.id === node.parentId);
-  if (ancestor && ancestor.collapsed) return true;
-  // recurse: hide if any ancestor in the chain is collapsed
-  let p = parent;
-  while (p && p.id !== 'root') {
-    if (p.collapsed) return true;
-    p = mindmapNodesList.find(n => n.id === p.parentId);
-  }
-  return false;
-}
-
-function renderMindmap() {
-  if (!mindmapSvg || !mindmapNodesContainer) return;
-  
-  // Apply canvas transform (pan + zoom); render in world coordinates
-  const canvas = document.getElementById('mindmapCanvas');
-  if (canvas) {
-    canvas.style.transform = `translate(${panX}px, ${panY}px) scale(${mmScale})`;
-  }
-  
-  const defs = mindmapSvg.querySelector('defs');
-  mindmapSvg.innerHTML = '';
-  if (defs) mindmapSvg.appendChild(defs);
-  mindmapNodesContainer.innerHTML = '';
-  
-  // Draw connection lines only for visible (non-hidden) nodes
-  mindmapNodesList.forEach(node => {
-    if (node.parentId && !isNodeHidden(node.id)) {
-      const parent = mindmapNodesList.find(n => n.id === node.parentId);
-      if (parent && !isNodeHidden(parent.id)) {
-        const px = parent.x;
-        const py = parent.y;
-        const cx = node.x;
-        const cy = node.y;
-        
-        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        path.setAttribute('class', 'mindmap-connection');
-        
-        const dx = cx - px;
-        const dy = cy - py;
-        const cp1x = px + dx / 2;
-        const cp1y = py;
-        const cp2x = px + dx / 2;
-        const cp2y = cy;
-        
-        path.setAttribute('d', `M ${px} ${py} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${cx} ${cy}`);
-        mindmapSvg.appendChild(path);
-      }
-    }
-  });
-  
-  const hasChildren = (id) => mindmapNodesList.some(n => n.parentId === id);
-  
-  // Draw HTML nodes in world coordinates
-  mindmapNodesList.forEach(node => {
-    if (isNodeHidden(node.id)) return;
-    const isRoot = node.id === 'root';
-    const isSel = mindmapSelectedId === node.id;
-    const el = document.createElement('div');
-    el.className = `mindmap-node ${isRoot ? 'root' : ''}${isSel ? ' selected' : ''}`;
-    
-    const labelMeta = node.label ? MM_LABEL_META[node.label] : null;
-    const tagMeta = node.tag ? MM_TAG_META[node.tag] : null;
-    if (labelMeta) el.classList.add('lab-' + labelMeta.cls);
-    if (tagMeta) el.classList.add(tagMeta.cls);
-    
-    el.style.left = `${node.x}px`;
-    el.style.top = `${node.y}px`;
-    el.dataset.id = node.id;
-    
-    const dot = (labelMeta ? `<i class="mm-dot lab-${labelMeta.cls}" title="${labelMeta.txt}"></i>` : '') +
-      (tagMeta ? `<i class="mm-dot ${tagMeta.cls}" title="${tagMeta.txt}"></i>` : '');
-    
-    // Node columns: only on selection to reduce clutter
-    let actions = '';
-    if (isSel && !isRoot) {
-      actions = `<div class="node-quick">
-        <button class="nq-btn" data-act="add" title="Thêm nhánh con">＋</button>
-        <button class="nq-btn" data-act="scamper" title="Mở rộng SCAMPER">✦</button>
-        <button class="nq-btn" data-act="hats" title="Đánh giá 6 mũ">🕮</button>
-        <button class="nq-btn" data-act="collapse" title="Thu gọn/mở rộng">${node.collapsed ? '▶' : '▼'}</button>
-        <button class="nq-btn danger" data-act="del" title="Xóa nhánh">✕</button>
-      </div>`;
-    }
-    
-    el.innerHTML = `${dot}<span class="node-text">${escapeHtml(node.text)}</span>${actions}`;
-    
-    if (isSel) {
-      el.addEventListener('click', (e) => {
-        if (e.target.closest('.nq-btn') || e.target.classList.contains('node-input')) return;
-        selectMindmapNode(node.id);
-      });
-      el.querySelectorAll('.nq-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const act = btn.dataset.act;
-          if (act === 'add') addChildNode(node.id);
-          else if (act === 'scamper') expandNodeScamper(node.id);
-          else if (act === 'hats') assessNodeHats(node.id);
-          else if (act === 'collapse') { node.collapsed = !node.collapsed; pushUndo(); saveMindmapState(); renderMindmap(); }
-          else if (act === 'del') deleteNodeBranch(node.id);
-        });
-      });
-    }
-    
-    // Node Drag event: mousedown
-    el.addEventListener('mousedown', (e) => {
-      if (e.target.closest('.nq-btn') || e.target.classList.contains('node-input')) return;
-      e.stopPropagation();
-      draggingNodeId = node.id;
-      draggingShift = e.shiftKey;
-      mouseStartX = e.clientX;
-      mouseStartY = e.clientY;
-      originalNodeX = node.x;
-      originalNodeY = node.y;
-      // select on drag start
-      if (mindmapSelectedId !== node.id) selectMindmapNode(node.id);
-    });
-    
-    // Double click to edit node text
-    const textEl = el.querySelector('.node-text');
-    textEl.addEventListener('dblclick', (e) => {
-      e.stopPropagation();
-      const currentText = node.text;
-      const input = document.createElement('input');
-      input.type = 'text';
-      input.className = 'node-input';
-      input.value = currentText;
-      el.replaceChild(input, textEl);
-      input.focus();
-      input.select();
-      const saveText = () => {
-        const val = input.value.trim() || currentText;
-        node.text = val;
-        if (isRoot) updateIdeaMainText(val);
-        pushUndo();
-        saveMindmapState();
-        renderMindmap();
-      };
-      input.addEventListener('keydown', (evt) => {
-        if (evt.key === 'Enter') saveText();
-        if (evt.key === 'Escape') { input.value = currentText; saveText(); }
-      });
-      input.addEventListener('blur', saveText);
-    });
-    
-    mindmapNodesContainer.appendChild(el);
-  });
-  
-  // Empty state hint
-  const emptyHint = document.getElementById('mindmapEmptyHint');
-  if (emptyHint) {
-    const visible = mindmapNodesList.filter(n => !isNodeHidden(n.id)).length <= 1;
-    emptyHint.style.display = visible ? 'flex' : 'none';
-  }
-}
-
-function addChildNode(parentId, text, meta) {
-  const parent = mindmapNodesList.find(n => n.id === parentId);
-  if (!parent) return null;
-  const childX = parent.x + 160;
-  const childY = parent.y + (Math.random() * 120 - 60);
-  const id = mindmapNewId('node');
-  const child = {
-    id: id,
-    text: text || 'Ý tưởng con',
-    x: Math.round(childX),
-    y: Math.round(childY),
-    parentId: parentId
-  };
-  if (meta) Object.assign(child, meta);
-  mindmapNodesList.push(child);
-  pushUndo();
-  saveMindmapState();
-  renderMindmap();
-  return child;
-}
-
-function deleteNodeBranch(nodeId) {
-  const toDelete = new Set();
-  function collectChildren(id) {
-    toDelete.add(id);
-    mindmapNodesList.forEach(n => { if (n.parentId === id) collectChildren(n.id); });
-  }
-  collectChildren(nodeId);
-  mindmapNodesList = mindmapNodesList.filter(n => !toDelete.has(n.id));
-  if (mindmapSelectedId === nodeId) closeMindmapPanel();
-  pushUndo();
-  saveMindmapState();
-  renderMindmap();
-}
-
-// ---------------- Auto-layout: tidy tree ----------------
-function autoLayoutMindmap() {
-  if (mindmapNodesList.length === 0) return;
-  const root = mindmapNodesList.find(n => n.id === 'root') || mindmapNodesList[0];
-  const nodeW = 190, hGap = 90, vGap = 34;
-  const subtreeWidth = (id) => {
-    const kids = mindmapNodesList.filter(n => n.parentId === id);
-    if (kids.length === 0) return nodeW;
-    return Math.max(nodeW, kids.reduce((s, k) => s + subtreeWidth(k.id), 0) + (kids.length - 1) * hGap);
-  };
-  let nextY = 0;
-  function place(id, x, top) {
-    const node = mindmapNodesList.find(n => n.id === id);
-    const kids = mindmapNodesList.filter(n => n.parentId === id);
-    // detect cycles defensively
-    if ((x > 20000) || kids.some(k => k.id === id)) { return; }
-    if (kids.length === 0) {
-      node.y = top;
-      node.x = x;
-    } else {
-      const totalW = kids.reduce((s, k) => s + subtreeWidth(k.id), 0) + (kids.length - 1) * hGap;
-      let cx = x - totalW / 2 + subtreeWidth(kids[0].id) / 2;
-      kids.forEach(k => {
-        place(k.id, cx, top + hGap);
-        cx += subtreeWidth(k.id) + hGap;
-      });
-      node.x = x;
-      node.y = (top + (top + hGap)) / 2;
-    }
-  }
-  // Two-pass: compute subtree mid position for root centering
-  const firstY = (() => { let y = 0; return y; })();
-  nextY = 0;
-  // root at x=0
-  place(root.id, 0, 0);
-  // recenter: shift so all coords >= 0 and add padding
-  const xs = mindmapNodesList.map(n => n.x);
-  const ys = mindmapNodesList.map(n => n.y);
-  const minX = Math.min(...xs), minY = Math.min(...ys);
-  const pad = 60;
-  mindmapNodesList.forEach(n => { n.x = Math.round(n.x - minX + pad); n.y = Math.round(n.y - minY + pad); });
-  saveMindmapState();
-  renderMindmap();
-}
-
-function updateIdeaMainText(newText) {
-  getIdeasWith([], (data) => {
-    const ideas = data.quickIdeas || [];
-    if (ideas[activeIdeaIndex]) {
-      ideas[activeIdeaIndex].text = newText;
-      chrome.storage.local.set({ quickIdeas: ideas });
-      
-      const listEl = document.getElementById('ideaList');
-      if (listEl) {
-        const itemTextEl = listEl.querySelector(`.tool-item[data-idx="${activeIdeaIndex}"] .tool-item-text`);
-        if (itemTextEl) {
-          itemTextEl.innerHTML = `💡 ${escapeHtml(newText)}`;
-        }
-      }
-    }
-  });
-}
-
-function saveMindmapState() {
-  getIdeasWith([], (data) => {
-    const ideas = data.quickIdeas || [];
-    if (ideas[activeIdeaIndex]) {
-      ideas[activeIdeaIndex].nodes = mindmapNodesList;
-      chrome.storage.local.set({ quickIdeas: ideas });
-    }
-  });
-}
-
-// ---------------- Focus panel: scores, tag, label, evidence ----------------
-const mmPanelEls = {};
-function cacheMmPanelEls() {
-  ['mmLabelSel','mmTagSel','mmReach','mmImpact','mmConfidence','mmEffort','mmEvidence','mmRice','mmIce','mindmapInspector','mindmapPanelTitle'].forEach(id => {
-    mmPanelEls[id] = document.getElementById(id);
-  });
-}
-cacheMmPanelEls();
-
-function computeRice(node) {
-  const reach = parseFloat(node.scores?.reach) || 0;
-  const impact = parseFloat(node.scores?.impact) || 1;
-  const conf = parseFloat(node.scores?.confidence) || 50;
-  const effort = parseFloat(node.scores?.effort) || 1;
-  if (effort <= 0 || conf <= 0) return 0;
-  return Math.round(((reach * impact * (conf / 100)) / effort) * 10) / 10;
-}
-function computeIce(node) {
-  const impact = parseFloat(node.scores?.impact) || 1;
-  const conf = parseFloat(node.scores?.confidence) || 50;
-  const effort = parseFloat(node.scores?.effort) || 1;
-  if (effort <= 0) return 0;
-  return Math.round((impact * (conf / 100) / effort) * 10) / 10;
-}
-
-function selectMindmapNode(id) {
-  mindmapSelectedId = id;
-  const node = mindmapNodesList.find(n => n.id === id);
-  if (!node) { closeMindmapPanel(); return; }
-  const panel = mmPanelEls['mindmapInspector'];
-  if (!panel) return;
-  panel.classList.add('active');
-  panel.classList.remove('empty');
-  mmPanelEls['mindmapPanelTitle'].textContent = node.text;
-  mmPanelEls['mindmapPanelTitle'].title = node.text;
-  mmPanelEls['mmLabelSel'].value = node.label || '';
-  mmPanelEls['mmTagSel'].value = node.tag || '';
-  mmPanelEls['mmReach'].value = node.scores?.reach ?? '';
-  mmPanelEls['mmImpact'].value = node.scores?.impact ?? 1;
-  mmPanelEls['mmConfidence'].value = node.scores?.confidence ?? 50;
-  mmPanelEls['mmEffort'].value = node.scores?.effort ?? 1;
-  mmPanelEls['mmEvidence'].value = node.evidence || '';
-  const rice = computeRice({ scores: node.scores });
-  const ice = computeIce({ scores: node.scores });
-  mmPanelEls['mmRice'].textContent = String(rice);
-  mmPanelEls['mmIce'].textContent = String(ice);
-  renderMindmapHats(node);
-  renderMindmap();
-}
-
-function renderMindmapHats(node) {
-  const section = document.getElementById('mmHatsSection');
-  const body = document.getElementById('mmHatsBody');
-  if (!section || !body) return;
-  const a = node && node.assess;
-  if (!a || (!a.risk && !a.benefit && !a.action && !a.check && !a.creative && !a.feel)) {
-    section.style.display = 'none';
-    return;
-  }
-  const colors = { check: '#94a3b8', feel: '#f87171', risk: '#fb7185', benefit: '#fbbf24', creative: '#34d399', action: '#38bdf8' };
-  section.style.display = 'block';
-  const items = [
-    ['check', 'TRẮNG · Dữ kiện cần kiểm chứng'],
-    ['feel', 'ĐỎ · Cảm xúc & trực giác'],
-    ['risk', 'ĐEN · Rủi ro, điểm yếu'],
-    ['benefit', 'VÀNG · Lợi ích, cơ hội'],
-    ['creative', 'XANH LÁ · Hướng sáng tạo'],
-    ['action', 'XANH DƯƠNG · Hành động tiếp theo']
-  ];
-  body.innerHTML = items.filter(i => a[i[0]]).map(i => {
-    const c = colors[i[0]];
-    return `<div class="mm-hat-item mm-hat-${i[0]}">
-      <div class="mm-hat-name">${i[1]}</div>
-      <div class="mm-hat-text">${escapeHtml(a[i[0]])}</div>
-    </div>`;
-  }).join('');
-}
-
-function closeMindmapPanel() {
-  mindmapSelectedId = null;
-  const panel = mmPanelEls['mindmapInspector'];
-  if (panel) { panel.classList.remove('active'); panel.classList.add('empty'); }
-  renderMindmap();
-}
-
-function updateSelectedNodeMeta(patch, opts) {
-  if (!mindmapSelectedId) return;
-  const node = mindmapNodesList.find(n => n.id === mindmapSelectedId);
-  if (!node) return;
-  const skipUndo = opts && opts.skipUndo;
-  const noRender = opts && opts.noRender;
-  if (patch.label !== undefined) { node.label = patch.label; mmPanelEls['mmLabelSel'].value = patch.label; }
-  if (patch.tag !== undefined) { node.tag = patch.tag; mmPanelEls['mmTagSel'].value = patch.tag; }
-  if (patch.evidence !== undefined) node.evidence = patch.evidence;
-  if (patch.scores) {
-    if (!node.scores) node.scores = {};
-    Object.keys(patch.scores).forEach(k => { node.scores[k] = patch.scores[k]; });
-    if (!noRender) {
-      mmPanelEls['mmRice'].textContent = String(computeRice({ scores: node.scores }));
-      mmPanelEls['mmIce'].textContent = String(computeIce({ scores: node.scores }));
-    }
-  }
-  if (!skipUndo) pushUndo();
-  saveMindmapState();
-  if (!noRender) renderMindmap();
-}
-
-function bindMindmapPanel() {
-  if (!mmPanelEls['mmLabelSel']) return;
-  mmPanelEls['mmLabelSel'].addEventListener('change', () => updateSelectedNodeMeta({ label: mmPanelEls['mmLabelSel'].value }));
-  mmPanelEls['mmTagSel'].addEventListener('change', () => updateSelectedNodeMeta({ tag: mmPanelEls['mmTagSel'].value }));
-  mmPanelEls['mmEvidence'].addEventListener('change', () => updateSelectedNodeMeta({ evidence: mmPanelEls['mmEvidence'].value }, { skipUndo: true, noRender: true }));
-  ['mmReach','mmImpact','mmConfidence','mmEffort'].forEach(id => {
-    mmPanelEls[id].addEventListener('input', () => {
-      const isNum = id === 'mmReach';
-      let val = mmPanelEls[id].value.trim();
-      if (isNum && val === '') { val = 0; }
-      updateSelectedNodeMeta({ scores: { [id.replace('mm','').toLowerCase()]: isNum ? parseFloat(val) : (parseFloat(val) || 1) } });
-    });
-  });
-  const closeBtn = document.getElementById('mmClosePanel');
-  if (closeBtn) closeBtn.addEventListener('click', () => closeMindmapPanel());
-  const iscSilk = document.getElementById('mmInspectorScamperBtn');
-  if (iscSilk) iscSilk.addEventListener('click', () => { if (mindmapSelectedId) expandNodeScamper(mindmapSelectedId); });
-  const isHats = document.getElementById('mmInspectorSixHatsBtn');
-  if (isHats) isHats.addEventListener('click', () => { if (mindmapSelectedId) assessNodeHats(mindmapSelectedId); });
-  const isDel = document.getElementById('mmInspectorDeleteBtn');
-  if (isDel) isDel.addEventListener('click', () => { if (mindmapSelectedId) deleteNodeBranch(mindmapSelectedId); });
-}
-bindMindmapPanel();
-
-// ---------------- Fast input with hierarchy syntax ----------------
-function openFastInput() {
-  const fi = document.getElementById('mindmapFastInput');
-  if (fi) fi.style.display = 'flex';
-}
-function closeFastInput() {
-  const fi = document.getElementById('mindmapFastInput');
-  if (fi) fi.style.display = 'none';
-}
-function parseFastInput(text) {
-  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
-  const root = mindmapNodesList.find(n => n.id === 'root');
-  const parentKey = root ? root.id : null;
-  let lastBranchId = parentKey;
-  let created = 0;
-  pushUndo();
-  lines.forEach(rawLine => {
-    const level = rawLine.startsWith('>') ? 1 : 0;
-    const line = rawLine.replace(/^>+\s*/, '').replace(/^[+\-*]\s*/, '');
-    if (!line.trim()) return;
-    if (level === 1) {
-      const child = addChildNodeLight(lastBranchId, line.trim(), {});
-      if (child) { lastBranchId = child.id; created++; }
-    } else {
-      const isNote = rawLine.startsWith('-');
-      const isRisk = rawLine.startsWith('!');
-      const meta = {};
-      if (isNote) { meta.evidence = line.trim(); meta.tag = 'resource'; }
-      else if (isRisk) { meta.tag = 'risk'; }
-      const child = addChildNodeLight(parentKey, line.trim(), meta);
-      if (child) { lastBranchId = child.id; created++; }
-    }
-  });
-  if (created > 0) {
-    saveMindmapState();
-    if (created > 1) autoLayoutMindmap();
-    else renderMindmap();
-  }
-}
-
-// ---------------- Gemini agents: SCAMPER expand & Six hats assess ----------------
-function mindmapAiStatus(msg, isErr) {
-  const el = document.getElementById('mindmapAiStatus');
-  if (!el) return;
-  el.textContent = msg;
-  el.classList.toggle('err', !!isErr);
-}
-function setMindmapBusy(on) {
-  [['mindmapScamperBtn'],['mindmapSixHatsBtn']].forEach(([id]) => {
-    const b = document.getElementById(id);
-    if (b) { b.disabled = on; }
-  });
-}
-
-async function expandNodeScamper(nodeId) {
-  const node = mindmapNodesList.find(n => n.id === nodeId);
-  if (!node) return;
-  const prompt = `Bạn là chuyên gia sáng tạo ý tưởng. Dùng phương pháp SCAMPER để mở rộng ý tưởng sau:
-"${node.text}"
-
-SCAMPER = Substitute, Combine, Adapt, Modify, Put to other use, Eliminate, Reverse.
-
-Trả về đúng 7 dòng, mỗi dòng bắt đầu bằng tên chữ cái viết hoa (S, C, A, M, P, E, R), dấu hai chấm, rồi MỘT ý tưởng con cụ thể bằng tiếng Việt, ngắn gọn dưới 15 từ. Không giải thích, không đề mục khác.`;
-  const res = await callGemini(prompt, 0.8);
-  if (res.error) { mindmapAiStatus(res.error === 'no-key' ? '⚠ Chưa có Gemini Key (Cài đặt)' : '⚠ Lỗi: ' + res.error, true); return; }
-  const lines = res.text.split('\n').map(l => l.trim()).filter(Boolean);
-  pushUndo();
-  lines.forEach(line => {
-    const m = line.match(/^[SCAMPRE]\s*:\s*(.+)$/);
-    if (m && m[1]) {
-      addChildNodeLight(nodeId, m[1].trim(), { tag: 'insight', scamper: line[0] });
-    }
-  });
-  saveMindmapState();
-  autoLayoutMindmap();
-  mindmapAiStatus('✓ Đã mở rộng ' + lines.length + ' nhánh SCAMPER');
-  setTimeout(() => mindmapAiStatus(''), 4000);
-}
-
-// variant that does not auto-pushUndo + render per node (used by SCAMPER bulk)
-function addChildNodeLight(parentId, text, meta) {
-  const parent = mindmapNodesList.find(n => n.id === parentId);
-  if (!parent) return null;
-  const id = mindmapNewId('node');
-  const child = { id, text, x: parent.x + 160, y: parent.y + (Math.random() * 120 - 60), parentId };
-  if (meta) Object.assign(child, meta);
-  mindmapNodesList.push(child);
-  return child;
-}
-
-async function assessNodeHats(nodeId) {
-  const node = mindmapNodesList.find(n => n.id === nodeId);
-  if (!node) return;
-  const prompt = `Bạn là cố vấn đánh giá ý tưởng theo "Six Thinking Hats". Đánh giá ý tưởng:
-"${node.text}"
-
-Trả về đúng 6 dòng, mỗi dòng bắt đầu bằng một trong: TRẮNG:, ĐỎ:, ĐEN:, VÀNG:, XANH LÁ:, XANH DƯƠNG:  và nội dung phù hợp mũ đó, ngắn gọn ≤100 từ tiếng Việt:
-- TRẮNG: dữ kiện/giả định cần kiểm chứng (KHÔNG bịa con số; chỉ nêu câu hỏi về số liệu thật cần thu thập)
-- ĐỎ: cảm xúc/trực giác
-- ĐEN: rủi ro, điểm yếu
-- VÀNG: lợi ích, cơ hội
-- XANH LÁ: hướng sáng tạo, cải tiến
-- XANH DƯƠNG: kết luận và bước hành động tiếp theo
-Không thêm dòng khác.`;
-  const res = await callGemini(prompt, 0.6);
-  if (res.error) { mindmapAiStatus(res.error === 'no-key' ? '⚠ Chưa có Gemini Key (Cài đặt)' : '⚠ Lỗi: ' + res.error, true); return; }
-  const lines = res.text.split('\n').map(l => l.trim()).filter(Boolean);
-  pushUndo();
-  let assess = {};
-  lines.forEach(line => {
-    const m = line.match(/^(TRẮNG|ĐỎ|ĐEN|VÀNG|XANH LÁ|XANH DƯƠNG)\s*:\s*(.+)$/);
-    if (m) {
-      const key = m[1];
-      const val = m[2].trim();
-      if (key === 'ĐEN') assess.risk = (assess.risk || '') + (assess.risk ? ' ' : '') + val;
-      else if (key === 'VÀNG') assess.benefit = (assess.benefit || '') + (assess.benefit ? ' ' : '') + val;
-      else if (key === 'XANH DƯƠNG') assess.action = val;
-      else if (key === 'TRẮNG') assess.check = (assess.check || '') + (assess.check ? ' ' : '') + val;
-      else if (key === 'XANH LÁ') assess.creative = (assess.creative || '') + (assess.creative ? ' ' : '') + val;
-      else assess.feel = val;
-    }
-  });
-  if (!node.assess) node.assess = {};
-  Object.assign(node.assess, assess);
-  saveMindmapState();
-  renderMindmap();
-  selectMindmapNode(nodeId);
-  mindmapAiStatus('✓ Đã đánh giá 6 mũ cho node');
-  setTimeout(() => mindmapAiStatus(''), 4000);
-}
-
-// ---------------- Toolbar bindings ----------------
-function bindMindmapToolbar() {
-  const scamperBtn = document.getElementById('mindmapScamperBtn');
-  const hatsBtn = document.getElementById('mindmapSixHatsBtn');
-  const autoBtn = document.getElementById('mindmapAutoLayoutBtn');
-  const collapseBtn = document.getElementById('mindmapCollapseBtn');
-  const undoBtn = document.getElementById('mindmapUndoBtn');
-  const synHint = document.getElementById('mindmapSyntaxHint');
-  const fastOpenBtn = document.getElementById('mindmapFastOpenBtn');
-  const fastClose = document.getElementById('mmFastClose');
-  const fastCancel = document.getElementById('mmFastCancel');
-  const fastOk = document.getElementById('mmFastOk');
-  const fastText = document.getElementById('mmFastText');
-
-  if (scamperBtn) scamperBtn.addEventListener('click', () => {
-    const id = mindmapSelectedId || (mindmapNodesList.find(n => n.id !== 'root' && !isNodeHidden(n.id))?.id) || 'root';
-    expandNodeScamper(id);
-  });
-  if (hatsBtn) hatsBtn.addEventListener('click', () => {
-    const id = mindmapSelectedId || (mindmapNodesList.find(n => n.id !== 'root' && !isNodeHidden(n.id))?.id) || 'root';
-    assessNodeHats(id);
-  });
-  if (autoBtn) autoBtn.addEventListener('click', () => { pushUndo(); autoLayoutMindmap(); });
-  if (collapseBtn) collapseBtn.addEventListener('click', () => {
-    const id = mindmapSelectedId && mindmapSelectedId !== 'root' ? mindmapSelectedId : null;
-    if (!id) { mindmapAiStatus('Chọn 1 node (không phải gốc) rồi bấm Thu gọn', true); setTimeout(()=>mindmapAiStatus(''), 3000); return; }
-    const n = mindmapNodesList.find(x => x.id === id);
-    if (n && mindmapNodesList.some(x => x.parentId === id)) {
-      n.collapsed = !n.collapsed;
-      pushUndo(); saveMindmapState(); renderMindmap();
-    }
-  });
-  if (undoBtn) undoBtn.addEventListener('click', () => undoMindmap());
-  if (fastOk) fastOk.addEventListener('click', () => {
-    parseFastInput(fastText.value);
-    fastText.value = '';
-    closeFastInput();
-  });
-  if (fastOpenBtn) fastOpenBtn.addEventListener('click', () => openFastInput());
-  if (fastCancel) fastCancel.addEventListener('click', closeFastInput);
-  if (fastClose) fastClose.addEventListener('click', closeFastInput);
-  if (synHint) synHint.addEventListener('click', (e) => { e.preventDefault(); openFastInput(); });
-
-  // Zoom controls
-  const zoomIn = document.getElementById('mmZoomIn');
-  const zoomOut = document.getElementById('mmZoomOut');
-  const zoomFit = document.getElementById('mmZoomFit');
-  if (zoomIn) zoomIn.addEventListener('click', () => mmSetZoom(mmScale * 1.2));
-  if (zoomOut) zoomOut.addEventListener('click', () => mmSetZoom(mmScale * (1 / 1.2)));
-  if (zoomFit) zoomFit.addEventListener('click', () => mmFitToView());
-
-  // Inspector empty-state selectors are handled in bindMindmapPanel
-}
-bindMindmapToolbar();
-
-// ---- Zoom & fit ----
-function mmSetZoom(scale) {
-  mmScale = Math.min(2.2, Math.max(0.2, scale));
-  renderMindmap();
-  mmUpdateZoomLabel();
-}
-function mmApplyZoom() {
-  const label = document.getElementById('mmZoomLabel');
-  if (label) label.textContent = Math.round(mmScale * 100) + '%';
-}
-function mmUpdateZoomLabel() {
-  const label = document.getElementById('mmZoomLabel');
-  if (label) label.textContent = Math.round(mmScale * 100) + '%';
-}
-function mmFitToView() {
-  if (mindmapNodesList.length === 0) return;
-  const xs = mindmapNodesList.map(n => n.x), ys = mindmapNodesList.map(n => n.y);
-  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
-  const vw = mindmapViewport.clientWidth, vh = mindmapViewport.clientHeight;
-  const pad = 100;
-  const scale = Math.min((vw - pad * 2) / Math.max(1, maxX - minX), (vh - pad * 2) / Math.max(1, maxY - minY));
-  mmScale = Math.min(1.8, Math.max(0.15, scale));
-  panX = Math.round(vw / 2 - ((minX + maxX) / 2) * mmScale);
-  panY = Math.round(vh / 2 - ((minY + maxY) / 2) * mmScale);
-  renderMindmap();
-  mmUpdateZoomLabel();
-}
-
-// (mmClosePanel bound inside bindMindmapPanel)
-
-
-// Bind Global Drag/Pan Events
-if (mindmapViewport) {
-  mindmapViewport.addEventListener('mousedown', (e) => {
-    if (e.target.closest('.mindmap-node')) return;
-    closeMindmapPanel();
-    isPanning = true;
-    mouseStartX = e.clientX;
-    mouseStartY = e.clientY;
-    originalPanX = panX;
-    originalPanY = panY;
-  });
-}
-
-window.addEventListener('mousemove', (e) => {
-  if (draggingNodeId) {
-    const dx = (e.clientX - mouseStartX) / mmScale;
-    const dy = (e.clientY - mouseStartY) / mmScale;
-    
-    const node = mindmapNodesList.find(n => n.id === draggingNodeId);
-    if (node) {
-      const incX = Math.round((originalNodeX + dx) - node.x);
-      const incY = Math.round((originalNodeY + dy) - node.y);
-      node.x = Math.round(originalNodeX + dx);
-      node.y = Math.round(originalNodeY + dy);
-      if (draggingShift && (incX !== 0 || incY !== 0)) {
-        mindmapNodesList.forEach(n => {
-          if (n.id !== node.id && isDescendantOf(n.id, node.id)) {
-            n.x += incX; n.y += incY;
-          }
-        });
-      }
-      renderMindmap();
-    }
-  } else if (isPanning) {
-    const dx = e.clientX - mouseStartX;
-    const dy = e.clientY - mouseStartY;
-    
-    panX = Math.round(originalPanX + dx);
-    panY = Math.round(originalPanY + dy);
-    renderMindmap();
-  }
-});
-
-function isDescendantOf(id, ancestorId) {
-  let n = mindmapNodesList.find(x => x.id === id);
-  let guard = 0;
-  while (n && n.parentId && guard++ < 1000) {
-    if (n.parentId === ancestorId) return true;
-    n = mindmapNodesList.find(x => x.id === n.parentId);
-  }
-  return false;
-}
-
-window.addEventListener('mouseup', () => {
-  if (draggingNodeId) {
-    saveMindmapState();
-    draggingNodeId = null;
-  }
-  isPanning = false;
-});
-
-// Wheel zoom (Ctrl/Cmd + scroll) + plain scroll conducts panning fallback
-if (mindmapViewport) {
-  mindmapViewport.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    if (e.ctrlKey || e.metaKey) {
-      mmSetZoom(mmScale * (e.deltaY < 0 ? 1.15 : 1 / 1.15));
-    } else {
-      panX = Math.round(panX - e.deltaX);
-      panY = Math.round(panY - e.deltaY);
-      renderMindmap();
-    }
-  }, { passive: false });
-}
-
-// Keyboard shortcuts for mindmap editing
-window.addEventListener('keydown', (e) => {
-  const mmOpen = document.getElementById('mindmapModal') && document.getElementById('mindmapModal').style.display === 'flex';
-  if (!mmOpen) return;
-  const t = e.target;
-  const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
-  if (typing) {
-    // Esc closes fast input while typing
-    if (e.key === 'Escape') {
-      const fi = document.getElementById('mindmapFastInput');
-      if (fi && fi.style.display === 'flex') { closeFastInput(); e.stopPropagation(); }
-    }
-    return;
-  }
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undoMindmap(); return; }
-  if ((e.metaKey || e.ctrlKey) && e.key === '+') { e.preventDefault(); mmSetZoom(mmScale * 1.2); return; }
-  if ((e.metaKey || e.ctrlKey) && e.key === '-') { e.preventDefault(); mmSetZoom(mmScale / 1.2); return; }
-  if (e.key === 'Escape') { closeMindmapPanel(); return; }
-  if (e.key === 'Delete' || e.key === 'Backspace') {
-    if (mindmapSelectedId && mindmapSelectedId !== 'root') { e.preventDefault(); deleteNodeBranch(mindmapSelectedId); return; }
-  }
-  if (e.key === 'Tab') {
-    if (mindmapSelectedId) { e.preventDefault(); addChildNode(mindmapSelectedId); return; }
-  }
-  if (e.key === 'c' || e.key === 'C') {
-    const n = mindmapNodesList.find(x => x.id === mindmapSelectedId);
-    if (n && mindmapNodesList.some(x => x.parentId === n.id)) { n.collapsed = !n.collapsed; pushUndo(); saveMindmapState(); renderMindmap(); }
-    return;
-  }
-  if (e.key === 'f' || e.key === 'F') { mmFitToView(); return; }
-  if (e.key === 'Enter') {
-    // edit selected node text
-    if (mindmapSelectedId) {
-      const n = mindmapNodesList.find(x => x.id === mindmapSelectedId);
-      const el = mindmapNodesContainer.querySelector(`[data-id="${mindmapSelectedId}"] .node-text`);
-      if (n && el && !e.shiftKey) {
-        e.preventDefault();
-        const input = document.createElement('input');
-        input.type = 'text';
-        input.className = 'node-input';
-        input.value = n.text;
-        el.parentNode.replaceChild(input, el);
-        input.focus(); input.select();
-        const saveText = () => {
-          const val = input.value.trim() || n.text;
-          n.text = val;
-          if (n.id === 'root') updateIdeaMainText(val);
-          pushUndo(); saveMindmapState(); renderMindmap();
-        };
-        input.addEventListener('keydown', (evt) => { if (evt.key === 'Enter') saveText(); if (evt.key === 'Escape') { input.value = n.text; saveText(); } });
-        input.addEventListener('blur', saveText);
-      }
-    }
-  }
-});
 
 // ---------------- VIEW 1 ADD-ON: ZEN LAYOUT CONTROLLER ----------------
 (function initZenLayout() {
@@ -4373,6 +3501,7 @@ window.addEventListener('keydown', (e) => {
   const toggleTasksBtn = document.getElementById('toggleTasksBtn');
   const toggleRightBtn = document.getElementById('toggleRightBtn');
   const toggleZenBtn = document.getElementById('toggleZenBtn');
+  const homeMenuBtn = document.getElementById('homeMenuBtn');
 
   const closeLeftDrawerBtn = document.getElementById('closeLeftDrawerBtn');
   const closeRightDrawerBtn = document.getElementById('closeRightDrawerBtn');
@@ -4404,16 +3533,16 @@ window.addEventListener('keydown', (e) => {
     const hint = document.getElementById('zenHint');
     if (!hint) return;
     hint.hidden = false;
-    toggleZenBtn.classList.add('is-hinted');
+    homeMenuBtn.classList.add('is-hinted');
     requestAnimationFrame(() => hint.classList.add('visible'));
     const dismiss = () => {
       hint.classList.remove('visible');
-      toggleZenBtn.classList.remove('is-hinted');
+      homeMenuBtn.classList.remove('is-hinted');
       setTimeout(() => { hint.hidden = true; }, 400);
       chrome.storage.local.set({ zenHintSeen: true });
     };
     setTimeout(dismiss, 9000);
-    toggleZenBtn.addEventListener('click', dismiss, { once: true });
+    homeMenuBtn.addEventListener('click', dismiss, { once: true });
   }
 
   // Load saved state on start. New users (no saved choice) start in Zen.
@@ -4611,7 +3740,7 @@ window.addEventListener('keydown', (e) => {
           bgFileName.textContent = '';
         }
         
-        const blurVal = (data.customBgBlur !== undefined) ? data.customBgBlur : 2;
+        const blurVal = (data.customBgBlur !== undefined) ? data.customBgBlur : 0;
         const bgBlurRange = document.getElementById('bgBlurRange');
         const bgBlurValue = document.getElementById('bgBlurValue');
         if (bgBlurRange && bgBlurValue) {
@@ -4636,7 +3765,7 @@ window.addEventListener('keydown', (e) => {
     const file = e.target.files[0];
     if (!file) return;
 
-    bgFileName.textContent = 'Đang xử lý ảnh…';
+    bgFileName.textContent = t('Đang xử lý ảnh…');
 
     const reader = new FileReader();
     reader.onload = function(event) {
@@ -4678,19 +3807,19 @@ window.addEventListener('keydown', (e) => {
           });
         } catch (err) {
           console.error('Lỗi khi nén ảnh nền:', err);
-          bgFileName.textContent = 'Không dùng được ảnh này, hãy thử ảnh khác.';
+          bgFileName.textContent = t('Không dùng được ảnh này, hãy thử ảnh khác.');
         }
       };
       
       img.onerror = function() {
-        bgFileName.textContent = 'Không đọc được ảnh này, hãy thử ảnh khác.';
+        bgFileName.textContent = t('Không đọc được ảnh này, hãy thử ảnh khác.');
       };
       
       img.src = event.target.result;
     };
     
     reader.onerror = function() {
-      bgFileName.textContent = 'Không đọc được tệp, hãy thử lại.';
+      bgFileName.textContent = t('Không đọc được tệp, hãy thử lại.');
     };
     
     reader.readAsDataURL(file);
@@ -4738,91 +3867,76 @@ function getWeatherZenInfo(code) {
     case 0:
       return {
         emoji: '☀️',
-        desc: 'Trời quang mây tạnh',
-        quote: 'Hôm nay trời nắng ấm, hãy dành vài phút tản bộ hít thở khí trời.'
+        desc: t('Trời quang mây tạnh'),
+        quote: t('Hôm nay trời nắng ấm, hãy dành vài phút tản bộ hít thở khí trời.')
       };
     case 1:
     case 2:
     case 3:
       return {
         emoji: '⛅',
-        desc: 'Mây rải rác',
-        quote: 'Mây nhẹ che bóng mát, giữ cho tâm trí thư thái nhẹ nhàng.'
+        desc: t('Mây rải rác'),
+        quote: t('Mây nhẹ che bóng mát, giữ cho tâm trí thư thái nhẹ nhàng.')
       };
     case 45:
     case 48:
       return {
         emoji: '🌫️',
-        desc: 'Sương mù',
-        quote: 'Sương phủ che lối, hãy tập trung vào từng bước đi hiện tại.'
+        desc: t('Sương mù'),
+        quote: t('Sương phủ che lối, hãy tập trung vào từng bước đi hiện tại.')
       };
     case 51:
     case 53:
     case 55:
       return {
         emoji: '🌧️',
-        desc: 'Mưa phùn',
-        quote: 'Trời đổ mưa phùn se lạnh, thích hợp để đọc sách và tĩnh tâm.'
+        desc: t('Mưa phùn'),
+        quote: t('Trời đổ mưa phùn se lạnh, thích hợp để đọc sách và tĩnh tâm.')
       };
     case 61:
     case 63:
     case 65:
       return {
         emoji: '🌧️',
-        desc: 'Mưa lớn',
-        quote: 'Mưa rơi mát mẻ, hãy lắng nghe tiếng nước rơi và xoa dịu tâm hồn.'
+        desc: t('Mưa lớn'),
+        quote: t('Mưa rơi mát mẻ, hãy lắng nghe tiếng nước rơi và xoa dịu tâm hồn.')
       };
     case 71:
     case 73:
     case 75:
       return {
         emoji: '❄️',
-        desc: 'Tuyết rơi',
-        quote: 'Tuyết trắng rơi lạnh, hãy giữ ấm cơ thể và tìm sự bình yên bên trong.'
+        desc: t('Tuyết rơi'),
+        quote: t('Tuyết trắng rơi lạnh, hãy giữ ấm cơ thể và tìm sự bình yên bên trong.')
       };
     case 80:
     case 81:
     case 82:
       return {
         emoji: '🌦️',
-        desc: 'Mưa rào',
-        quote: 'Cơn mưa rào bất chợt đến rồi đi, như mọi giông bão trong lòng.'
+        desc: t('Mưa rào'),
+        quote: t('Cơn mưa rào bất chợt đến rồi đi, như mọi giông bão trong lòng.')
       };
     case 95:
     case 96:
     case 99:
       return {
         emoji: '⛈️',
-        desc: 'Giông bão',
-        quote: 'Giông sét ngoài kia, hãy giữ sự bình yên kiên định bên trong.'
+        desc: t('Giông bão'),
+        quote: t('Giông sét ngoài kia, hãy giữ sự bình yên kiên định bên trong.')
       };
     default:
       return {
         emoji: '🌡️',
-        desc: 'Thời tiết ổn định',
-        quote: 'Mỗi ngày đều là một ngày đẹp trời để sống trọn vẹn.'
+        desc: t('Thời tiết ổn định'),
+        quote: t('Mỗi ngày đều là một ngày đẹp trời để sống trọn vẹn.')
       };
   }
 }
 
 function initWeather(forceRefresh = false) {
   const weatherWidget = document.getElementById('weatherWidget');
-  const weatherDetailedCard = document.getElementById('weatherDetailedCard');
   if (!weatherWidget) return;
-
-  // Click to toggle detailed card
-  weatherWidget.onclick = (e) => {
-    e.stopPropagation();
-    const isHidden = weatherDetailedCard.style.display === 'none';
-    weatherDetailedCard.style.display = isHidden ? 'flex' : 'none';
-  };
-
-  // Close when clicking outside
-  document.addEventListener('click', (e) => {
-    if (weatherDetailedCard && !weatherDetailedCard.contains(e.target) && e.target !== weatherWidget) {
-      weatherDetailedCard.style.display = 'none';
-    }
-  });
 
   chrome.storage.sync.get(['weatherLocation'], (syncData) => {
     const customCity = syncData.weatherLocation ? syncData.weatherLocation.trim() : '';
@@ -4832,7 +3946,8 @@ function initWeather(forceRefresh = false) {
       const now = Date.now();
       
       // If cache exists, is not expired (< 30 minutes), and location matches custom city
-      if (!forceRefresh && cache && (now - cache.timestamp < 30 * 60 * 1000) && (cache.customCity === customCity)) {
+      // A cache from before 1.4 has no lang: its city name came back in Vietnamese
+      if (!forceRefresh && cache && (now - cache.timestamp < 30 * 60 * 1000) && (cache.customCity === customCity) && (cache.lang || 'vi') === ZenI18n.lang) {
         renderWeather(cache);
         return;
       }
@@ -4840,7 +3955,7 @@ function initWeather(forceRefresh = false) {
       // Refresh weather
       if (customCity) {
         // Fetch coordinate from geocoding
-        fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(customCity)}&count=1&language=vi`)
+        fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(customCity)}&count=1&language=${ZenI18n.lang}`)
           .then(res => res.json())
           .then(data => {
             if (data.results && data.results[0]) {
@@ -4848,12 +3963,12 @@ function initWeather(forceRefresh = false) {
               const cityName = res.name + (res.country ? `, ${res.country}` : '');
               fetchWeatherFromApi(res.latitude, res.longitude, cityName, customCity);
             } else {
-              setWeatherError(`Không tìm thấy "${customCity}"`);
+              setWeatherError(t('Không tìm thấy "{city}"', { city: customCity }));
             }
           })
           .catch((err) => {
             console.error('Weather Geocoding API failed:', err);
-            setWeatherError('Lỗi kết nối định vị');
+            setWeatherError(t('Lỗi kết nối định vị'));
           });
       } else {
         // No city set: guess it from the IP. (navigator.geolocation needs the "geolocation"
@@ -4870,7 +3985,7 @@ const IP_LOCATION_TTL = 24 * 60 * 60 * 1000;
 function fetchIpLocation() {
   chrome.storage.local.get('ipLocation', ({ ipLocation }) => {
     if (ipLocation && Date.now() - ipLocation.timestamp < IP_LOCATION_TTL) {
-      fetchWeatherFromApi(ipLocation.latitude, ipLocation.longitude, ipLocation.city, '');
+      fetchWeatherFromApi(ipLocation.latitude, ipLocation.longitude, ipLocation.city || t('Vị trí của bạn'), '');
       return;
     }
     requestIpLocation();
@@ -4882,17 +3997,17 @@ function requestIpLocation() {
     .then(res => res.ok ? res.json() : {})
     .then(data => {
       if (data.latitude && data.longitude) {
-        const city = data.city || 'Vị trí của bạn';
-        chrome.storage.local.set({ ipLocation: { latitude: data.latitude, longitude: data.longitude, city, timestamp: Date.now() } });
-        fetchWeatherFromApi(data.latitude, data.longitude, city, '');
+        // Saved without the fallback name, so "your location" follows the interface language
+        chrome.storage.local.set({ ipLocation: { latitude: data.latitude, longitude: data.longitude, city: data.city || '', timestamp: Date.now() } });
+        fetchWeatherFromApi(data.latitude, data.longitude, data.city || t('Vị trí của bạn'), '');
       } else {
         // Hard fallback to Hanoi
-        fetchWeatherFromApi(21.0285, 105.8542, 'Hà Nội', '');
+        fetchWeatherFromApi(21.0285, 105.8542, t('Hà Nội'), '');
       }
     })
     .catch(() => {
       // Hard fallback to Hanoi
-      fetchWeatherFromApi(21.0285, 105.8542, 'Hà Nội', '');
+      fetchWeatherFromApi(21.0285, 105.8542, t('Hà Nội'), '');
     });
 }
 
@@ -4903,7 +4018,7 @@ function fetchWeatherFromApi(lat, lng, cityName, customCity) {
     .then(res => res.json())
     .then(data => {
       if (!data.current) {
-        setWeatherError('Dữ liệu thời tiết lỗi');
+        setWeatherError(t('Dữ liệu thời tiết lỗi'));
         return;
       }
       
@@ -4913,6 +4028,7 @@ function fetchWeatherFromApi(lat, lng, cityName, customCity) {
       // Construct cache object
       const cache = {
         timestamp: Date.now(),
+        lang: ZenI18n.lang,
         customCity: customCity,
         cityName: cityName,
         temp: Math.round(current.temperature_2m),
@@ -4930,7 +4046,9 @@ function fetchWeatherFromApi(lat, lng, cityName, customCity) {
         for (let i = 1; i <= 3; i++) {
           if (daily.time[i]) {
             const dateObj = new Date(daily.time[i]);
-            const dayName = daysOfWeek[dateObj.getDay()];
+            const dayName = ZenI18n.lang === 'en'
+              ? dateObj.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' })
+              : daysOfWeek[dateObj.getDay()];
             cache.forecast.push({
               dayName: dayName,
               weatherCode: daily.weather_code[i],
@@ -4947,7 +4065,7 @@ function fetchWeatherFromApi(lat, lng, cityName, customCity) {
     })
     .catch((err) => {
       console.error('Weather forecast API failed:', err);
-      setWeatherError('Lỗi kết nối máy chủ thời tiết');
+      setWeatherError(t('Lỗi kết nối máy chủ thời tiết'));
     });
 }
 
@@ -4969,11 +4087,14 @@ function renderWeather(cache) {
   const widget = document.getElementById('weatherWidget');
   if (widget) {
     widget.classList.remove('is-error');
-    widget.title = 'Xem chi tiết thời tiết';
-    widget.removeAttribute('aria-label');
+    widget.setAttribute('aria-label', `${cache.cityName}, ${cache.temp}°C, ${info.desc}`);
+    widget.title = `${cache.cityName} · ${info.desc}`;
   }
-  if (tempDisplay) tempDisplay.textContent = `${cache.cityName}, ${cache.temp}°C`;
-  if (descDisplay) descDisplay.textContent = `· ${info.desc}`;
+  // On the wallpaper: only the sky and the number. Place and words open with the card.
+  if (tempDisplay) tempDisplay.textContent = `${cache.temp}°`;
+  const place = document.getElementById('wdPlace');
+  if (place) place.textContent = cache.cityName;
+  if (descDisplay) descDisplay.textContent = info.desc;
   if (iconEmoji) iconEmoji.textContent = info.emoji;
 
   // Update detailed card
@@ -5007,7 +4128,7 @@ function setWeatherError(msg) {
   if (iconEmoji) iconEmoji.textContent = '🌫️';
   if (widget) {
     widget.classList.add('is-error');
-    widget.title = `${msg}. Kiểm tra mạng hoặc "Địa phương" trong Cài đặt.`;
+    widget.title = t('{msg}. Kiểm tra mạng hoặc "Địa phương" trong Cài đặt.', { msg });
     widget.setAttribute('aria-label', msg);
   }
 }
@@ -5022,7 +4143,7 @@ if (expandQuoteBtn) {
     const textEl = document.getElementById('quoteText');
     if (textEl) {
       const isExpanded = textEl.classList.toggle('expanded');
-      expandQuoteBtn.textContent = isExpanded ? 'Thu gọn' : 'Xem đầy đủ';
+      expandQuoteBtn.textContent = isExpanded ? t('Thu gọn') : t('Xem đầy đủ');
     }
   });
 }
@@ -5059,8 +4180,22 @@ function syncAppearanceUI() {
   });
 }
 
+// Language: switching reloads the tab so every view is rebuilt in the new language
+(function initLanguageSetting() {
+  const sel = document.getElementById('settingsLang');
+  if (!sel || !window.ZenI18n) return;
+  sel.value = ZenI18n.getPref();
+  sel.addEventListener('change', () => ZenI18n.setPref(sel.value));
+})();
+
 (function initAppearanceControls() {
   if (!window.ZenAppearance) return;
+
+  const liteToggle = document.getElementById('liteMode');
+  if (liteToggle) {
+    liteToggle.checked = ZenAppearance.isLite();
+    liteToggle.addEventListener('change', () => { ZenAppearance.setLite(liteToggle.checked); flashSettingsSaved(); });
+  }
 
   document.querySelectorAll('[data-theme-option]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -5107,11 +4242,11 @@ function updateFocusMeta() {
   if (!el) return;
   const full = getModeDuration(timerMode);
   if (isTimerRunning) {
-    el.textContent = `Kết thúc lúc ${formatClock(new Date(targetTime))}`;
+    el.textContent = t('Kết thúc lúc {time}', { time: formatClock(new Date(targetTime)) });
   } else if (Math.round(timeLeft) < full) {
-    el.textContent = 'Đã tạm dừng';
+    el.textContent = t('Đã tạm dừng');
   } else {
-    el.textContent = `${Math.round(full / 60)} phút`;
+    el.textContent = t('{n} phút', { n: Math.round(full / 60) });
   }
 }
 
@@ -5155,8 +4290,8 @@ function renderFocusSessions() {
     }
     if (text) {
       text.textContent = stats.sessions === 0
-        ? 'Chưa có phiên nào hôm nay'
-        : `Hôm nay: ${stats.sessions} phiên · ${stats.minutes} phút tập trung`;
+        ? t('Chưa có phiên nào hôm nay')
+        : t('Hôm nay: {sessions} phiên · {minutes} phút tập trung', { sessions: stats.sessions, minutes: stats.minutes });
     }
   });
 }
@@ -5239,7 +4374,7 @@ function renderFocusSuggestions(current, intention) {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = item.intention ? `☀ ${item.text}` : item.text;
-    b.title = item.intention ? 'Ý định sáng nay' : 'Việc chưa xong';
+    b.title = item.intention ? t('Ý định sáng nay') : t('Việc chưa xong');
     b.addEventListener('pointerdown', e => e.preventDefault()); // keep the input's focus
     b.addEventListener('click', () => {
       // The intention is today's journal entry; a task labels the session without replacing it
@@ -5285,21 +4420,27 @@ function renderFocusSuggestions(current, intention) {
 // ---- Ambient sound pills: drive the existing dock player so both stay in sync ----
 function syncFocusSounds() {
   const active = ambientPlayer.isPlaying() ? ambientPlayer.kind : 'off';
-  document.querySelectorAll('#focusSounds [data-sound]').forEach(btn => {
+  document.querySelectorAll('[data-sound]').forEach(btn => {
     const on = btn.dataset.sound === active;
     btn.classList.toggle('active', on);
     btn.setAttribute('aria-checked', on);
-    if (on) {
-      const label = document.getElementById('soundPickerLabel');
-      if (label) label.textContent = btn.textContent.trim();
+    if (!on) return;
+    const name = btn.textContent.trim();
+    const label = document.getElementById('soundPickerLabel');
+    if (label) label.textContent = name;
+    const home = document.getElementById('homeSoundBtn');
+    if (home && btn.closest('#homeSounds')) {
+      home.classList.toggle('is-playing', active !== 'off');
+      home.title = active === 'off' ? t('Âm thanh nền') : t('Đang phát: {name}', { name });
+      home.setAttribute('aria-label', home.title);
     }
   });
 }
 
-// Focus footer popovers (sound picker, keyboard shortcuts): one open at a time,
+// Popovers on Home (weather, tools, sound) and in the Focus footer: one open at a time,
 // closed by a second click, a click outside or Esc
 (function initFocusPopovers() {
-  const pairs = [['soundPickerBtn', 'focusSounds'], ['kbdHelpBtn', 'focusKbdHint']]
+  const pairs = [['weatherWidget', 'weatherDetailedCard'], ['homeMenuBtn', 'homeMenu'], ['homeSoundBtn', 'homeSounds'], ['soundPickerBtn', 'focusSounds'], ['kbdHelpBtn', 'focusKbdHint']]
     .map(([b, p]) => [document.getElementById(b), document.getElementById(p)])
     .filter(([b, p]) => b && p);
   const closeAll = except => pairs.forEach(([b, p]) => {
@@ -5318,14 +4459,32 @@ function syncFocusSounds() {
     pop.addEventListener('click', e => e.stopPropagation());
   });
   document.addEventListener('click', () => closeAll());
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+  // Esc closes the popover first (and only it), and hands focus back to its button
+  document.addEventListener('keydown', e => {
+    const open = pairs.find(([, p]) => !p.hidden);
+    if (e.key !== 'Escape' || !open) return;
+    e.stopImmediatePropagation();
+    closeAll();
+    open[0].focus();
+  }, true);
+  // ↑ ↓ walk through a menu
+  pairs.forEach(([btn, pop]) => pop.addEventListener('keydown', e => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    const items = [...pop.querySelectorAll('button:not([hidden])')];
+    if (!items.length) return;
+    e.preventDefault();
+    items[(items.indexOf(document.activeElement) + step + items.length) % items.length].focus();
+  }));
+  document.querySelectorAll('#homeMenu button').forEach(b => b.addEventListener('click', () => closeAll()));
+  document.getElementById('addMusicBtn')?.addEventListener('click', () => { closeAll(); openSettingsAt('customAudioUrl'); });
   // Picking a sound closes the picker
-  document.querySelectorAll('#focusSounds [data-sound]').forEach(b => b.addEventListener('click', () => setTimeout(() => closeAll(), 150)));
+  document.querySelectorAll('[data-sound]').forEach(b => b.addEventListener('click', () => setTimeout(() => closeAll(), 150)));
 })();
 
 (function initFocusSounds() {
   const selectEl = document.getElementById('ambientSoundSelect');
-  document.querySelectorAll('#focusSounds [data-sound]').forEach(btn => {
+  document.querySelectorAll('[data-sound]').forEach(btn => {
     btn.addEventListener('click', () => {
       const sound = btn.dataset.sound;
       if (sound === 'off') {
@@ -5342,6 +4501,9 @@ function syncFocusSounds() {
   });
   if (playBtn) playBtn.addEventListener('click', () => setTimeout(syncFocusSounds, 120));
   if (selectEl) selectEl.addEventListener('change', () => setTimeout(syncFocusSounds, 120));
+  // A linked track can take a while to start, or stop by itself
+  ['playing', 'pause'].forEach(ev => relaxingAudio?.addEventListener(ev, syncFocusSounds));
+  syncFocusSounds();
 })();
 
 // ---- Modes, fullscreen, keyboard shortcuts ----

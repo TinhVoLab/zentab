@@ -12,7 +12,7 @@
   const DEFAULTS = [
     { name: 'Gmail', url: 'https://mail.google.com/' },
     { name: 'Google', url: 'https://www.google.com/' },
-    { name: 'Lịch', url: 'https://calendar.google.com/' },
+    { name: t('Lịch'), url: 'https://calendar.google.com/' },
     { name: 'Drive', url: 'https://drive.google.com/' }
   ];
 
@@ -52,7 +52,7 @@
       a.className = 'quick-link';
       a.href = link.url;
       a.rel = 'noopener';
-      a.setAttribute('aria-label', `${link.name} · bấm phải để sửa`);
+      a.setAttribute('aria-label', t('{name} · bấm phải để sửa', { name: link.name }));
       const mark = document.createElement('span');
       mark.className = 'quick-link-mark';
       mark.setAttribute('aria-hidden', 'true');
@@ -68,8 +68,8 @@
       const add = document.createElement('button');
       add.type = 'button';
       add.className = 'quick-link quick-link-add';
-      add.setAttribute('aria-label', 'Thêm lối tắt');
-      add.innerHTML = '<span class="quick-link-mark" aria-hidden="true">＋</span><span class="quick-link-tip">Thêm lối tắt</span>';
+      add.setAttribute('aria-label', t('Thêm lối tắt'));
+      add.innerHTML = '<span class="quick-link-mark" aria-hidden="true">＋</span><span class="quick-link-tip">' + t('Thêm lối tắt') + '</span>';
       add.addEventListener('click', () => openEditor(-1, add));
       tiles.push(add);
     }
@@ -111,7 +111,7 @@
     e.preventDefault();
     const url = normalizeUrl(urlInput.value);
     if (!url) {
-      errorEl.textContent = 'Địa chỉ chưa đúng. Ví dụ: mail.google.com';
+      errorEl.textContent = t('Địa chỉ chưa đúng. Ví dụ: mail.google.com');
       urlInput.focus();
       return;
     }
@@ -132,8 +132,8 @@
     render();
     closeEditor(false);
     if (typeof zenToast === 'function') {
-      zenToast(`Đã xoá lối tắt ${removed.name}`, {
-        actionLabel: 'Hoàn tác',
+      zenToast(t('Đã xoá lối tắt {name}', { name: removed.name }), {
+        actionLabel: t('Hoàn tác'),
         onAction: () => { links.splice(Math.min(index, links.length), 0, removed); links = links.slice(0, MAX); save(); render(); }
       });
     }

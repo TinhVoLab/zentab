@@ -8,10 +8,10 @@
     aurora:   { name: 'Cực quang',  tone: 'dark' },
     ocean:    { name: 'Đại dương',  tone: 'dark' },
     forest:   { name: 'Rừng sâu',   tone: 'dark' },
-    ember:    { name: 'Than hồng',  tone: 'dark' },
+    temple:   { name: 'Hiên chùa',  tone: 'dark' },
     graphite: { name: 'Than chì',   tone: 'dark' },
     sunrise:  { name: 'Bình minh',  tone: 'light' },
-    lavender: { name: 'Oải hương',  tone: 'light' },
+    bamboo:   { name: 'Rừng trúc',  tone: 'light' },
     sand:     { name: 'Cát trắng',  tone: 'light' },
     mist:     { name: 'Sương mai',  tone: 'light' },
     moon:     { name: 'Đêm trăng',  tone: 'dark' },
@@ -19,6 +19,10 @@
     senchieu: { name: 'Sen chiều',  tone: 'dark' },
     senngoc:  { name: 'Sen ngọc',   tone: 'dark' }
   };
+  // 'bytime' is also a valid choice: it resolves to sensom / senchieu / senngoc (see applyWallpaper)
+
+  // Retired scenes: whoever had one gets the nearest in mood
+  const RETIRED = { ember: 'tahoe', lavender: 'sunrise' };
 
   // What a new tab shows until the user picks a wallpaper
   const DEFAULT_WALLPAPER = 'senngoc';
@@ -33,8 +37,10 @@
   const root = document.documentElement;
 
   function applyTheme(theme) {
-    if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
-    else delete root.dataset.theme; // 'auto' → follow prefers-color-scheme
+    // 'auto' follows the wallpaper, not the system: light glass over a dark scene turns to grey slabs
+    const fixed = theme === 'light' || theme === 'dark';
+    root.dataset.theme = fixed ? theme : root.dataset.wpTone || 'dark';
+    root.toggleAttribute('data-theme-auto', !fixed); // the journal's paper still follows the system
   }
 
   // ---- Photos: read their brightness where text sits ----
@@ -78,13 +84,33 @@
   function applyPhoto(result) {
     root.style.setProperty('--scrim-a', result.scrim);
     root.dataset.wpTone = result.tone;
+    applyTheme(read('zt-theme', 'auto'));
   }
 
+  // "Theo giờ": the three lotus scenes follow the day (early morning, afternoon, night)
+  const BY_TIME = 'bytime';
+  const sceneForHour = h => (h >= 5 && h < 12 ? 'sensom' : h >= 12 && h < 18 ? 'senchieu' : 'senngoc');
+  let byTimeTimer = null;
+  function scheduleNextScene() {
+    clearTimeout(byTimeTimer);
+    const now = new Date(), next = new Date(now);
+    const h = now.getHours();
+    next.setHours(h < 5 ? 5 : h < 12 ? 12 : h < 18 ? 18 : 29, 0, 5, 0); // 29h = 5:00 tomorrow
+    byTimeTimer = setTimeout(() => { if (read('zt-wallpaper', DEFAULT_WALLPAPER) === BY_TIME) applyWallpaper(BY_TIME); }, next - now);
+  }
+  // A tab left open overnight, or a laptop waking up, catches up when it's looked at again
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && read('zt-wallpaper', DEFAULT_WALLPAPER) === BY_TIME && !root.hasAttribute('data-custom-bg')) applyWallpaper(BY_TIME);
+  });
+
   function applyWallpaper(id) {
+    if (id === BY_TIME) { id = sceneForHour(new Date().getHours()); scheduleNextScene(); }
+    else clearTimeout(byTimeTimer);
     if (!WALLPAPERS[id]) id = DEFAULT_WALLPAPER;
     const wp = WALLPAPERS[id];
     root.dataset.wallpaper = id;
     root.dataset.wpTone = wp.tone;
+    applyTheme(read('zt-theme', 'auto'));
     root.style.removeProperty('--scrim-a');
     if (root.dataset.wallpaper === 'lotus') {
       try { const cached = JSON.parse(read('zt-photo-lotus', 'null')); if (cached) applyPhoto({ ...cached, tone: 'dark' }); } catch (e) {}
@@ -95,7 +121,14 @@
     }
   }
 
-  applyTheme(read('zt-theme', 'auto'));
+  // Lite mode: no live blur. 'auto' turns it on for low-end machines (≤4 cores or ≤4 GB RAM)
+  const LOW_END = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+  function liteOn(pref) { return pref === 'on' || (pref === 'auto' && LOW_END); }
+  function applyLite(pref) { root.toggleAttribute('data-lite', liteOn(pref)); }
+
+  applyLite(read('zt-lite', 'auto'));
+  const heir = RETIRED[read('zt-wallpaper', '')];
+  if (heir) write('zt-wallpaper', heir);
   applyWallpaper(read('zt-wallpaper', DEFAULT_WALLPAPER));
   // An uploaded photo is applied later by script.js; use its last known reading meanwhile
   // so a bright photo doesn't flash white text first
@@ -107,6 +140,8 @@
     getWallpaper: () => read('zt-wallpaper', DEFAULT_WALLPAPER),
     setTheme(theme) { write('zt-theme', theme); applyTheme(theme); },
     setWallpaper(id) { write('zt-wallpaper', id); applyWallpaper(id); },
+    isLite: () => liteOn(read('zt-lite', 'auto')),
+    setLite(on) { const pref = on ? 'on' : 'off'; write('zt-lite', pref); applyLite(pref); },
     // An uploaded photo: its own reading decides the text tone and shade strength
     setCustomActive(active, src) {
       root.toggleAttribute('data-custom-bg', !!active);

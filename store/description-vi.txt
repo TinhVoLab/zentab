@@ -1,0 +1,43 @@
+🆕 MỚI TRONG 1.7
+• Gõ mõ và lần chuỗi: ngồi trong hiên chùa nhìn ra hồ sen, mỗi tiếng mõ hay hạt chuỗi làm sen nở dần. Có câu niệm sẵn hoặc câu của riêng bạn
+• Góc thư giãn nằm ngay trên thanh bên, mở lúc nào cũng được chỉ với một lần bấm
+• Tám hình nền vẽ mới: hồ sen lúc sớm, chiều và đêm trăng, vịnh núi đá, cực quang, ruộng bậc thang, hiên chùa, rừng trúc
+• Đồng hồ nét mảnh, hoà vào cảnh, trả lại chỗ cho hình nền
+
+ZenTab biến tab mới thành một góc tĩnh lặng giúp bạn tập trung vào điều quan trọng nhất trong ngày.
+
+☀ Ý ĐỊNH MỖI SÁNG
+Mỗi tab mới hỏi bạn một câu: "Điều gì quan trọng nhất hôm nay?" — viết một dòng (có gợi ý sẵn), rồi bắt đầu phiên tập trung. Bên dưới là một hàng lối tắt gọn gàng tới các trang bạn hay mở.
+
+⏱ TẬP TRUNG (POMODORO)
+Một bông sen nở dần theo phiên. Chọn độ dài phiên, nghỉ ngắn, nghỉ dài, toàn màn hình, phím tắt, thống kê phút tập trung 7 ngày.
+
+📓 NHẬT KÝ
+Cuốn sổ lật trang thật, hai kiểu giấy, chấm tâm trạng, câu hỏi cuối ngày, tìm kiếm, #thẻ, xuất Markdown, in theo tháng và sao lưu. Câu nói của ngày hiện ngay trong sổ.
+
+✅ NHIỆM VỤ, GHI CHÚ, THÓI QUEN, SƠ ĐỒ Ý TƯỞNG
+Danh sách việc gọn, một dòng một việc. Xoá nhầm? Bấm hoàn tác.
+
+💬 LỜI NHẮN & LỜI HỎI THĂM
+Câu nói đổi theo thời điểm trong ngày; giữ câu bạn thích, ẩn câu không hợp, tự thêm câu của riêng mình. Mỗi ngày một lời hỏi thăm nhẹ nhàng.
+
+👀 NGHỈ MẮT & GIÃN NGƯỜI
+Một lời nhắc nhỏ khi bạn đã ngồi lâu: nhìn xa 20 giây, hoặc một phút giãn cổ, vai, cổ tay. Tắt được trong Cài đặt.
+
+🌿 GÓC THƯ GIÃN
+Hít thở, bóp bóng xốp, thả đèn hoa đăng, gõ mõ và lần chuỗi — mở rộng toàn khung khi cần. Âm thanh nền mưa, sóng, gió rừng tạo ngay trong trình duyệt, cùng một bản nhạc nền ZenTab bật trong Cài đặt.
+
+🪷 ẢNH NỀN
+Mười lăm cảnh vẽ sẵn, hoặc ảnh của riêng bạn. Chữ tự đổi độ tương phản theo ảnh.
+
+☯ LÁ SỐ TỬ VI & GIỜ HOÀNG ĐẠO
+Bát Tự, lá số Tử Vi, đại hạn, giờ hoàng đạo, âm lịch. Tính ngay trên máy.
+
+✨ AI MENTOR (TUỲ CHỌN)
+Dùng khoá Gemini API của riêng bạn để nhận lời khuyên mỗi ngày dựa trên nhiệm vụ và lá số.
+
+🌏 NGÔN NGỮ & MÁY CŨ
+Giao diện tiếng Việt và tiếng Anh. Mỗi ngày một câu tiếng Anh văn phòng có phát âm (cụm từ: XD-English). Chế độ nhẹ giúp máy cũ chạy mượt.
+
+🔒 RIÊNG TƯ
+Không máy chủ, không tài khoản, không quảng cáo, không theo dõi. Chỉ xin một quyền: storage.
