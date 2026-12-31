@@ -1,9 +1,9 @@
-// Draws the shader wallpapers (moonlit bay, aurora, rice terraces) and writes ../<name>.webp and ../thumb/<name>.webp.
-// Usage: node wallpapers/canh/render.js [dem-trang cuc-quang binh-minh]     Needs Chrome, cwebp and store/screenshots/src/node_modules.
+// Draws the shader wallpapers (moonlit bay, aurora, rice terraces, temple veranda, bamboo grove) and writes ../<name>.webp and ../thumb/<name>.webp.
+// Usage: node wallpapers/canh/render.js [dem-trang cuc-quang binh-minh hien-chua rung-truc]     Needs Chrome, cwebp and store/screenshots/src/node_modules.
 const { chromium } = require('../../store/screenshots/src/node_modules/playwright-core');
 const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
 const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
-const FILES = { 'dem-trang': 'moon.glsl', 'cuc-quang': 'aurora.glsl', 'binh-minh': 'sunrise.glsl' }, SCALE = +process.env.SCALE || 3; // drawn at 4320 wide, kept at 2880: smooth edges
+const FILES = { 'dem-trang': 'moon.glsl', 'cuc-quang': 'aurora.glsl', 'binh-minh': 'sunrise.glsl', 'hien-chua': 'temple.glsl', 'rung-truc': 'bamboo.glsl' }, SCALE = +process.env.SCALE || 3; // drawn at 4320 wide, kept at 2880: smooth edges
 function draw([src, S]) { // in the page: small tiles, so no single draw holds the GPU for long
   const c = document.createElement('canvas'); c.width = 1440 * S; c.height = 900 * S;
   const gl = c.getContext('webgl2', { preserveDrawingBuffer: true }), p = gl.createProgram();

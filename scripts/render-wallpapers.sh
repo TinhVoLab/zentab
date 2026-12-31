@@ -1,6 +1,6 @@
 #!/bin/sh
 # Turns wallpapers/*.svg into the images the extension loads: a 2880x1800 .webp and a small one for Settings.
-# Not from SVGs: sen-* (wallpapers/sen/render.js), dem-trang, cuc-quang and binh-minh (wallpapers/canh/render.js).
+# Not from SVGs: sen-* (wallpapers/sen/render.js), and the scenes in wallpapers/canh/render.js.
 # (Drawing the SVG itself takes a few tenths of a second on every new tab.)  Needs Chrome and cwebp.
 # Usage: scripts/render-wallpapers.sh [name ...]     e.g. scripts/render-wallpapers.sh hoang-hon
 set -e

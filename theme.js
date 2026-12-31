@@ -8,10 +8,10 @@
     aurora:   { name: 'Cực quang',  tone: 'dark' },
     ocean:    { name: 'Đại dương',  tone: 'dark' },
     forest:   { name: 'Rừng sâu',   tone: 'dark' },
-    ember:    { name: 'Than hồng',  tone: 'dark' },
+    temple:   { name: 'Hiên chùa',  tone: 'dark' },
     graphite: { name: 'Than chì',   tone: 'dark' },
     sunrise:  { name: 'Bình minh',  tone: 'light' },
-    lavender: { name: 'Oải hương',  tone: 'light' },
+    bamboo:   { name: 'Rừng trúc',  tone: 'light' },
     sand:     { name: 'Cát trắng',  tone: 'light' },
     mist:     { name: 'Sương mai',  tone: 'light' },
     moon:     { name: 'Đêm trăng',  tone: 'dark' },
@@ -20,6 +20,9 @@
     senngoc:  { name: 'Sen ngọc',   tone: 'dark' }
   };
   // 'bytime' is also a valid choice: it resolves to sensom / senchieu / senngoc (see applyWallpaper)
+
+  // Retired scenes: whoever had one gets the nearest in mood
+  const RETIRED = { ember: 'tahoe', lavender: 'sunrise' };
 
   // What a new tab shows until the user picks a wallpaper
   const DEFAULT_WALLPAPER = 'senngoc';
@@ -124,6 +127,8 @@
   function applyLite(pref) { root.toggleAttribute('data-lite', liteOn(pref)); }
 
   applyLite(read('zt-lite', 'auto'));
+  const heir = RETIRED[read('zt-wallpaper', '')];
+  if (heir) write('zt-wallpaper', heir);
   applyWallpaper(read('zt-wallpaper', DEFAULT_WALLPAPER));
   // An uploaded photo is applied later by script.js; use its last known reading meanwhile
   // so a bright photo doesn't flash white text first

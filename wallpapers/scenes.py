@@ -1,5 +1,5 @@
-# Draws seven wallpaper scenes as small SVGs:  python3 wallpapers/scenes.py wallpapers
-# (sen/ and canh/ draw the lotus ponds, the bay, the aurora and the terraces with shaders.) The detail lives at the edges and in the lower third;
+# Draws five wallpaper scenes as small SVGs:  python3 wallpapers/scenes.py wallpapers
+# (The other scenes are shaders: see sen/ and canh/.) The detail lives at the edges and in the lower third;
 # the middle stays quiet for the clock.
 import math, random, sys
 W, H = 1600, 1000
@@ -126,26 +126,6 @@ def forest():
          '<ellipse cx="800" cy="720" rx="1000" ry="80" fill="#a9d1b4" opacity=".28" filter="url(#b30)"/>', ground(800, '#17392b', 12), trunks(12, 56, '#123024', .92, -20, W + 20, 1, 400), ground(872, '#0d231a', 14),
          trunks(5, 120, '#07140e', 1, -60, W + 60, 1, 620), ground(950, '#06120c', 12), ''.join(fern(x, y, s, c) for x, y, s, c in [(170, 930, 120, '#12382a'), (330, 965, 90, '#0f2f23'), (1300, 950, 100, '#12382a'), (1450, 925, 130, '#123a2b'), (40, 1000, 130, '#0a2118'), (1580, 1000, 140, '#0a2118')]), flies])
 
-# ---- Than hồng: a small fire under a wide night ----
-def ember():
-    r = random.Random(31); fx, fy = 1250, 838
-    stars = ''.join(f'<circle cx="{r.randint(0, W)}" cy="{r.randint(0, 560)}" r="{r.uniform(.5, 1.5):.1f}" opacity="{r.uniform(.2, .75):.2f}"/>' for _ in range(110))
-    sparks = ''
-    for i in range(58):
-        t = r.random() ** 1.25; y = fy - 60 - t * 640; x = fx + math.sin(t * 5.2) * 60 * t + r.gauss(0, 10 + 70 * t) - 90 * t * t; s = r.uniform(1, 2.8) * (1 - t * .5)
-        sparks += f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{s:.1f}" fill="{r.choice(["#ffd27a", "#ff9a4d", "#ff7038"])}" opacity="{(1 - t) * .8 + .15:.2f}"/>'
-    flame = lambda w, h, c, dx=0: f'<path d="M{fx + dx - w} {fy}C{fx + dx - w * 1.3:.0f} {fy - h * .4:.0f} {fx + dx - w * .2:.0f} {fy - h * .5:.0f} {fx + dx + w * .1:.0f} {fy - h}C{fx + dx + w * .5:.0f} {fy - h * .66:.0f} {fx + dx + w * 1.35:.0f} {fy - h * .4:.0f} {fx + dx + w} {fy}Z" fill="{c}"/>'
-    logs = ''.join(f'<g transform="translate({fx + x} {fy + y}) rotate({a})"><rect x="{-l / 2}" y="-8" width="{l}" height="16" rx="8" fill="#1c0b08"/><path d="M{-l / 2 + 8} -5h{l - 16}" stroke="#ff7a35" stroke-width="2.4" stroke-linecap="round" opacity=".75"/></g>' for x, y, l, a in [(-14, 6, 128, -13), (16, 8, 124, 15), (0, 15, 142, 2)])
-    coals = ''.join(f'<ellipse cx="{fx + r.gauss(0, 34):.0f}" cy="{fy + 12 + r.uniform(-5, 9):.0f}" rx="{r.uniform(3, 8):.0f}" ry="{r.uniform(2, 4):.0f}" fill="{r.choice(["#ffb45c", "#ff7a35", "#e84a1c"])}" opacity=".9"/>' for _ in range(20))
-    trees = lambda items, c: ''.join(pine(x, y, h, c, r) for x, y, h in items)
-    tent = f'<path d="M930 862L1006 748L1092 862Z" fill="#6b2f22"/><path d="M1006 748L1092 862H1040Z" fill="#b5542c"/><path d="M1006 748L1022 862H988Z" fill="#ffc978" opacity=".85"/><path d="M1006 748l-5 -9M1006 748l6 -9" stroke="#6b2f22" stroke-width="3"/>'
-    return svg('Than hồng: a campfire and a lit tent under a wide night sky, sparks rising.',
-        [lin('sky', [(0, '#0d0a18'), (.45, '#23121f'), (.75, '#4a1e22'), (1, '#6e2c20')]), rad('fire', [(0, '#ffb45c', .85), (.18, '#ff7a35', .5), (.5, '#c23a1c', .2), (1, '#c23a1c', 0)], fx, fy - 40, 520), lin('f1', [(0, '#ff7a35', .7), (1, '#e8481c')]), lin('f2', [(0, '#ffc25c'), (1, '#ff8a3a')]), lin('f3', [(0, '#fff3c4'), (1, '#ffd070')]), blur(1), blur(3), blur(8), blur(14)],
-        [rect('url(#sky)'), f'<g fill="#ffe9d6">{stars}</g>', land(wave(r, 690, 60), '#3a1a22', 'opacity=".8" filter="url(#b3)"'), land(wave(r, 748, 42), '#25101a', 'filter="url(#b1)"'),
-         trees([(x, 800 + r.uniform(-6, 14), r.uniform(70, 150)) for x in range(20, 560, 38)] + [(x, 806 + r.uniform(-6, 14), r.uniform(70, 140)) for x in range(1390, 1620, 34)], '#170a12'), land([(x, 838 - 10 * math.sin(x / 130) - 5 * math.sin(x / 41)) for x in range(-25, W + 51, 25)], '#1b0c10'), rect('url(#fire)'), tent,
-         f'<ellipse cx="{fx}" cy="{fy + 24}" rx="250" ry="24" fill="#ff8a3a" opacity=".3" filter="url(#b14)"/>', f'<g filter="url(#b1)">{flame(46, 128, "url(#f1)")}{flame(22, 78, "url(#f1)", -30)}{flame(22, 86, "url(#f1)", 30)}{flame(30, 92, "url(#f2)")}{flame(16, 54, "url(#f3)")}</g>', logs, coals, sparks,
-         trees([(-10, 1010, 420), (96, 1020, 300), (180, 1020, 210), (1610, 1010, 440), (1530, 1025, 250)], '#090409')])
-
 # ---- Than chì: pencil ridgelines on black paper ----
 def graphite():
     r = random.Random(8); out = ''; n = 30
@@ -163,27 +143,6 @@ def graphite():
         [rect('#0c0c0f'), rect('url(#low)'), rect('url(#halo)'), f'<g fill="#fff">{stars}</g>', '<circle cx="1290" cy="230" r="40" fill="#f1f1f8" mask="url(#cres)"/>', out, rect('url(#calm)')])
 
 # ---- Bình minh: flooded rice terraces catching the first light ----
-def lavender():
-    r = random.Random(25); hor = 660; vx = 760; rows = ''
-    for i in range(-15, 16):
-        a, b = vx + i * 15, vx + i * 168; a2, b2 = vx + (i + .62) * 15, vx + (i + .62) * 168
-        rows += poly([(a, hor), (a2, hor), (b2, H + 10), (b, H + 10)], 'url(#row)')
-        for k in range(34):
-            t = ((k + r.random()) / 34) ** 1.9; y = hor + 4 + (H - hor) * t; x = a + (b - a) * t + (a2 - a + (b2 - b - a2 + a) * t) * r.random(); s = 1 + 6.5 * t
-            if -20 < x < W + 20: rows += f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{s:.1f}" ry="{s * .62:.1f}" fill="{r.choice(["#a98be0", "#c9b2f2", "#8f74cc", "#e0d0fb"])}" opacity=".75"/>'
-    def sprig(x, y, h, a):
-        g = f'<path d="M0 0Q4 {-h * .5:.0f} 0 {-h}" stroke="#7f9a78" stroke-width="3" fill="none"/>'
-        for i in range(9):
-            yy = -h * (.52 + .055 * i); w = 9 - i * .6
-            g += f'<ellipse cx="{-w * .7:.1f}" cy="{yy:.0f}" rx="{w * .8:.1f}" ry="{w * .62:.1f}" fill="#9a7dd8"/><ellipse cx="{w * .7:.1f}" cy="{yy - 3:.0f}" rx="{w * .8:.1f}" ry="{w * .62:.1f}" fill="#b69cec"/>'
-        return f'<g transform="translate({x} {y}) rotate({a})">{g}</g>'
-    sprigs = ''.join(sprig(x, 1012, h, a) for x, h, a in [(20, 250, -6), (62, 310, 3), (108, 236, 9), (150, 180, 14), (1582, 260, 5), (1540, 320, -4), (1494, 240, -10), (1450, 176, -15)])
-    crown = ''.join(f'<circle cx="{1265 + max(-58, min(58, r.gauss(0, 34))):.0f}" cy="{556 + max(-34, min(26, r.gauss(0, 22))):.0f}" r="{r.randint(16, 30)}" fill="{r.choice(["#8fa58a", "#a3b79a", "#7f987f"])}"/>' for _ in range(38))
-    return svg('Oải hương: rows running to the horizon, one tree standing. Pale enough for dark text.',
-        [lin('sky', [(0, '#d5c8fa'), (.45, '#eadcf8'), (.8, '#fde6ec'), (1, '#fff1e6')]), rad('sun', [(0, '#fffaf0', .95), (.3, '#ffe9dc', .5), (1, '#ffe9dc', 0)], 420, 560, 520), lin('row', [(0, '#c4b0ea'), (1, '#a58adb')]), lin('soil', [(0, '#efe3f4'), (1, '#dccbe9')]), blur(1), blur(3), blur(6)],
-        [rect('url(#sky)'), rect('url(#sun)'), '<g filter="url(#b6)" fill="#fff" opacity=".7"><ellipse cx="1240" cy="220" rx="230" ry="14"/><ellipse cx="1120" cy="246" rx="150" ry="9"/><ellipse cx="260" cy="280" rx="200" ry="10"/></g>', land(wave(r, 612, 44), '#cdbfe6', 'opacity=".8" filter="url(#b3)"'), land(wave(r, 642, 26), '#b9a8d8', 'opacity=".75" filter="url(#b1)"'),
-         rect('url(#soil)', hor, H - hor), rows, f'<ellipse cx="1290" cy="{hor + 10}" rx="90" ry="7" fill="#7d68ad" opacity=".45" filter="url(#b3)"/>', f'<path d="M1258 {hor + 8}Q1264 610 1262 570H1270Q1270 612 1278 {hor + 8}Z" fill="#7a6a78"/>', f'<g>{crown}</g>', sprigs])
-
 # ---- Cát trắng: dunes and two women carrying shoulder poles along the crest ----
 def sand():
     r = random.Random(14)
@@ -210,5 +169,5 @@ def sand():
          land(front, 'url(#lit)'), poly(shade, 'url(#dark)'), ripples(480, 1090, 838, 9, '#d3b88f'), walker(1130, .92, '#a5525a'), walker(1214, .92, '#5f7f86'), land(near, 'url(#lit2)'), poly(nshade, 'url(#dark2)'), ripples(-20, 200, 900, 9, '#d9c19c'), ripples(420, 1500, 936, 6, '#cfb48c')])
 
 out = sys.argv[1]
-for name, draw in dict(tahoe=('hoang-hon', tahoe), ocean=('dai-duong', ocean), forest=('rung-sau', forest), ember=('than-hong', ember), graphite=('than-chi', graphite), lavender=('oai-huong', lavender), sand=('cat-trang', sand)).values():
+for name, draw in dict(tahoe=('hoang-hon', tahoe), ocean=('dai-duong', ocean), forest=('rung-sau', forest), graphite=('than-chi', graphite), sand=('cat-trang', sand)).values():
     s = draw(); open(f'{out}/{name}.svg', 'w', encoding='utf-8').write(s); print(name, len(s) // 1024, 'KB')

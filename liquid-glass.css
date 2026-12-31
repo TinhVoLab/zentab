@@ -1296,10 +1296,10 @@ html[data-wallpaper="senchieu"]:not([data-custom-bg]) { --clock-ink: #ffe8dc; }
   --wp-aurora: url('wallpapers/cuc-quang.webp') center / cover no-repeat, #08283a; /* northern lights over a frozen lake */
   --wp-ocean: url('wallpapers/dai-duong.webp') center / cover no-repeat, #0a3a63; /* under the surface, sunlight and a school of fish */
   --wp-forest: url('wallpapers/rung-sau.webp') center / cover no-repeat, #1e4a3b; /* misty pines and fireflies */
-  --wp-ember: url('wallpapers/than-hong.webp') center / cover no-repeat, #23121f; /* a campfire under a wide night */
+  --wp-temple: url('wallpapers/hien-chua.webp') center / cover no-repeat, #1f2630; /* a temple veranda before sunrise, looking over the lake */
   --wp-graphite: url('wallpapers/than-chi.webp') center / cover no-repeat, #0c0c0f; /* pencil ridgelines on black paper */
   --wp-sunrise: url('wallpapers/binh-minh.webp') center / cover no-repeat, #ecd9c6; /* rice terraces at first light */
-  --wp-lavender: url('wallpapers/oai-huong.webp') center / cover no-repeat, #eadcf8; /* lavender rows, one tree */
+  --wp-bamboo: url('wallpapers/rung-truc.webp') center / cover no-repeat, #dbe6d0; /* a bamboo grove in morning mist */
   --wp-sand: url('wallpapers/cat-trang.webp') center / cover no-repeat, #f2efe6; /* dunes, two figures on the crest */
   /* Sương mai: layered hills fading into morning mist (wallpapers/mist) */
   --wp-mist: url('wallpapers/mist.webp') center / cover no-repeat, #eef2ef;
@@ -1311,10 +1311,10 @@ html[data-wallpaper="tahoe"] body { background: var(--wp-tahoe); }
 html[data-wallpaper="aurora"] body { background: var(--wp-aurora); }
 html[data-wallpaper="ocean"] body { background: var(--wp-ocean); }
 html[data-wallpaper="forest"] body { background: var(--wp-forest); }
-html[data-wallpaper="ember"] body { background: var(--wp-ember); }
+html[data-wallpaper="temple"] body { background: var(--wp-temple); }
 html[data-wallpaper="graphite"] body { background: var(--wp-graphite); }
 html[data-wallpaper="sunrise"] body { background: var(--wp-sunrise); }
-html[data-wallpaper="lavender"] body { background: var(--wp-lavender); }
+html[data-wallpaper="bamboo"] body { background: var(--wp-bamboo); }
 html[data-wallpaper="sand"] body { background: var(--wp-sand); }
 html[data-wallpaper="mist"] body { background: var(--wp-mist); }
 html[data-wallpaper="moon"] body { background: var(--wp-moon); }
@@ -1449,10 +1449,10 @@ html[data-wallpaper]:not([data-wallpaper="lotus"]):not([data-custom-bg]) #partic
 .wp-aurora { background: url('wallpapers/thumb/cuc-quang.webp') center / cover; }
 .wp-ocean { background: url('wallpapers/thumb/dai-duong.webp') center / cover; }
 .wp-forest { background: url('wallpapers/thumb/rung-sau.webp') center / cover; }
-.wp-ember { background: url('wallpapers/thumb/than-hong.webp') center / cover; }
+.wp-temple { background: url('wallpapers/thumb/hien-chua.webp') center / cover; }
 .wp-graphite { background: url('wallpapers/thumb/than-chi.webp') center / cover; }
 .wp-sunrise { background: url('wallpapers/thumb/binh-minh.webp') center / cover; }
-.wp-lavender { background: url('wallpapers/thumb/oai-huong.webp') center / cover; }
+.wp-bamboo { background: url('wallpapers/thumb/rung-truc.webp') center / cover; }
 .wp-sand { background: url('wallpapers/thumb/cat-trang.webp') center / cover; }
 .wp-mist { background: url('wallpapers/thumb/mist.webp') center / cover; }
 .wp-moon { background: url('wallpapers/thumb/dem-trang.webp') center / cover; }
