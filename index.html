@@ -463,6 +463,7 @@
                   <button type="button" class="relax-chip" data-relax-open="garden">Vườn cát</button>
                   <button type="button" class="relax-chip" data-relax-open="stones">Xếp đá</button>
                   <button type="button" class="relax-chip" data-relax-open="lantern">Thả đèn</button>
+                  <button type="button" class="relax-chip" data-relax-open="woodfish">Gõ mõ</button>
                   <button type="button" class="link-btn" id="relaxInviteDismiss">Bỏ qua</button>
                 </div>
               </div>
@@ -728,6 +729,7 @@
           <button type="button" role="tab" data-relax-tab="garden">Vườn cát</button>
           <button type="button" role="tab" data-relax-tab="stones">Xếp đá</button>
           <button type="button" role="tab" data-relax-tab="lantern">Thả đèn</button>
+          <button type="button" role="tab" data-relax-tab="woodfish">Gõ mõ</button>
         </div>
         <button type="button" class="relax-size-btn" id="relaxSizeBtn" aria-label="Phóng to (F)" aria-pressed="false" title="Phóng to (F)">
           <svg class="icon-grow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>
@@ -809,6 +811,35 @@
           <button type="submit" class="modal-btn">Thả đèn</button>
         </form>
         <p class="relax-note"><span id="lanternCount"></span>Điều bạn viết chỉ ở lại trên dòng sông: không được lưu, không gửi đi đâu.</p>
+      </section>
+
+      <section class="relax-pane" id="relaxWoodfish" role="tabpanel" hidden>
+        <div class="relax-stage woodfish-stage" id="woodfishStage">
+          <canvas id="woodfishCanvas" aria-hidden="true"></canvas>
+          <div class="woodfish-tally"><strong id="woodfishCount">0</strong><em id="woodfishVerse" data-no-i18n></em><span id="woodfishLine"></span></div>
+          <button type="button" class="woodfish-hit" id="woodfishHit" aria-label="Gõ mõ"></button>
+          <button type="button" class="woodfish-hit" id="woodfishBell" aria-label="Thỉnh chuông"></button>
+          <div id="woodfishWords" data-no-i18n aria-hidden="true"></div>
+          <p class="woodfish-live" id="woodfishLive" aria-live="polite"></p>
+        </div>
+        <div class="relax-controls">
+          <div class="segmented" id="woodfishModes" role="radiogroup" aria-label="Cách thực tập">
+            <button type="button" role="radio" data-mode="mo" class="active" aria-checked="true">Mõ</button>
+            <button type="button" role="radio" data-mode="beads" aria-checked="false">Chuỗi</button>
+          </div>
+          <select id="woodfishVersePick" class="woodfish-field" aria-label="Câu niệm" hidden>
+            <option value="adida">Nam Mô A Di Đà Phật</option>
+            <option value="quanam">Nam Mô Quán Thế Âm Bồ Tát</option>
+            <option value="thichca">Nam Mô Bổn Sư Thích Ca Mâu Ni Phật</option>
+            <option value="own">Câu niệm của riêng bạn</option>
+            <option value="none">Không chữ, theo hơi thở</option>
+          </select>
+          <input type="text" id="woodfishOwn" class="woodfish-field" maxlength="60" placeholder="Viết câu của bạn" aria-label="Câu niệm của riêng bạn" autocomplete="off" hidden>
+          <button type="button" class="modal-btn modal-btn-secondary woodfish-toggle" id="woodfishAuto" aria-pressed="false">Gõ đều</button>
+          <button type="button" class="modal-btn modal-btn-secondary woodfish-toggle" id="woodfishNight" aria-pressed="false">Đêm trăng</button>
+          <button type="button" class="modal-btn modal-btn-secondary woodfish-toggle" id="woodfishSound" aria-pressed="true">Âm thanh</button>
+        </div>
+        <p class="relax-note" id="woodfishNote">Bấm vào mõ hoặc nhấn phím cách. Mười hai tiếng mõ, một đóa sen nở.</p>
       </section>
 
       <div class="relax-end" id="relaxEnd" hidden>
@@ -1284,6 +1315,7 @@ Chợ online thực phẩm
 
   <script src="quotes.js" defer></script>
   <script src="script.js" defer></script>
+  <script src="woodfish.js" defer></script>
   <script src="relax.js" defer></script>
   <script src="journal.js" defer></script>
   <script src="donate.js" defer></script>

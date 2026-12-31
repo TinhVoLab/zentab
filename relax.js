@@ -10,7 +10,8 @@
     bubbles: document.getElementById('relaxBubbles'),
     garden: document.getElementById('relaxGarden'),
     stones: document.getElementById('relaxStones'),
-    lantern: document.getElementById('relaxLantern')
+    lantern: document.getElementById('relaxLantern'),
+    woodfish: document.getElementById('relaxWoodfish')
   };
   const endPanel = document.getElementById('relaxEnd');
   const breakLeft = document.getElementById('relaxBreakLeft');
@@ -60,6 +61,7 @@
     garden.stop();
     lanterns.stop();
     cairn.stop();
+    window.ZenWoodfish?.stop();
     clearInterval(tickTimer);
     modal.style.display = 'none';
     syncInvite();
@@ -78,6 +80,7 @@
     if (tab === 'garden') garden.init();
     if (tab === 'lantern') lanterns.start(); else lanterns.stop();
     if (tab === 'stones') cairn.start(); else cairn.stop();
+    if (tab === 'woodfish') window.ZenWoodfish?.start(); else window.ZenWoodfish?.stop();
   }
   document.querySelectorAll('#relaxTabs [data-relax-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.relaxTab)));
   document.getElementById('closeRelaxBtn').addEventListener('click', close);
@@ -96,7 +99,7 @@
   sizeBtn.addEventListener('click', () => setLarge(!card.classList.contains('is-large')));
   try { if (localStorage.getItem('zt-relax-large')) setLarge(true); } catch (e) {}
 
-  const TABS = ['breath', 'bubbles', 'garden', 'stones', 'lantern'];
+  const TABS = ['breath', 'bubbles', 'garden', 'stones', 'lantern', 'woodfish'];
   let currentTab = 'breath';
   document.addEventListener('keydown', e => {
     if (modal.style.display === 'none') return;
@@ -110,6 +113,9 @@
     } else if (e.key === ' ' && currentTab === 'breath' && !e.target.matches('button')) {
       e.preventDefault();
       breathTimer ? stopBreath() : startBreath();
+    } else if (e.key === ' ' && currentTab === 'woodfish' && (e.target.id === 'woodfishHit' || !e.target.matches('button'))) {
+      e.preventDefault();
+      if (!e.repeat) window.ZenWoodfish?.strike();
     } else if (currentTab === 'stones' && cairn.key(e)) {
       e.preventDefault();
     }
@@ -975,6 +981,7 @@
   function onBreakEnd() {
     if (modal.style.display === 'none') return;
     stopBreath();
+    window.ZenWoodfish?.stop();
     clearInterval(tickTimer);
     breakLeft.textContent = t('Giờ nghỉ đã hết');
     const label = document.getElementById('focusIntentionDisplay');
