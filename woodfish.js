@@ -9,7 +9,7 @@
   const stage = document.getElementById('woodfishStage');
   if (!stage) return;
   const $ = id => document.getElementById('woodfish' + id);
-  const canvas = $('Canvas');
+  const canvas = $('Canvas'), card = stage.closest('.relax-card');
   let gl = null, ready = false;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -828,11 +828,11 @@ void main(){
   mo.addEventListener('keyup', e => { if (e.key === ' ') e.preventDefault(); });   // relax.js struck on keydown
 
   // ---- Camera ----
-  let W = 1, H = 1, focal = 1.25, post = 3, beam = 2.8, scale = 1, dirty = true, want = [0, 0], look = [0, 0], cam = [0, 1.35, 0], shift = 0;
+  let W = 1, H = 1, focal = 1.25, post = 3, beam = 2.8, scale = 1, dirty = true, full = false, want = [0, 0], look = [0, 0], cam = [0, 1.35, 0], shift = 0;
   function project([x, y, z]) { const k = focal / (z - cam[2]); return [W / 2 + ((x - cam[0]) * k - shift) * H, H / 2 - ((y - cam[1]) * k + .1) * H]; }
   function place(el, p, r) { const [x, y] = project(p), d = 2 * r * focal / p[2] * H; el.style.cssText = `left:${x}px;top:${y}px;width:${d}px;height:${d}px`; }
   function resize() {
-    dirty = false;
+    dirty = false; full = card.classList.contains('is-immersive');
     W = stage.clientWidth || 1; H = stage.clientHeight || 1; const as = W / H;
     focal = 1.25 * clamp(as / 1.15, .6, 1);
     post = clamp((as * .5 - .085) * 5.3 / focal, 1.35, 3.9);
@@ -840,7 +840,7 @@ void main(){
     const dpr = Math.min(devicePixelRatio || 1, 2) * scale;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     if (ready) gl.viewport(0, 0, canvas.width, canvas.height);
-    if (onBeads) mo.style.cssText = `left:50%;top:66%;width:${H * .2}px;height:${H * .2}px`;
+    if (onBeads) mo.style.cssText = `left:50%;top:${full ? 59 : 66}%;width:${H * .2}px;height:${H * .2}px`;
     else { cam = [0, 1.35, 0]; shift = 0; place(mo, [0, .58, 4], .62); place($('Bell'), [1.36, .27, 4.5], .34); }
   }
   // Resized inside the next frame, so the canvas is never shown empty
@@ -851,6 +851,8 @@ void main(){
     const r = stage.getBoundingClientRect();
     want = [(e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1];
   });
+  card.addEventListener('pointermove', () => { active = performance.now() / 1000; });
+  card.addEventListener('focusin', () => { active = performance.now() / 1000; });
   stage.addEventListener('pointerleave', () => { want = [0, 0]; active = performance.now() / 1000; });
 
   const unit = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
@@ -872,6 +874,7 @@ void main(){
       else if (seen > 260 && slow < .0174 && scale < 1 && climbs < 3) { climbs++; scale = Math.min(1, scale / .85); slow = 0; seen = 0; dirty = true; }
     }
     if (dirty) resize();
+    card.classList.toggle('is-quiet', now - active > 6);
 
     const f = 1 - Math.exp(-dt * 3.2);
     for (let i = 0; i < 2; i++) look[i] += ((calm ? 0 : want[i]) - look[i]) * f;
@@ -912,7 +915,7 @@ void main(){
     const wind = calm ? 0 : .022;
 
     // the string hangs across the view, lowest and nearest in the middle; it comes up into place as the camera arrives
-    const near = 1.6, rise = .35, low = -.215 * near / focal * 1.25 - (1 - ease((V - .55) / .45)) * 1.1 + breath * .006 - look[1] * .012;
+    const near = 1.6, rise = .35, low = -(full ? .15 : .215) * near / focal * 1.25 - (1 - ease((V - .55) / .45)) * 1.1 + breath * .006 - look[1] * .012;
     const gap = .055, step = .146, string = [];
     const along = d => { let x = 0; const h = d / 12; for (let i = 0; i < 12; i++) x += h / Math.sqrt(1 + (2 * rise * x) ** 2 + (.2 * x) ** 2); return x; };
     tasselAt = [0, 0, 0, 0];
@@ -956,7 +959,7 @@ void main(){
   }
   function stop() {
     setAuto(false); drag = null;
-    cancelAnimationFrame(raf); raf = 0;
+    cancelAnimationFrame(raf); raf = 0; card.classList.remove('is-quiet');
     if (ac) out.gain.setTargetAtTime(0, ac.currentTime, .25);   // the last toll fades with the scene
   }
   window.ZenWoodfish = { start, stop, strike: act };

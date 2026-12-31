@@ -194,6 +194,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .sidebar-nav:has(> :nth-child(4).active) { --at: 3; }
 .sidebar-nav:has(> :nth-child(5).active) { --at: 4; }
 .sidebar-nav:has(> :nth-child(6).active) { --at: 5; }
+.sidebar-nav:has(> :nth-child(7).active) { --at: 6; }
 
 .nav-item {
   width: 42px;
@@ -2098,14 +2099,14 @@ select[aria-invalid] { box-shadow: 0 0 0 2px var(--red, #ff453a); }
   .chart-layout { grid-template-columns: 1fr; }
 }
 
-/* ---------- Góc thư giãn (breaks only) ---------- */
+/* ---------- Góc thư giãn: the invite on a break ---------- */
 .relax-invite {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 8px 14px;
-  padding: 10px 16px;
+  padding: 6px 10px 6px 22px;
   border-radius: 999px;
   background: var(--lg-fill);
   backdrop-filter: var(--lg-blur);
@@ -2118,12 +2119,12 @@ select[aria-invalid] { box-shadow: 0 0 0 2px var(--red, #ff453a); }
 .relax-invite-text { font-size: 14px; color: var(--text); }
 .relax-invite-actions { display: flex; align-items: center; gap: 8px; }
 .relax-chip {
-  height: 30px;
-  padding: 0 12px;
+  height: 44px;
+  padding: 0 26px;
   border: none;
   border-radius: 999px;
   font: inherit;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 590;
   color: var(--prominent-fg);
   background: var(--prominent-bg);
@@ -2131,15 +2132,15 @@ select[aria-invalid] { box-shadow: 0 0 0 2px var(--red, #ff453a); }
   transition: transform 0.3s var(--ease-bounce);
 }
 .relax-chip:hover { transform: scale(1.04); }
-.relax-invite .link-btn { align-self: center; color: var(--text-dim); }
+.relax-invite .link-btn { align-self: center; min-height: 44px; padding: 0 12px; color: var(--text-dim); }
 #relaxTabs[hidden] { display: none; }
 
 /* ---------- Góc thư giãn ----------
-   One frame for all four: a scene of fixed size, a row of controls, a line of notes.
+   One frame for all: a scene of fixed size, a row of controls, a line of notes.
    Switching activities cross-fades inside the frame; the card never resizes. */
 .relax-card {
   --relax-stage-h: clamp(260px, 46vh, 360px);
-  width: min(820px, 94vw);
+  width: min(760px, 94vw);
   transition: width 0.45s var(--ease-spring);
 }
 /* Phóng to: nearly the whole window, the scene takes what's left after header and controls */
@@ -2154,14 +2155,14 @@ select[aria-invalid] { box-shadow: 0 0 0 2px var(--red, #ff453a); }
 }
 .relax-size-btn:hover { background: var(--wash-3); color: var(--text); }
 .relax-size-btn svg { width: 15px; height: 15px; }
-.relax-size-btn .icon-shrink, .relax-card.is-large .relax-size-btn .icon-grow { display: none; }
-.relax-card.is-large .relax-size-btn .icon-shrink { display: block; }
+.relax-size-btn .icon-shrink, .relax-size-btn[aria-pressed="true"] .icon-grow { display: none; }
+.relax-size-btn[aria-pressed="true"] .icon-shrink { display: block; }
 /* the bubble sheet keeps a comfortable bubble size instead of growing huge */
 .relax-card.is-large .bubble-sheet { width: min(calc(100% - 36px), 920px); height: min(calc(100% - 36px), 470px); }
 .relax-card .modal-header-row { gap: 12px; flex-wrap: wrap; }
 .relax-title-block { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .relax-card .modal-title { white-space: nowrap; }
-.relax-card #relaxTabs button { min-width: 0; padding: 0 11px; }
+.relax-card #relaxTabs button { min-width: 0; padding: 0 14px; }
 .relax-break-left { white-space: nowrap; font-size: 13px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .relax-pane[hidden], .relax-end[hidden] { display: none; }
 .relax-pane { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; animation: relaxPaneIn 0.35s var(--ease-spring) both; }
@@ -2268,16 +2269,6 @@ select[aria-invalid] { box-shadow: 0 0 0 2px var(--red, #ff453a); }
 .bubble-meta { font-size: 13px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .bubble.popped, .bubble.popped::after, .bubble-sheet.sheet-in { animation: none; } }
 
-/* Vườn cát: a wooden tray of sand, stones on a layer above the grooves */
-.garden-stage { touch-action: none; cursor: crosshair; background: #e6d8bd; }
-.garden-stage[data-tool="stone"] { cursor: copy; }
-#gardenStones { pointer-events: none; }
-.garden-stage::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 6px #6b4f35, inset 0 0 0 7px rgba(0, 0, 0, 0.25), inset 0 8px 18px rgba(0, 0, 0, 0.22); }
-
-/* Xếp đá: a misty lake shore at dawn */
-.stones-stage { background: #dfe6e4; cursor: pointer; touch-action: none; }
-.stones-meta { font-size: 13px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
-
 /* Thả đèn hoa đăng: night river canvas + one-line form */
 .lantern-stage { background: #0b1730; }
 .lantern-form input {
@@ -2296,7 +2287,7 @@ select[aria-invalid] { box-shadow: 0 0 0 2px var(--red, #ff453a); }
 .lantern-form input:focus-visible { box-shadow: var(--lg-edge), 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent); }
 
 /* Gõ mõ: WebGL veranda (woodfish.js); the mõ and the bell are buttons laid over the drawing */
-.woodfish-stage { --brush: #10292e; --brush-glow: rgba(255, 236, 214, 0.5); container-type: size; background: #6f938c; user-select: none; -webkit-user-select: none; }
+.woodfish-stage { transition: none; --brush: #10292e; --brush-glow: rgba(255, 236, 214, 0.5); container-type: size; background: #6f938c; user-select: none; -webkit-user-select: none; }
 .woodfish-stage.is-night { --brush: #fdf3ea; --brush-glow: rgba(6, 14, 30, 0.6); }
 .woodfish-tally {
   position: absolute; left: 0; right: 0; top: 12%;
@@ -2340,6 +2331,30 @@ select[aria-invalid] { box-shadow: 0 0 0 2px var(--red, #ff453a); }
   #woodfishWords span { animation: woodfishFade 2s both; }
   @keyframes woodfishFade { 0%, 100% { opacity: 0; } 25%, 60% { opacity: 1; } }
 }
+
+/* Filling the window: the scene is the room, the header and controls float in it and dim when left alone */
+.modal-overlay:has(> .is-immersive) { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.relax-card.is-immersive {
+  --text: #fdf3ea; --text-dim: #fdf3ea; --text-muted: rgba(253, 243, 234, 0.85);
+  --wash-1: rgba(253, 243, 234, 0.14); --wash-2: rgba(20, 13, 10, 0.55); --wash-3: rgba(20, 13, 10, 0.78);
+  --fill-control: rgba(20, 13, 10, 0.55); --field-bg: rgba(20, 13, 10, 0.6);
+  --prominent-bg: #f7e6d3; --prominent-fg: #2a150e;
+  position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none;
+  padding: 0; border-radius: 0; overflow: hidden; background: #17363c; box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none; transition: none;
+}
+.is-immersive .modal-header-row { position: absolute; z-index: 2; top: 18px; left: 24px; right: 24px; margin: 0; }
+.is-immersive .relax-title-block { text-shadow: 0 1px 10px rgba(20, 10, 5, 0.7); }
+.is-immersive .modal-close-btn { background: var(--wash-2); color: var(--text); }
+.is-immersive .relax-pane { position: absolute; inset: 0; margin: 0; }
+.is-immersive .relax-stage { height: 100%; border-radius: 0; box-shadow: none; transition: none; }
+.is-immersive .relax-controls { position: absolute; left: 0; right: 0; bottom: 44px; pointer-events: none; }
+.is-immersive .relax-controls > * { pointer-events: auto; }
+.is-immersive .woodfish-field option { color: #2a150e; background: #f7e6d3; }
+.is-immersive .woodfish-toggle[aria-pressed="true"], .is-immersive .woodfish-toggle[aria-pressed="true"]:hover { background: #f7e6d3 !important; color: #2a150e !important; }
+.is-immersive .relax-note { position: absolute; left: 0; right: 0; bottom: 14px; font-size: 13px; text-shadow: 0 0 8px rgba(20, 10, 5, 0.9), 0 0 2px rgba(20, 10, 5, 0.9); pointer-events: none; }
+.is-immersive .modal-header-row, .is-immersive .relax-controls, .is-immersive .relax-note { transition: opacity 0.8s ease; }
+.is-immersive.is-quiet .modal-header-row, .is-immersive.is-quiet .relax-controls, .is-immersive.is-quiet .relax-note { opacity: 0.25; }
 
 /* Break over: same footprint as an activity, so nothing jumps */
 .relax-end {
