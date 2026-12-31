@@ -1,5 +1,5 @@
 # Draws nine wallpaper scenes as small SVGs:  python3 wallpapers/scenes.py wallpapers
-# (generate.py draws the three lotus ponds.) The detail lives at the edges and in the lower third;
+# (sen/render.js draws the three lotus ponds.) The detail lives at the edges and in the lower third;
 # the middle stays quiet for the clock.
 import math, random, sys
 W, H = 1600, 1000

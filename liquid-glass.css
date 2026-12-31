@@ -373,7 +373,7 @@ html[data-wp-tone="light"] .weather-widget-minimal { text-shadow: none; }
 
 .greeting {
   font-size: 17px;
-  font-weight: 590;
+  font-weight: 450;
   letter-spacing: -0.01em;
   color: var(--text);
   margin-bottom: 4px;
@@ -381,25 +381,25 @@ html[data-wp-tone="light"] .weather-widget-minimal { text-shadow: none; }
   position: relative;
   z-index: 1; /* the big clock's box overlaps it; keep the name clickable */
 }
-.name-editable { border-bottom: none; font-weight: 600; }
+.name-editable { border-bottom: none; font-weight: inherit; }
 .name-editable:hover { color: var(--text); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.4); text-underline-offset: 4px; }
 .name-input { font-size: 17px; border-bottom: 2px solid var(--accent); }
 
 .clock {
   font-family: var(--font-rounded);
   font-size: clamp(96px, 11vw, 156px);
-  font-weight: 600;
-  letter-spacing: -0.045em;
+  font-weight: 300;
+  letter-spacing: -0.035em;
   line-height: 0.95;
-  color: var(--on-wallpaper);
+  color: var(--clock-ink, var(--on-wallpaper));
   font-variant-numeric: tabular-nums;
   filter: none;
-  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.22), 0 0 1px rgba(255, 255, 255, 0.4);
+  text-shadow: none;
 }
 
 .date {
   font-size: 17px;
-  font-weight: 590;
+  font-weight: 450;
   letter-spacing: -0.01em;
   text-transform: none;
   color: var(--text-dim);
@@ -884,18 +884,25 @@ input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.12); }
 .mindmap-inspector { border-left: 0.5px solid var(--separator) !important; }
 
 /* ---------- Legibility over bright wallpapers ---------- */
-/* Soft radial scrim behind the clock group, like the Lock Screen's adaptive dimming */
+/* The drawn wallpapers are calm in the middle and get no shade: the words may sink into the scene.
+   Only photos (the lotus, or one of your own) keep a wide, faint one */
 .main-focus-center { position: relative; }
-.main-focus-center::before {
+:is([data-wallpaper="lotus"], [data-custom-bg]) .main-focus-center::before {
   content: "";
   position: absolute;
-  inset: -18% -18%;
+  inset: -45% -40%;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(closest-side, rgba(0, 0, 0, var(--scrim-a)), rgba(0, 0, 0, calc(var(--scrim-a) * 0.45)) 60%, transparent);
-  filter: blur(8px);
+  /* Wide and even, many small steps down: it should read as the scene's own light, never as a smudge */
+  --s: calc(var(--scrim-a) * var(--scrim-k, 0.6));
+  background: radial-gradient(closest-side, rgba(0, 0, 0, var(--s)), rgba(0, 0, 0, calc(var(--s) * 0.86)) 25%, rgba(0, 0, 0, calc(var(--s) * 0.5)) 52%, rgba(0, 0, 0, calc(var(--s) * 0.16)) 78%, transparent);
 }
-.clock { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.18), 0 4px 40px rgba(0, 0, 0, 0.3); }
+/* The ink takes the light of the hour */
+html:is([data-wallpaper="senngoc"], [data-wallpaper="sensom"], [data-wallpaper="senchieu"]):not([data-custom-bg]) :is(.greeting, .date) { color: var(--clock-ink); }
+html:not([data-wp-tone="light"], [data-wallpaper="lotus"], [data-custom-bg]) :is(.greeting, .date) { text-shadow: 0 1px 10px rgba(10, 20, 20, 0.28); }
+html[data-wallpaper="senngoc"]:not([data-custom-bg]) { --clock-ink: #e6efe6; }
+html[data-wallpaper="sensom"]:not([data-custom-bg]) { --clock-ink: #fff3e6; }
+html[data-wallpaper="senchieu"]:not([data-custom-bg]) { --clock-ink: #ffe8dc; }
 
 /* ---------- Components extracted from inline styles ---------- */
 
@@ -1334,7 +1341,7 @@ html[data-wp-tone="light"] :is(.center-header, .dock-quote-section, #view-focus,
   --prominent-bg: rgba(28, 28, 30, 0.88);
   --prominent-fg: #fff;
 }
-html[data-wp-tone="light"] :is(.clock, .greeting, .date, .dock-quote-section .quote-text, .focus-clock, .view-title, .intention-container .journal-label, .intention-container .journal-prompt, .intention-container .journal-entry) {
+html[data-wp-tone="light"] :is(.greeting, .date, .dock-quote-section .quote-text, .focus-clock, .view-title, .intention-container .journal-label, .intention-container .journal-prompt, .intention-container .journal-entry) {
   text-shadow: 0 1px 1px rgba(255, 255, 255, 0.4), 0 2px 24px rgba(255, 255, 255, 0.5);
 }
 html[data-wp-tone="light"] .main-focus-center::before {
@@ -1353,7 +1360,7 @@ html:is([data-wallpaper="lotus"], [data-custom-bg]):not([data-wp-tone="light"]) 
   pointer-events: none;
   background: radial-gradient(closest-side, rgba(0, 0, 0, calc(var(--scrim-a) * 0.75)), transparent);
 }
-html:is([data-wallpaper="lotus"], [data-custom-bg]):not([data-wp-tone="light"]) :is(.clock, .focus-timer-display) {
+html:is([data-wallpaper="lotus"], [data-custom-bg]):not([data-wp-tone="light"]) .focus-timer-display {
   text-shadow: 0 0 3px rgba(0, 0, 0, 0.35), 0 2px 30px rgba(0, 0, 0, 0.35);
 }
 html[data-wp-tone="light"] .overlay {
@@ -3369,6 +3376,8 @@ html:is([data-timer-mode="short"], [data-timer-mode="long"]) #view-focus .focus-
 .quick-link-add .quick-link-mark { font-weight: 400; font-size: 16px; }
 .quick-links:is(:hover, :focus-within, .is-editing, .is-empty) .quick-link-add { opacity: 0.8; }
 .quick-link-add:hover { background: var(--wash-2); }
+/* Dawn puts its brightest water behind the links: deeper glass, so the white letters hold */
+html[data-wallpaper="sensom"]:not([data-custom-bg]) .quick-link:not(.quick-link-add) { background: rgba(38, 50, 56, 0.55); }
 html[data-wp-tone="light"] .quick-link:not(.quick-link-add) { background: rgba(255, 255, 255, 0.42); }
 
 /* Zen: fades with the header and dock while the mouse rests */
@@ -3413,7 +3422,7 @@ html.timer-is-running .quick-links:not(:hover):not(:focus-within):not(.is-editin
 
 /* ---------- Hồ sen: vector lotus-pond scenes (wallpapers/generate.py), candidates for the default ---------- */
 :root {
-  --wp-sensom: url('wallpapers/sen-som.webp') center / cover no-repeat, #2b3a45;
+  --wp-sensom: url('wallpapers/sen-som.webp') center / cover no-repeat, #56636a;
   --wp-senchieu: url('wallpapers/sen-chieu.webp') center / cover no-repeat, #2c2038;
   --wp-senngoc: url('wallpapers/sen-ngoc.webp') center / cover no-repeat, #1a302c;
 }

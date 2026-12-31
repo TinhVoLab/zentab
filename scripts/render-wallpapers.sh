@@ -1,5 +1,6 @@
 #!/bin/sh
 # Turns wallpapers/*.svg into the images the extension loads: a 2880x1800 .webp and a small one for Settings.
+# The three lotus ponds (sen-*) are not SVGs: see wallpapers/sen/render.js.
 # (Drawing the SVG itself takes a few tenths of a second on every new tab.)  Needs Chrome and cwebp.
 # Usage: scripts/render-wallpapers.sh [name ...]     e.g. scripts/render-wallpapers.sh hoang-hon
 set -e

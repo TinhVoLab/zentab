@@ -76,9 +76,9 @@ if (typeof chrome === 'undefined' || !chrome.storage) {
       document.body.style.backgroundImage = `url(${data.customOfflineBg})`;
     }
     if (window.ZenAppearance) ZenAppearance.setCustomActive(!!data.customOfflineBg, data.customOfflineBg);
-    const blurVal = (data.customBgBlur !== undefined) ? data.customBgBlur : 2;
+    const blurVal = (data.customBgBlur !== undefined) ? data.customBgBlur : 0;
     const overlay = document.querySelector('.overlay');
-    if (overlay) {
+    if (overlay && blurVal > 0) {
       overlay.style.backdropFilter = `blur(${blurVal}px)`;
       overlay.style.webkitBackdropFilter = `blur(${blurVal}px)`;
     }
@@ -3740,7 +3740,7 @@ function openMindmap(idx) {
           bgFileName.textContent = '';
         }
         
-        const blurVal = (data.customBgBlur !== undefined) ? data.customBgBlur : 2;
+        const blurVal = (data.customBgBlur !== undefined) ? data.customBgBlur : 0;
         const bgBlurRange = document.getElementById('bgBlurRange');
         const bgBlurValue = document.getElementById('bgBlurValue');
         if (bgBlurRange && bgBlurValue) {
