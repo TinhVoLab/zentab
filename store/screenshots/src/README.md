@@ -6,5 +6,5 @@ Regenerate:
 
 1. `unzip dist/zentab-<version>.zip -d store/screenshots/src/ext`
 2. `cd store/screenshots/src && npm i playwright-core` (uses Playwright's Chrome for Testing in `~/Library/Caches/ms-playwright`)
-3. `node shoot.js` (Vietnamese) and `LANG_UI=en node shoot.js` (English) load the extension with sample data (name, tasks, journal, focus history, birth date) and write raw shots to `out/vi/` and `out/en/`, in that interface language with sample data in that language (`relax-lantern-big` is the enlarged lantern scene; name shots after the command to take only those)
-4. `node frame.js ..` adds the caption in each language and writes `../vi` and `../en`
+3. `node shoot.js` (Vietnamese) and `LANG_UI=en node shoot.js` (English) load the extension with sample data, each shot at its own time of day and on its own wallpaper, and write raw 2240×1400 shots to `out/vi/` and `out/en/` (name shots after the command to take only those; `wrap-up` and `stats` are extras, not used in the listing)
+4. `node frame.js ..` adds the headline and a backdrop made from the shot itself, and writes `../vi` and `../en`

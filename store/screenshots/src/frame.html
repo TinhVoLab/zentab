@@ -1,10 +1,10 @@
-<!doctype html><html><head><meta charset="utf-8"><style>
-html,body{margin:0;width:1280px;height:800px;overflow:hidden}
-body{background:radial-gradient(120% 90% at 50% 0%,#2c4a43 0%,#14241f 55%,#0b1512 100%);font-family:-apple-system,"SF Pro Display","Helvetica Neue",sans-serif;color:#f3efe6;display:flex;flex-direction:column;align-items:center}
-h1{margin:44px 0 6px;font-weight:600;font-size:38px;letter-spacing:-.01em}
-p{margin:0;font-size:19px;color:#c9d6cf;opacity:.9}
-.shot{margin-top:30px;width:960px;height:600px;border-radius:16px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}
-.shot img{width:100%;height:100%;display:block}
-.tag{display:inline-block;margin-left:10px;padding:3px 10px;border-radius:999px;background:#e9b8c9;color:#3b1d29;font-size:14px;font-weight:600;vertical-align:5px}
-</style></head><body><h1 id="t"></h1><p id="s"></p><div class="shot"><img id="i"></div>
-<script>const q=new URLSearchParams(location.search);t.innerHTML=q.get('t');s.textContent=q.get('s');i.src=q.get('img');</script></body></html>
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../../promo/promo.css"><style>
+body{width:1280px;height:800px;position:relative;background:#0b1512;text-align:center}
+/* The backdrop is the shot itself, out of focus: each image keeps the colours of its own scene */
+#bg{position:absolute;inset:-120px;width:1520px;height:1040px;object-fit:cover;filter:blur(60px) saturate(1.25) brightness(.62)}
+.shade{position:absolute;inset:0;background:linear-gradient(rgba(5,12,12,.5),rgba(5,12,12,.12) 45%,rgba(5,12,12,.4))}
+h1{position:absolute;top:26px;left:0;right:0;font:500 46px/1.2 "ZenTab Serif",serif;letter-spacing:-.015em}
+p{position:absolute;top:88px;left:0;right:0;font-size:21px;line-height:1.3;color:rgba(255,255,255,.86)}
+#i{position:absolute;top:134px;left:120px;width:1040px;height:650px;border-radius:18px;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 30px 80px rgba(0,0,0,.55)}
+</style></head><body><img id="bg"><div class="shade"></div><h1 id="t"></h1><p id="s"></p><img id="i">
+<script>const q=new URLSearchParams(location.search);t.textContent=q.get('t');s.textContent=q.get('s');i.src=q.get('img');bg.src=q.get('bg')||q.get('img');</script></body></html>

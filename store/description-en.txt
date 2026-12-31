@@ -1,10 +1,8 @@
-🆕 NEW IN 1.6
-• Take a minute: after about 45 minutes at the computer, Home suggests looking away for 20 seconds or a one-minute stretch for neck, shoulders and wrists
-• End of workday: a heads-up before you finish, then a short wrap-up where you pick the first thing for tomorrow. It’s waiting for you in the morning
-• Tasks are now one light list: tick, edit in place, drag to reorder, press Focus to begin
-• Home, AI Mentor and Stats are calmer and leave more room for the wallpaper
-• The journal saves more reliably, even with several tabs open
-• Nine newly drawn wallpapers
+🆕 NEW IN 1.7
+• Woodfish and prayer beads: sit on a temple veranda over a lotus pond, where each strike or bead helps the lotuses open. Use a ready-made verse or your own
+• The relax corner now sits in the sidebar, one click away at any time
+• Eight newly drawn wallpapers: a lotus lake at dawn, dusk and night, a moonlit bay, northern lights, rice terraces, a temple veranda and a bamboo grove
+• A thinner clock that blends into the scene and leaves the wallpaper to you
 
 ZenTab turns every new tab into a quiet place to focus on what matters most today.
 
@@ -27,7 +25,7 @@ A quote that follows the time of day: keep the ones you love, hide the rest, add
 A small reminder when you’ve been sitting for a while: look away for 20 seconds, or stretch your neck, shoulders and wrists for a minute. You can turn it off in Settings.
 
 🌿 A CORNER TO BREATHE
-Guided breathing, a squishy stress ball, a zen sand garden, floating lanterns and stone balancing, each able to fill the screen. Rain, waves and forest wind generated in the browser, plus an optional ZenTab music track.
+Guided breathing, bubble wrap to pop, floating lanterns, a woodfish and prayer beads, each able to fill the screen. Rain, waves and forest wind generated in the browser, plus an optional ZenTab music track.
 
 🪷 WALLPAPERS
 Fifteen drawn scenes, or your own photo. Text adjusts its contrast to the image.

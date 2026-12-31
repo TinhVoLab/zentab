@@ -1,6 +1,6 @@
-# Chrome Web Store — hồ sơ đăng ZenTab 1.6.0
+# Chrome Web Store — hồ sơ đăng ZenTab 1.7.0
 
-Gói tải lên: chạy `./scripts/package.sh` → `dist/zentab-1.6.0.zip`.
+Gói tải lên: chạy `./scripts/package.sh` → `dist/zentab-1.7.0.zip`.
 
 ## Thông tin cửa hàng (Store listing)
 
@@ -16,13 +16,11 @@ Biến tab mới thành góc tĩnh lặng: ý định mỗi ngày, Pomodoro, nh�
 **Mô tả chi tiết (vi):** — bản chữ thường để copy: `store/description-vi.txt`
 
 ```
-🆕 MỚI TRONG 1.6
-• Nghỉ một phút: sau khoảng 45 phút ở máy, Trang chủ nhắc bạn nhìn xa 20 giây hoặc giãn cổ, vai, cổ tay trong một phút
-• Giờ tan làm: báo trước khi hết giờ, giúp bạn khép ngày và chọn việc đầu tiên cho sáng mai. Sáng hôm sau, việc đó đã đợi sẵn
-• Nhiệm vụ thành một danh sách gọn: tick, sửa tại chỗ, kéo để xếp thứ tự, bấm Tập trung để bắt đầu ngay
-• Trang chủ, AI Mentor và Thống kê thoáng hơn, nhường chỗ cho hình nền
-• Nhật ký tự lưu chắc chắn hơn, kể cả khi mở nhiều tab
-• Chín hình nền vẽ mới
+🆕 MỚI TRONG 1.7
+• Gõ mõ và lần chuỗi: ngồi trong hiên chùa nhìn ra hồ sen, mỗi tiếng mõ hay hạt chuỗi làm sen nở dần. Có câu niệm sẵn hoặc câu của riêng bạn
+• Góc thư giãn nằm ngay trên thanh bên, mở lúc nào cũng được chỉ với một lần bấm
+• Tám hình nền vẽ mới: hồ sen lúc sớm, chiều và đêm trăng, vịnh núi đá, cực quang, ruộng bậc thang, hiên chùa, rừng trúc
+• Đồng hồ nét mảnh, hoà vào cảnh, trả lại chỗ cho hình nền
 
 ZenTab biến tab mới thành một góc tĩnh lặng giúp bạn tập trung vào điều quan trọng nhất trong ngày.
 
@@ -45,7 +43,7 @@ Câu nói đổi theo thời điểm trong ngày; giữ câu bạn thích, ẩn 
 Một lời nhắc nhỏ khi bạn đã ngồi lâu: nhìn xa 20 giây, hoặc một phút giãn cổ, vai, cổ tay. Tắt được trong Cài đặt.
 
 🌿 GÓC THƯ GIÃN
-Hít thở, bóp bóng xốp, vườn cát thiền, thả đèn hoa đăng, xếp đá cân bằng — mở rộng toàn khung khi cần. Âm thanh nền mưa, sóng, gió rừng tạo ngay trong trình duyệt, cùng một bản nhạc nền ZenTab bật trong Cài đặt.
+Hít thở, bóp bóng xốp, thả đèn hoa đăng, gõ mõ và lần chuỗi — mở rộng toàn khung khi cần. Âm thanh nền mưa, sóng, gió rừng tạo ngay trong trình duyệt, cùng một bản nhạc nền ZenTab bật trong Cài đặt.
 
 🪷 ẢNH NỀN
 Mười lăm cảnh vẽ sẵn, hoặc ảnh của riêng bạn. Chữ tự đổi độ tương phản theo ảnh.
@@ -64,8 +62,8 @@ Không máy chủ, không tài khoản, không quảng cáo, không theo dõi. C
 ```
 
 **Ảnh chụp màn hình đã bản địa hoá** (1280×800, mỗi ngôn ngữ 5 ảnh, có chú thích):
-- Tiếng Việt: `store/screenshots/vi/` — bông sen, trang chủ, nhật ký, góc thư giãn, Tử Vi
-- English: `store/screenshots/en/` — lotus, home, journal, relax, Zi Wei chart (giao diện tiếng Anh)
+- Tiếng Việt: `store/screenshots/vi/` — bông sen, trang chủ, nhiệm vụ, nhật ký, gõ mõ
+- English: `store/screenshots/en/` — lotus, home, tasks, journal, woodfish (giao diện tiếng Anh)
 
 Cách chụp lại: `store/screenshots/src/README.md`.
 
@@ -109,13 +107,11 @@ A calm new tab for deep focus: daily intention, Pomodoro timer, journal, tasks a
 **Detailed description:** — plain text to copy: `store/description-en.txt`
 
 ```
-🆕 NEW IN 1.6
-• Take a minute: after about 45 minutes at the computer, Home suggests looking away for 20 seconds or a one-minute stretch for neck, shoulders and wrists
-• End of workday: a heads-up before you finish, then a short wrap-up where you pick the first thing for tomorrow. It’s waiting for you in the morning
-• Tasks are now one light list: tick, edit in place, drag to reorder, press Focus to begin
-• Home, AI Mentor and Stats are calmer and leave more room for the wallpaper
-• The journal saves more reliably, even with several tabs open
-• Nine newly drawn wallpapers
+🆕 NEW IN 1.7
+• Woodfish and prayer beads: sit on a temple veranda over a lotus pond, where each strike or bead helps the lotuses open. Use a ready-made verse or your own
+• The relax corner now sits in the sidebar, one click away at any time
+• Eight newly drawn wallpapers: a lotus lake at dawn, dusk and night, a moonlit bay, northern lights, rice terraces, a temple veranda and a bamboo grove
+• A thinner clock that blends into the scene and leaves the wallpaper to you
 
 ZenTab turns every new tab into a quiet place to focus on what matters most today.
 
@@ -138,7 +134,7 @@ A quote that follows the time of day: keep the ones you love, hide the rest, add
 A small reminder when you’ve been sitting for a while: look away for 20 seconds, or stretch your neck, shoulders and wrists for a minute. You can turn it off in Settings.
 
 🌿 A CORNER TO BREATHE
-Guided breathing, a squishy stress ball, a zen sand garden, floating lanterns and stone balancing, each able to fill the screen. Rain, waves and forest wind generated in the browser, plus an optional ZenTab music track.
+Guided breathing, bubble wrap to pop, floating lanterns, a woodfish and prayer beads, each able to fill the screen. Rain, waves and forest wind generated in the browser, plus an optional ZenTab music track.
 
 🪷 WALLPAPERS
 Fifteen drawn scenes, or your own photo. Text adjusts its contrast to the image.

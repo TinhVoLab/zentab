@@ -1,10 +1,8 @@
-🆕 MỚI TRONG 1.6
-• Nghỉ một phút: sau khoảng 45 phút ở máy, Trang chủ nhắc bạn nhìn xa 20 giây hoặc giãn cổ, vai, cổ tay trong một phút
-• Giờ tan làm: báo trước khi hết giờ, giúp bạn khép ngày và chọn việc đầu tiên cho sáng mai. Sáng hôm sau, việc đó đã đợi sẵn
-• Nhiệm vụ thành một danh sách gọn: tick, sửa tại chỗ, kéo để xếp thứ tự, bấm Tập trung để bắt đầu ngay
-• Trang chủ, AI Mentor và Thống kê thoáng hơn, nhường chỗ cho hình nền
-• Nhật ký tự lưu chắc chắn hơn, kể cả khi mở nhiều tab
-• Chín hình nền vẽ mới
+🆕 MỚI TRONG 1.7
+• Gõ mõ và lần chuỗi: ngồi trong hiên chùa nhìn ra hồ sen, mỗi tiếng mõ hay hạt chuỗi làm sen nở dần. Có câu niệm sẵn hoặc câu của riêng bạn
+• Góc thư giãn nằm ngay trên thanh bên, mở lúc nào cũng được chỉ với một lần bấm
+• Tám hình nền vẽ mới: hồ sen lúc sớm, chiều và đêm trăng, vịnh núi đá, cực quang, ruộng bậc thang, hiên chùa, rừng trúc
+• Đồng hồ nét mảnh, hoà vào cảnh, trả lại chỗ cho hình nền
 
 ZenTab biến tab mới thành một góc tĩnh lặng giúp bạn tập trung vào điều quan trọng nhất trong ngày.
 
@@ -27,7 +25,7 @@ Câu nói đổi theo thời điểm trong ngày; giữ câu bạn thích, ẩn 
 Một lời nhắc nhỏ khi bạn đã ngồi lâu: nhìn xa 20 giây, hoặc một phút giãn cổ, vai, cổ tay. Tắt được trong Cài đặt.
 
 🌿 GÓC THƯ GIÃN
-Hít thở, bóp bóng xốp, vườn cát thiền, thả đèn hoa đăng, xếp đá cân bằng — mở rộng toàn khung khi cần. Âm thanh nền mưa, sóng, gió rừng tạo ngay trong trình duyệt, cùng một bản nhạc nền ZenTab bật trong Cài đặt.
+Hít thở, bóp bóng xốp, thả đèn hoa đăng, gõ mõ và lần chuỗi — mở rộng toàn khung khi cần. Âm thanh nền mưa, sóng, gió rừng tạo ngay trong trình duyệt, cùng một bản nhạc nền ZenTab bật trong Cài đặt.
 
 🪷 ẢNH NỀN
 Mười lăm cảnh vẽ sẵn, hoặc ảnh của riêng bạn. Chữ tự đổi độ tương phản theo ảnh.
